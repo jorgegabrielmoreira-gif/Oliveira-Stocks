@@ -1868,7 +1868,7 @@
             setLocInputs('lot', lot.location); refreshLocLists('');
             prepararSemPalete(lot);
             document.getElementById('lot-supplier-search').value = '';
-            filterLotSuppliers(lot.supplier || '');
+            filterLotSuppliers(lotSupplier(lot));   // mostra o fornecedor que aparece na tabela (gravado ou da 1.ª entrada)
             document.getElementById('lot-notes').value = lot.notes || '';
             document.getElementById('lot-move-search').value = '';
             filterLotMoveProducts();
@@ -2102,7 +2102,8 @@
             if (Math.abs(qty - Number(lot.qty)) > 0.0005) patch.qty = qty;
             if (loc !== (lot.location || '')) patch.location = loc || null;
             const sup = document.getElementById('lot-supplier').value;
-            if (sup !== (lot.supplier || '')) patch.supplier = sup || null;
+            // '' = "sem fornecedor" escolhido de propósito (null = nunca definido → usa a entidade da 1.ª entrada)
+            if (sup !== lotSupplier(lot)) patch.supplier = sup;
             const lotNotes = document.getElementById('lot-notes').value.trim();
             if (lotNotes !== String(lot.notes || '').trim()) patch.notes = lotNotes || null;
             if (!error && Object.keys(patch).length) ({ error } = await db.from('lots').update(patch).eq('id', id));
@@ -3093,7 +3094,7 @@
         // O fornecedor gravado no lote (editável) manda; só se estiver vazio se usa a entidade da 1.ª entrada
         function lotSupplier(l) {
             if (!l) return '';
-            if (l.supplier) return l.supplier;
+            if (l.supplier != null) return l.supplier;   // '' = sem fornecedor de propósito: não recorre à 1.ª entrada
             if (!movementsFull && !movementsLoadFailed && !supRefreshQueued) {
                 supRefreshQueued = true;
                 ensureAllMovements(true).then(() => { supRefreshQueued = false; if (movementsFull) renderProductsTable(); });
