@@ -38,6 +38,26 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Texto mais escuro e legível: cada cinzento claro sobe um tom (os hovers continuam a funcionar) */
+        html body .text-slate-400 { color: #64748b; }   /* era slate-400 → slate-500 */
+        html body .text-slate-500 { color: #475569; }   /* era slate-500 → slate-600 */
+        html body .text-slate-600 { color: #334155; }   /* era slate-600 → slate-700 */
+        html body input::placeholder, html body textarea::placeholder { color: #64748b; opacity: 1; }
+        /* "Mais opções": secção recolhível bem visível */
+        details.mais-opcoes > summary { list-style: none; cursor: pointer; user-select: none; display: flex; align-items: center; gap: .5rem; padding: .55rem .85rem; border-radius: .75rem; background: #f5f3ff; border: 1px solid #ddd6fe; color: #6d28d9; font-size: .8rem; font-weight: 600; transition: background .15s, border-color .15s; }
+        details.mais-opcoes > summary::-webkit-details-marker { display: none; }
+        details.mais-opcoes > summary:hover { background: #ede9fe; border-color: #c4b5fd; }
+        details.mais-opcoes > summary .mo-sub { font-weight: 400; color: #7c3aed; opacity: .75; font-size: .72rem; }
+        details.mais-opcoes > summary .mo-chev { margin-left: auto; transition: transform .2s; font-size: .9rem; }
+        details.mais-opcoes[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        details.mais-opcoes[open] > summary .mo-chev { transform: rotate(90deg); }
+        details.mais-opcoes > .mo-body { border: 1px solid #ddd6fe; border-top: 0; border-radius: 0 0 .75rem .75rem; padding: .9rem; background: #fff; }
+        /* Janelas (criar/editar, etc.): barra de deslocamento mais grossa, fácil de agarrar */
+        .fixed.inset-0.overflow-y-auto, .fixed.inset-0 .overflow-y-auto { scrollbar-width: auto; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar { width: 14px; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar-track, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar-track { background: #ede9fe; border-radius: 7px; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar-thumb, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#a78bfa,#818cf8); border-radius: 7px; border: 2px solid #ede9fe; min-height: 40px; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar-thumb:hover, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#8b5cf6,#6366f1); }
 
         /* Erros de validação junto aos campos */
         .input-error { border-color: #e11d48 !important; }
@@ -1192,11 +1212,13 @@
                 </div>
                 <div><label class="block text-xs font-medium mb-1">Observações</label><textarea id="edit-lote-obs" rows="2" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea></div>
                 <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">Alterar rolos ou peso atualiza o stock e fica registado nos movimentos como "Ajuste" (com o utilizador).</p>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeEditLoteModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" id="edit-lote-btn" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar alterações</button>
-                </div>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeEditLoteModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="edit-lote-form" id="edit-lote-btn" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar alterações</button>
+            </div>
         </div>
     </div>
 
@@ -1262,11 +1284,13 @@
                     <div><label class="block text-xs font-medium mb-1">Peso líquido (kg) *</label><input type="number" id="el-peso" required min="0.01" step="0.01" class="w-full px-3 py-2 text-sm border rounded-xl"></div>
                 </div>
                 <div><label for="el-obs" class="block text-xs font-medium mb-1">Observações</label><textarea id="el-obs" rows="2" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea></div>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeEntradaLoteModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" id="el-btn" class="px-5 py-2 text-sm text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 font-medium">Confirmar Entrada</button>
-                </div>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeEntradaLoteModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="entrada-lote-form" id="el-btn" class="px-5 py-2 text-sm text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 font-medium">Confirmar Entrada</button>
+            </div>
         </div>
     </div>
 
@@ -1292,11 +1316,13 @@
                 </div>
                 <p id="saida-resto" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2"></p>
                 <div><label for="saida-obs" class="block text-xs font-medium mb-1">Observações</label><textarea id="saida-obs" rows="2" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea></div>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeSaidaModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" id="saida-btn" class="px-5 py-2 text-sm text-white bg-rose-600 rounded-xl hover:bg-rose-700 font-medium">Confirmar Saída</button>
-                </div>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeSaidaModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="saida-form" id="saida-btn" class="px-5 py-2 text-sm text-white bg-rose-600 rounded-xl hover:bg-rose-700 font-medium">Confirmar Saída</button>
+            </div>
         </div>
     </div>
 
@@ -1408,11 +1434,13 @@
                 </div>
                 <div><label for="edit-mov-obs" class="block text-xs font-medium mb-1">Observações</label><textarea id="edit-mov-obs" rows="2" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea></div>
                 <p class="text-[11px] text-slate-500">O stock do lote é recalculado com a diferença.</p>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeEditMovModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" id="edit-mov-btn" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Atualizar</button>
-                </div>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeEditMovModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="edit-mov-form" id="edit-mov-btn" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Atualizar</button>
+            </div>
         </div>
     </div>
 
@@ -1439,11 +1467,13 @@
                 </div>
                 <div><label class="block text-xs font-medium mb-1">Email</label><input type="email" id="entity-email" class="w-full px-3 py-2 text-sm border rounded-xl"></div>
                 <div><label class="block text-xs font-medium mb-1">Morada</label><textarea id="entity-address" rows="2" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea></div>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeEntityModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
-                </div>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeEntityModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="entity-form" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
+            </div>
         </div>
     </div>
 
@@ -1537,9 +1567,34 @@
             form.querySelectorAll('.field-error').forEach(n => n.remove());
             form.querySelectorAll('.input-error').forEach(n => { n.classList.remove('input-error'); n._errEl = null; });
         }
+        // ===== Janelas: Ctrl+Enter guarda a janela que está à frente =====
+        function janelaDaFrente() {
+            const abertas = [...document.querySelectorAll('.fixed.inset-0')].filter(m => !m.classList.contains('hidden') && m.id !== 'login-screen' && m.offsetParent !== null);
+            if (!abertas.length) return null;
+            const z = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
+            return abertas.reduce((a, b) => (z(b) >= z(a) ? b : a));
+        }
+        document.addEventListener('keydown', ev => {
+            if (ev.key !== 'Enter' || !(ev.ctrlKey || ev.metaKey)) return;
+            const m = janelaDaFrente();
+            const f = m && m.querySelector('form');
+            if (!f) return;
+            ev.preventDefault();
+            f.requestSubmit();
+        });
+        // Esc fecha a janela que está à frente (as janelas com Esc próprio ficam de fora)
+        document.addEventListener('keydown', ev => {
+            if (ev.key !== 'Escape') return;
+            const m = janelaDaFrente();
+            if (!m || ['calc-modal', 'scanner-modal', 'pick-saida-modal'].includes(m.id)) return;
+            const x = m.querySelector('button[onclick^="close"]');
+            if (x) x.click(); else m.classList.add('hidden');
+        });
+
         function setFieldError(target, msg) {
             const el = typeof target === 'string' ? document.getElementById(target) : target;
             if (!el) return;
+            const det = el.closest('details'); if (det) det.open = true;
             if (el._errEl) el._errEl.remove();
             const p = document.createElement('p');
             p.className = 'field-error text-[11px] text-rose-600 font-medium mt-1';

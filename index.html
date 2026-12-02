@@ -43,6 +43,26 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Texto mais escuro e legível: cada cinzento claro sobe um tom (os hovers continuam a funcionar) */
+        html body .text-slate-400 { color: #64748b; }   /* era slate-400 → slate-500 */
+        html body .text-slate-500 { color: #475569; }   /* era slate-500 → slate-600 */
+        html body .text-slate-600 { color: #334155; }   /* era slate-600 → slate-700 */
+        html body input::placeholder, html body textarea::placeholder { color: #64748b; opacity: 1; }
+        /* "Mais opções": secção recolhível bem visível */
+        details.mais-opcoes > summary { list-style: none; cursor: pointer; user-select: none; display: flex; align-items: center; gap: .5rem; padding: .55rem .85rem; border-radius: .75rem; background: #f5f3ff; border: 1px solid #ddd6fe; color: #6d28d9; font-size: .8rem; font-weight: 600; transition: background .15s, border-color .15s; }
+        details.mais-opcoes > summary::-webkit-details-marker { display: none; }
+        details.mais-opcoes > summary:hover { background: #ede9fe; border-color: #c4b5fd; }
+        details.mais-opcoes > summary .mo-sub { font-weight: 400; color: #7c3aed; opacity: .75; font-size: .72rem; }
+        details.mais-opcoes > summary .mo-chev { margin-left: auto; transition: transform .2s; font-size: .9rem; }
+        details.mais-opcoes[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        details.mais-opcoes[open] > summary .mo-chev { transform: rotate(90deg); }
+        details.mais-opcoes > .mo-body { border: 1px solid #ddd6fe; border-top: 0; border-radius: 0 0 .75rem .75rem; padding: .9rem; background: #fff; }
+        /* Janelas (criar/editar, etc.): barra de deslocamento mais grossa, fácil de agarrar */
+        .fixed.inset-0.overflow-y-auto, .fixed.inset-0 .overflow-y-auto { scrollbar-width: auto; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar { width: 14px; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar-track, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar-track { background: #ede9fe; border-radius: 7px; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar-thumb, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#a78bfa,#818cf8); border-radius: 7px; border: 2px solid #ede9fe; min-height: 40px; }
+        .fixed.inset-0.overflow-y-auto::-webkit-scrollbar-thumb:hover, .fixed.inset-0 .overflow-y-auto::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#8b5cf6,#6366f1); }
 
         /* Erros de validação junto aos campos */
         .input-error { border-color: #e11d48 !important; }
@@ -916,6 +936,10 @@
                             <input type="checkbox" id="hide-acertos" onchange="setHideAcertos(this.checked)" class="w-5 h-5 rounded border-slate-300"> Ocul. acert.
                         </label>
 
+                        <label class="shrink-0 flex items-center gap-2 h-9 px-3 self-end text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border-2 border-slate-400 rounded-xl cursor-pointer whitespace-nowrap" title="Esconde os movimentos dos produtos e dos lotes arquivados (ligado por omissão)">
+                            <input type="checkbox" id="hide-arquivados" checked onchange="setHideArquivados(this.checked)" class="w-5 h-5 rounded border-slate-300"> Ocul. arquiv.
+                        </label>
+
                         <div class="shrink-0">
                             <span class="block text-[10px] text-slate-400 font-semibold uppercase mb-0.5 ml-1">De</span>
                             <input type="date" id="filter-movement-start-date" onchange="renderMovementsTable()" class="w-[7.75rem] h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700">
@@ -1219,58 +1243,54 @@
                 <h3 id="product-modal-title" class="font-bold text-blue-900 text-base">Novo Produto</h3>
                 <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form id="product-form" novalidate onsubmit="handleProductSubmit(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+            <form id="product-form" novalidate onsubmit="handleProductSubmit(event)" class="p-6 space-y-5 overflow-y-auto custom-scrollbar flex-1">
                 <input type="hidden" id="product-edit-id" value="">
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-xs font-medium text-slate-700">SKU *</label>
-                            <button type="button" id="product-sku-generate" onclick="generateSkuIntoForm()" class="text-[11px] text-blue-600 font-medium hover:underline">Gerar automaticamente</button>
+
+                <section>
+                    <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">Identificação</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-medium text-slate-700">SKU *</label>
+                                <button type="button" id="product-sku-generate" onclick="generateSkuIntoForm()" class="text-[11px] text-blue-600 font-medium hover:underline">Gerar automaticamente</button>
+                            </div>
+                            <input type="text" id="product-sku" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none" oninput="this.dataset.auto='';syncBarcodeWithSku();renderModalCodes()">
                         </div>
-                        <input type="text" id="product-sku" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none" oninput="this.dataset.auto='';syncBarcodeWithSku();renderModalCodes()">
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Cód. Barras / EAN <span class="cursor-help text-slate-400 hover:text-blue-600 ml-0.5" title="Gerado automaticamente a partir do SKU. Pode substituir por um EAN real.">ⓘ</span></label><input type="text" id="product-barcode" placeholder="Ex: 5601234567890" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none" oninput="this.dataset.auto='';renderModalCodes()"></div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Categoria *</label><input type="text" id="product-category" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Descrição *</label><input type="text" id="product-name" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
                     </div>
-                    <div><label class="block text-xs font-medium text-slate-700 mb-1">Cód. Barras / EAN</label><input type="text" id="product-barcode" placeholder="Ex: 5601234567890" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none" oninput="this.dataset.auto='';renderModalCodes()">
-                        <p class="text-[10px] text-slate-400 mt-1">Gerado automaticamente a partir do SKU. Pode substituir por um EAN real.</p></div>
-                </div>
+                </section>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><label class="block text-xs font-medium text-slate-700 mb-1">Categoria *</label><input type="text" id="product-category" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
-                    <div><label class="block text-xs font-medium text-slate-700 mb-1">Descrição *</label><input type="text" id="product-name" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
-                </div>
+                <section>
+                    <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">Stock e preços</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Stock Mín (kg) * <span class="cursor-help text-slate-400 hover:text-blue-600 ml-0.5" title="O stock e os lotes registam-se em Entradas e Saídas. Cada entrada pode criar um lote novo.">ⓘ</span></label><input type="number" step="0.01" id="product-min" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Preço Custo/kg *</label><input type="number" step="0.01" id="product-cost" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Preço Venda/kg *</label><input type="number" step="0.01" id="product-price" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
+                    </div>
+                </section>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div><label class="block text-xs font-medium text-slate-700 mb-1">Stock Mín (kg) *</label><input type="number" step="0.01" id="product-min" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
-                    <p class="sm:col-span-2 text-[11px] text-slate-500 self-end pb-2">O stock e os lotes registam-se em <strong>Entradas</strong> e <strong>Saídas</strong>. Cada entrada pode criar um lote novo.</p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><label class="block text-xs font-medium text-slate-700 mb-1">Preço Custo/kg *</label><input type="number" step="0.01" id="product-cost" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
-                    <div><label class="block text-xs font-medium text-slate-700 mb-1">Preço Venda/kg *</label><input type="number" step="0.01" id="product-price" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Localização</label>
-                        <div class="grid grid-cols-2 gap-2">
+                <section>
+                    <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2" id="product-loc-title">Localização e notas</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div id="product-loc-wrap">
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Localização</label>
+                            <div class="grid grid-cols-2 gap-2">
                         <div><select id="product-arm-sel" onchange="onLocSel('product','arm')" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></select><input type="text" id="product-arm" list="loc-arm-list" autocomplete="off" oninput="refreshLocLists(this.value)" placeholder="Escreva o armazém" class="hidden mt-2 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
                         <div><select id="product-fila-sel" onchange="onLocSel('product','fila')" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></select><input type="text" id="product-fila" list="loc-fila-list" autocomplete="off" placeholder="Escreva a posição (ex: Corredor B)" class="hidden mt-2 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
                     </div>
+                        </div>
+                        <div id="product-notes-wrap">
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Observações</label>
+                            <input type="text" id="product-notes" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Observações</label>
-                        <input type="text" id="product-notes" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none">
-                    </div>
-                </div>
+                </section>
 
-                <div class="border-t border-slate-100 pt-3">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="block text-xs font-semibold text-slate-600">Identificação Visual</label>
-                        <button type="button" onclick="openLabelModalFromForm()" class="text-xs text-blue-600 font-medium hover:underline flex items-center space-x-1">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                            <span>Ver Etiqueta de Impressão</span>
-                        </button>
-                    </div>
+                <details id="product-more" class="mais-opcoes">
+                    <summary><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Mais opções <span class="mo-sub">(códigos de barras e QR, fundir produto)</span><span class="mo-chev">▸</span></summary>
+                    <div class="mo-body">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
                         <div class="flex flex-col items-center justify-center">
                             <span class="text-[10px] text-slate-400 font-bold uppercase mb-1">Código de Barras</span>
@@ -1282,23 +1302,26 @@
                             <div id="modal-qrcode-container" class="p-1 bg-white rounded border"></div>
                         </div>
                     </div>
-                </div>
-
-                <div id="merge-wrap" class="hidden pt-3 border-t border-slate-100">
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Fundir com outro produto (opcional)</label>
-                    <p class="text-[11px] text-slate-500 mb-2">Para quando o mesmo fio foi criado duas vezes (ex.: designação com as palavras trocadas). Todos os lotes deste produto, com os movimentos e as paletes, passam para o produto escolhido. Este produto fica vazio e é arquivado.</p>
+                    <div id="merge-wrap" class="hidden pt-3 border-t border-slate-100 mt-3">
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Fundir com outro produto <span class="cursor-help text-slate-400 hover:text-blue-600 ml-0.5" title="Para quando o mesmo fio foi criado duas vezes (ex.: designação com as palavras trocadas). Todos os lotes deste produto, com os movimentos e as paletes, passam para o produto escolhido. Este produto fica vazio e é arquivado.">ⓘ</span></label>
+                    
                     <input type="text" id="merge-search" oninput="filterMergeProducts()" placeholder="🔍 Pesquisar o produto que fica..." class="w-full px-3 py-2 mb-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
                     <div class="flex gap-2">
                         <select id="merge-product" class="flex-1 min-w-0 px-3 py-2 text-sm border border-slate-200 rounded-xl"></select>
                         <button type="button" id="merge-btn" onclick="mergeProduct()" class="shrink-0 px-4 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl">Fundir</button>
                     </div>
                 </div>
-
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
-                </div>
+                    </div>
+                </details>
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white rounded-b-2xl">
+                <button type="button" onclick="openLabelModalFromForm()" class="text-xs text-blue-600 font-medium hover:underline flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Ver etiqueta</span></button>
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline text-[11px] text-slate-400">Ctrl+Enter guarda · Esc fecha</span>
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                    <button type="submit" form="product-form" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1325,11 +1348,13 @@
                 </div>
                 <div><label class="block text-xs font-medium mb-1">Email</label><input type="email" id="entity-email" class="w-full px-3 py-2 text-sm border rounded-xl"></div>
                 <div><label class="block text-xs font-medium mb-1">Morada</label><textarea id="entity-address" rows="2" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea></div>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeEntityModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
-                </div>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeEntityModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="entity-form" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
+            </div>
         </div>
     </div>
 
@@ -1378,13 +1403,21 @@
                     <div>
                         <label class="block text-xs font-medium mb-1">Lote *</label>
                         <select id="movement-lote-select" onchange="onMovementLoteSelect()" class="w-full px-3 py-2 text-sm border rounded-xl"></select>
-                        <input type="text" id="movement-lote" placeholder="Código do novo lote" class="w-full px-3 py-2 mt-2 text-sm border rounded-xl hidden">
+                        <input type="text" id="movement-lote" oninput="updateLotLocalField()" placeholder="Código do novo lote" class="w-full px-3 py-2 mt-2 text-sm border rounded-xl hidden">
                     </div>
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-xs font-medium">Qtd (kg) *</label><button type="button" onclick="abrirCalcMovimento()" title="Abrir calculadora" aria-label="Abrir calculadora" class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-800"><i data-lucide="calculator" class="w-3.5 h-3.5"></i>Calculadora</button></div>
                         <input type="number" step="0.01" min="0.01" id="movement-qty" required class="w-full px-3 py-2 text-sm border rounded-xl">
                         <p id="movement-stock-info" class="text-[11px] text-slate-500 mt-1 font-medium hidden"></p>
                     </div>
+                </div>
+                <div id="movement-lot-local-wrap" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+                    <label class="block text-xs font-medium mb-1">Localização do lote novo <span id="movement-lot-local-req" class="text-slate-400 font-normal">(opcional)</span></label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><select id="movement-lot-arm-sel" onchange="onLocSel('movement-lot','arm')" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select><input type="text" id="movement-lot-arm" list="loc-arm-list" autocomplete="off" oninput="refreshLocLists(this.value)" placeholder="Escreva o armazém" class="hidden mt-2 w-full px-3 py-2 text-sm border rounded-xl"></div>
+                        <div><select id="movement-lot-fila-sel" onchange="onLocSel('movement-lot','fila')" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select><input type="text" id="movement-lot-fila" list="loc-fila-list" autocomplete="off" placeholder="Escreva a posição (ex: Corredor B)" class="hidden mt-2 w-full px-3 py-2 text-sm border rounded-xl"></div>
+                    </div>
+                    <p id="movement-lot-local-info" class="text-[11px] text-slate-500 mt-1"></p>
                 </div>
                 <div id="movement-saida-lista" class="hidden rounded-xl border-2 border-indigo-200 bg-indigo-50/50 p-3">
                     <div class="flex items-center justify-between gap-2">
@@ -1422,11 +1455,13 @@
                     <select id="movement-entity-id" size="4" required class="w-full px-2 py-1 text-sm border rounded-xl"></select>
                 </div>
                 <div><label class="block text-xs font-medium mb-1">Observações</label><textarea id="movement-notes" rows="2" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea></div>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeMovementModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" id="movement-submit-btn" class="px-5 py-2 text-sm text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 font-medium">Confirmar</button>
-                </div>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeMovementModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="movement-form" id="movement-submit-btn" class="px-5 py-2 text-sm text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 font-medium">Confirmar</button>
+            </div>
         </div>
     </div>
 
@@ -1498,35 +1533,40 @@
                     <p class="text-[11px] text-slate-500">Localização da palete (opcional). Vazio = a do lote.</p>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Localização do lote</label>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Localização do lote <span class="cursor-help text-slate-400 hover:text-blue-600 ml-0.5" title="Se ficar vazio, é usada a localização do produto.">ⓘ</span></label>
                     <div class="grid grid-cols-2 gap-2">
                         <div><select id="lot-arm-sel" onchange="onLocSel('lot','arm')" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></select><input type="text" id="lot-arm" list="loc-arm-list" autocomplete="off" oninput="refreshLocLists(this.value)" placeholder="Escreva o armazém" class="hidden mt-2 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
                         <div><select id="lot-fila-sel" onchange="onLocSel('lot','fila')" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></select><input type="text" id="lot-fila" list="loc-fila-list" autocomplete="off" placeholder="Escreva a posição (ex: Corredor B)" class="hidden mt-2 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></div>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">Se ficar vazio, é usada a localização do produto.</p>
+                    
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Fornecedor (origem do lote)</label>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Fornecedor (origem do lote) <span class="cursor-help text-slate-400 hover:text-blue-600 ml-0.5" title="Cada lote tem o seu fornecedor, mesmo que o produto seja comprado a vários.">ⓘ</span></label>
                     <input type="text" id="lot-supplier-search" oninput="filterLotSuppliers(null, true)" onkeydown="if(event.key==='Enter'){event.preventDefault();}" autocomplete="off" placeholder="🔍 Pesquisar fornecedor (nome ou NIF)..." class="w-full px-3 py-2 mb-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white outline-none focus:ring-2 focus:ring-blue-500/20">
                     <select id="lot-supplier" size="4" onchange="updateLotSupplierLabel()" class="w-full px-2 py-1 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></select>
                     <p class="text-[11px] mt-1">Selecionado: <strong id="lot-supplier-label" class="text-blue-700">—</strong></p>
-                    <p class="text-[11px] text-slate-500 mt-1">Cada lote tem o seu fornecedor, mesmo que o produto seja comprado a vários.</p>
+                    
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Observações</label>
                     <textarea id="lot-notes" rows="3" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none"></textarea>
                 </div>
-                <div class="pt-3 border-t border-slate-100">
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Mover para outro produto (opcional)</label>
+                <details id="lot-more" class="mais-opcoes">
+                    <summary><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Mais opções <span class="mo-sub">(mover o lote para outro produto)</span><span class="mo-chev">▸</span></summary>
+                    <div class="mo-body">
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Mover para outro produto</label>
                     <input type="text" id="lot-move-search" oninput="debouncedFilterLotMoveProducts()" placeholder="🔍 Pesquisar produto de destino..." class="w-full px-3 py-2 mb-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
                     <select id="lot-move-product" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></select>
                     <p class="text-[11px] text-slate-500 mt-1">Os movimentos deste lote passam também para o produto de destino.</p>
                 </div>
-                <div class="pt-3 flex justify-end space-x-3 border-t shrink-0">
-                    <button type="button" onclick="closeLotModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
-                    <button type="submit" id="lot-submit-btn" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
-                </div>
+                </details>
+
             </form>
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white rounded-b-2xl">
+                <span class="hidden sm:inline text-[11px] text-slate-400 mr-auto">Ctrl+Enter guarda · Esc fecha</span>
+                <button type="button" onclick="closeLotModal()" class="px-4 py-2 text-sm rounded-xl hover:bg-slate-100 font-medium">Cancelar</button>
+                <button type="submit" form="lot-form" id="lot-submit-btn" class="px-5 py-2 text-sm text-white bg-blue-600 rounded-xl hover:bg-blue-700 font-medium">Guardar</button>
+            </div>
         </div>
     </div>
 
@@ -1619,9 +1659,26 @@
             form.querySelectorAll('.field-error').forEach(n => n.remove());
             form.querySelectorAll('.input-error').forEach(n => { n.classList.remove('input-error'); n._errEl = null; });
         }
+        // ===== Janelas: Ctrl+Enter guarda a janela que está à frente =====
+        function janelaDaFrente() {
+            const abertas = [...document.querySelectorAll('.fixed.inset-0')].filter(m => !m.classList.contains('hidden') && m.id !== 'login-screen' && m.offsetParent !== null);
+            if (!abertas.length) return null;
+            const z = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
+            return abertas.reduce((a, b) => (z(b) >= z(a) ? b : a));
+        }
+        document.addEventListener('keydown', ev => {
+            if (ev.key !== 'Enter' || !(ev.ctrlKey || ev.metaKey)) return;
+            const m = janelaDaFrente();
+            const f = m && m.querySelector('form');
+            if (!f) return;
+            ev.preventDefault();
+            f.requestSubmit();
+        });
+
         function setFieldError(target, msg) {
             const el = typeof target === 'string' ? document.getElementById(target) : target;
             if (!el) return;
+            const det = el.closest('details'); if (det) det.open = true;
             if (el._errEl) el._errEl.remove();
             const p = document.createElement('p');
             p.className = 'field-error text-[11px] text-rose-600 font-medium mt-1';
@@ -1872,6 +1929,7 @@
             document.getElementById('lot-notes').value = lot.notes || '';
             document.getElementById('lot-move-search').value = '';
             filterLotMoveProducts();
+            document.getElementById('lot-more').open = false;
             document.getElementById('lot-modal').classList.remove('hidden');
         }
         // ===== IMPORTAR FORNECEDORES DOS LOTES (Excel: Artigo | Lote | Fornecedor) =====
@@ -2470,6 +2528,7 @@
             else if (editId) { const old3 = movements.find(x => String(x.id) === String(editId)); if (old3 && movCones(old3) != null) row.cones = null; }
 
             const loteKey = lote.trim().toLowerCase();
+            const lotLocalNovo = movLoteNovo() ? getLocInputs('movement-lot') : '';
             const lotExisted = lots.some(l => String(l.product_id) === String(product_id) && String(l.lote).toLowerCase() === loteKey);
             btn.disabled = true;
             // Entrada: o nome da palete não pode já ter sido usado neste lote (nem por uma palete que já saiu)
@@ -2520,6 +2579,15 @@
                 if (newLot && !newLot.supplier) {
                     const { error: supErr } = await db.from('lots').update({ supplier: entity_name }).eq('id', newLot.id);
                     if (!supErr) { newLot.supplier = entity_name; saveCache(); }
+                }
+            }
+            // Entrada que cria um lote novo: grava logo a localização escolhida para o lote
+            if (!editId && type === 'entrada' && !lotExisted && lotLocalNovo) {
+                const newLot = lots.find(l => String(l.product_id) === String(product_id) && String(l.lote).toLowerCase() === loteKey);
+                if (newLot) {
+                    const { error: locErr } = await db.from('lots').update({ location: lotLocalNovo }).eq('id', newLot.id);
+                    if (locErr) showToast('Entrada registada, mas a localização do lote não foi gravada. Edite o lote para a pôr.', 'error');
+                    else { newLot.location = lotLocalNovo; saveCache(); }
                 }
             }
             refreshAll();
@@ -2823,11 +2891,11 @@
         // Sugestões dos campos armazém / fila (do que já existe); com armazém escrito, só as filas desse armazém
         // As listas de armazém/fila ficam preenchidas logo ao abrir a página (não dependem de os dados terem carregado)
         (function initLocSelects() {
-            const run = () => ['product', 'lot', 'movement-palete', 'pal', 'lp'].forEach(fillLocSelects);
+            const run = () => ['product', 'lot', 'movement-palete', 'movement-lot', 'pal', 'lp'].forEach(fillLocSelects);
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
         })();
         function refreshLocLists(armTyped) {
-            ['product', 'lot', 'movement-palete', 'pal', 'lp'].forEach(fillLocSelects);
+            ['product', 'lot', 'movement-palete', 'movement-lot', 'pal', 'lp'].forEach(fillLocSelects);
             const arms = new Map(), filas = new Map();
             const armKey = normLoc(armTyped);
             const add = v => {
@@ -3442,11 +3510,27 @@
             renderMovementsTable();
         }
         try { if (localStorage.getItem('hideAcertos') === '1') document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('hide-acertos'); if (c) c.checked = true; }); } catch (e) {}
+        // Ocultar movimentos de produtos/lotes arquivados: ligado por omissão; a escolha fica guardada neste browser
+        function setHideArquivados(on) {
+            try { localStorage.setItem('hideArquivados', on ? '1' : '0'); } catch (e) {}
+            renderMovementsTable();
+        }
+        try { if (localStorage.getItem('hideArquivados') === '0') document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('hide-arquivados'); if (c) c.checked = false; }); } catch (e) {}
+        function movArquivado(m, prodArq, lotArq) {
+            if (prodArq.has(String(m.product_id))) return true;
+            if (m.lot_id != null && m.lot_id !== '' && lotArq.id.has(String(m.lot_id))) return true;
+            return lotArq.pl.has(String(m.product_id) + '|' + String(m.lote || '').trim().toLowerCase());
+        }
         function filterMovements(search, startDate, endDate, type = '') {
             const semAcertos = !!document.getElementById('hide-acertos')?.checked;
+            const semArquivados = !!document.getElementById('hide-arquivados')?.checked;
+            const prodArq = new Set(semArquivados ? products.filter(p => p.archived).map(p => String(p.id)) : []);
+            const lotArq = { id: new Set(), pl: new Set() };
+            if (semArquivados) for (const l of lots) if (l.archived) { lotArq.id.add(String(l.id)); lotArq.pl.add(String(l.product_id) + '|' + String(l.lote || '').trim().toLowerCase()); }
             return movements.filter(m => {
                 if (type && m.type !== type) return false;
                 if (semAcertos && isAcerto(m)) return false;
+                if (semArquivados && movArquivado(m, prodArq, lotArq)) return false;
                 const matchesSearch = !search || [m.product_name, m.lote, m.entity_name, m.palete, m.palete_local, m.notes, m.created_by, m.updated_by]
                     .some(v => v && String(v).toLowerCase().includes(search));
                 let matchesDate = true;
@@ -4001,7 +4085,13 @@
             document.getElementById('merge-wrap').classList.toggle('hidden', !id);
             document.getElementById('merge-search').value = '';
             if (id) filterMergeProducts();
+            document.getElementById('product-more').open = false;
+            // Produto novo: sem localização (fica no lote, ao dar a 1.ª entrada). Ao editar continua visível para não perder a que já existe
+            document.getElementById('product-loc-wrap').classList.toggle('hidden', !id);
+            document.getElementById('product-notes-wrap').classList.toggle('sm:col-span-2', !id);
+            document.getElementById('product-loc-title').textContent = id ? 'Localização e notas' : 'Notas';
             document.getElementById('product-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('product-name').focus(), 50);
         }
 
         // ===== Fundir produtos: move todos os lotes (com movimentos) para o produto que fica e arquiva o que fica vazio =====
@@ -4089,6 +4179,7 @@
             filterMovementEntities('');
 
             setLocInputs('movement-palete', '');
+            setLocInputs('movement-lot', '');
             if (id) {
                 const m = movements.find(mov => mov.id === id);
                 if (m) {
@@ -4735,6 +4826,7 @@
             document.getElementById('movement-palete').placeholder = isEntrada ? 'Nome da palete nova' : 'Escolha a palete que sai';
             info.classList.remove('text-rose-600', 'text-amber-700');
             updatePaleteLocalField();
+            updateLotLocalField();
             const pId = document.getElementById('movement-product-id').value;
             const lote = (document.getElementById('movement-lote').value || '').trim().toLowerCase();
             const lot = (lotsByProduct[pId] || []).find(x => String(x.lote || '').trim().toLowerCase() === lote);
@@ -4760,6 +4852,24 @@
                 info.classList.add('text-amber-700');
                 info.classList.remove('hidden');
             } else info.classList.add('hidden');
+        }
+        // Campo "Localização do lote novo": só numa entrada (nova) que cria um lote que ainda não existe
+        function movLoteNovo() {
+            if (document.getElementById('movement-type').value !== 'entrada' || document.getElementById('movement-edit-id').value) return false;
+            const pId = document.getElementById('movement-product-id').value;
+            const lote = (document.getElementById('movement-lote').value || '').trim().toLowerCase();
+            if (!pId) return false;
+            if (!lote) return document.getElementById('movement-lote-select').value === '__new__';   // "Novo lote" escolhido: mostra já, antes de escrever o código
+            return !(lotsByProduct[pId] || []).some(x => String(x.lote || '').trim().toLowerCase() === lote);
+        }
+        function updateLotLocalField() {
+            const wrap = document.getElementById('movement-lot-local-wrap'); if (!wrap) return;
+            const show = movLoteNovo();
+            wrap.classList.toggle('hidden', !show);
+            if (!show) return;
+            const prod = products.find(x => String(x.id) === String(document.getElementById('movement-product-id').value));
+            const base = prod && prod.location;
+            document.getElementById('movement-lot-local-info').textContent = base ? `Se ficar vazio, usa a localização do produto: ${base}` : 'Se ficar vazio, o lote fica sem localização.';
         }
         // Campo "Localização da palete": só numa entrada com palete; sugere a da palete se já existir
         function updatePaleteLocalField() {
