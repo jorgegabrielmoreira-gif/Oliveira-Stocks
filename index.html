@@ -606,23 +606,23 @@
                 border: 2px solid color-mix(in srgb, var(--t) 38%, #d9d5f3);
                 border-bottom-width: 4px; border-bottom-color: color-mix(in srgb, var(--t) 55%, #b9b3e6);
                 box-shadow: 0 3px 0 -1px rgba(30,27,75,.10), 0 6px 12px -8px rgba(30,27,75,.35), inset 0 1px 0 #fff !important;
-                transition: transform .12s ease, box-shadow .12s ease, background .12s ease, border-color .12s ease; }
+                transition: none !important; }
             body #sticky-tabs .tabs-container > button > svg { width: 18px; height: 18px; color: var(--t) !important; }
-            body #sticky-tabs .tabs-container > button:not(.bg-blue-600):hover { transform: translateY(-1px);
+            body #sticky-tabs .tabs-container > button:not(.bg-blue-600):hover {
                 background: linear-gradient(180deg, #fff 0%, color-mix(in srgb, var(--t) 12%, #fff) 100%) !important; border-color: var(--t); }
             /* ligado: cor cheia, ar de tecla carregada e brilho à volta */
-            body #sticky-tabs .tabs-container > button.bg-blue-600 { color: #fff; transform: translateY(2px);
+            body #sticky-tabs .tabs-container > button.bg-blue-600 { color: #fff;
                 background: linear-gradient(135deg, var(--t), var(--t2)) !important;
                 border-color: color-mix(in srgb, var(--t) 70%, #000); border-bottom-width: 2px;
                 box-shadow: 0 0 0 3px color-mix(in srgb, var(--t) 28%, transparent), 0 8px 18px -6px color-mix(in srgb, var(--t) 85%, transparent), inset 0 2px 5px rgba(0,0,0,.25) !important;
                 text-shadow: 0 1px 2px rgba(0,0,0,.25); }
             body #sticky-tabs .tabs-container > button.bg-blue-600 > svg { color: #fff !important; }
-            body #tab-dashboard  { --t: #4f46e5; --t2: #2563eb; }
-            body #tab-produtos   { --t: #7c3aed; --t2: #d946ef; }
-            body #tab-entidades  { --t: #0891b2; --t2: #14b8a6; }
-            body #tab-movimentos { --t: #ea580c; --t2: #f59e0b; }
-            body #tab-alertas    { --t: #e11d48; --t2: #fb7185; }
-            body #tab-relatorios { --t: #059669; --t2: #10b981; }
+            body #sticky-tabs .tabs-container > #tab-dashboard { --t: #4f46e5; --t2: #2563eb; }
+            body #sticky-tabs .tabs-container > #tab-produtos { --t: #7c3aed; --t2: #d946ef; }
+            body #sticky-tabs .tabs-container > #tab-entidades { --t: #0891b2; --t2: #14b8a6; }
+            body #sticky-tabs .tabs-container > #tab-movimentos { --t: #ea580c; --t2: #f59e0b; }
+            body #sticky-tabs .tabs-container > #tab-alertas { --t: #e11d48; --t2: #fb7185; }
+            body #sticky-tabs .tabs-container > #tab-relatorios { --t: #059669; --t2: #10b981; }
 
             /* ---- Movimentos: campos com etiqueta ao lado e período (De / Até) sempre junto ---- */
             .mov-field { display: inline-flex; align-items: center; gap: 6px; }
@@ -654,8 +654,6 @@
             /* opções de ligar/desligar com caixa própria, como botões */
             #content-produtos .filter-row > label { padding: 3px 10px; border: 1.5px solid #ddd6fe; border-radius: 10px; background: #fff; }
             #content-produtos .filter-row > label:hover { border-color: #a78bfa; background: #faf5ff; }
-            #content-produtos .filter-row > label:has(input:checked) { border-color: #7c3aed; background: #ede9fe; color: #4c1d95; }
-            #content-movimentos label:has(input:checked) { border-color: #7c3aed !important; background: #ede9fe !important; color: #4c1d95 !important; }
 
             /* ---- Ações rápidas no Dashboard ---- */
             .quick-panel { background: #fff; border: 1px solid #e6e2fa; border-radius: 20px; padding: 14px 16px 16px;
@@ -679,23 +677,21 @@
             .qt-find  { --q: #9333ea; --q2: #d946ef; }
             .qt-alert { --q: #d97706; --q2: #f43f5e; }
 
-            /* ---- Botões de ação em cada linha: quadrados com cor por função ---- */
-            body tbody td button.p-1, body tbody td button.p-1\.5 { --ab: #7c3aed;
+            /* ---- Botões de ação em cada linha: quadrados com cor por função ----
+               (cores fixas por classe, sem cálculos de cor nem animações: a lista desenha-se mais depressa) */
+            body tbody td button.p-1, body tbody td button.p-1\.5 {
                 display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0 !important; margin: 1px 2px;
-                border: 1.5px solid color-mix(in srgb, var(--ab) 35%, #fff); border-radius: 8px;
-                background: color-mix(in srgb, var(--ab) 8%, #fff); color: var(--ab) !important; transition: background .12s, color .12s, border-color .12s, transform .12s; }
-            body tbody td button.p-1:hover, body tbody td button.p-1\.5:hover { background: var(--ab); border-color: var(--ab); color: #fff !important; transform: translateY(-1px); }
+                border: 1.5px solid #d8cdfb; border-radius: 8px; background: #f6f2ff; color: #7c3aed !important; }
             body tbody td button.p-1 > svg, body tbody td button.p-1\.5 > svg { width: 15px; height: 15px; }
-            body tbody td button[onclick^="open"][onclick*="Modal"] { --ab: #2563eb; }          /* editar */
-            body tbody td button[onclick^="nameLotPalete"] { --ab: #2563eb; }
-            body tbody td button[onclick*="History"] { --ab: #4f46e5; }                         /* histórico */
-            body tbody td button[onclick*="History"].text-blue-600 { background: #4f46e5; border-color: #4f46e5; color: #fff !important; }
-            body tbody td button[onclick^="openNewLotEntry"] { --ab: #059669; }                 /* entrada de lote */
-            body tbody td button[onclick^="abrirCalc"] { --ab: #0891b2; }                       /* calculadora */
-            body tbody td button[onclick^="openLabelModal"],
-            body tbody td button[onclick*="A5"], body tbody td button[onclick*="tiqueta"] { --ab: #7c3aed; } /* etiquetas */
-            body tbody td button[onclick^="archive"] { --ab: #d97706; }                         /* arquivar */
-            body tbody td button[onclick^="delete"] { --ab: #e11d48; }                          /* eliminar */
+            body tbody td button.hover\:text-blue-600   { border-color: #bfd3fb; background: #eff5ff; color: #2563eb !important; }   /* editar / histórico */
+            body tbody td button.text-blue-600          { border-color: #4f46e5; background: #4f46e5; color: #fff !important; }     /* histórico aberto */
+            body tbody td button.text-emerald-600       { border-color: #b4e3d2; background: #ecfaf4; color: #059669 !important; }   /* entrada de lote */
+            body tbody td button.hover\:text-indigo-600 { border-color: #b5e4ee; background: #ecf9fc; color: #0891b2 !important; }   /* calculadora */
+            body tbody td button.hover\:text-slate-900  { border-color: #d8cdfb; background: #f6f2ff; color: #7c3aed !important; }   /* etiquetas */
+            body tbody td button.hover\:text-amber-600  { border-color: #f3d6a6; background: #fff7ea; color: #d97706 !important; }   /* arquivar */
+            body tbody td button.hover\:text-rose-600   { border-color: #f6bccb; background: #fff1f4; color: #e11d48 !important; }   /* eliminar */
+            body tbody td button.p-1:hover, body tbody td button.p-1\.5:hover { background: currentColor; }
+            body tbody td button.p-1:hover > svg, body tbody td button.p-1\.5:hover > svg { color: #fff; }
             body tbody td span.cursor-help { width: 28px; height: 28px; padding: 0 !important; margin: 1px 2px; align-items: center; justify-content: center; border: 1.5px dashed #cbd5e1; border-radius: 8px; color: #94a3b8; }
             body td.sticky-col-right > div { gap: 2px; flex-wrap: nowrap; }
             body thead th.sticky-col-right { min-width: 120px; }
@@ -765,7 +761,7 @@
             #content-dashboard:not(.hidden) { display: flex; flex-direction: column; }
             #content-dashboard > * { margin-top: 0 !important; margin-bottom: 1rem; }
             #content-dashboard > .quick-panel { order: -1; }
-            #content-dashboard > .grid:first-child { grid-template-columns: 1fr 1fr; gap: 10px; }
+            #content-dashboard > .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
             #content-dashboard .stat-card { padding: 12px !important; }
             #content-dashboard .stat-card > div:last-child { display: none; }
             #content-dashboard .stat-card p { font-size: 10px; letter-spacing: .03em; }
@@ -844,7 +840,7 @@
                 <!-- Escolha do armazém: Fios (este) / Malhas -->
                 <div class="hdr-switch" role="group" aria-label="Armazém">
                     <span class="hdr-switch-on" aria-current="page"><i data-lucide="spool" class="w-4 h-4"></i><span>Fios</span></span>
-                    <a href="malha.html" title="Abrir o Armazém de Malhas"><i data-lucide="layers" class="w-4 h-4"></i><span>Malhas</span></a>
+                    <a href="malha_teste_grafico.html" title="Abrir o Armazém de Malhas"><i data-lucide="layers" class="w-4 h-4"></i><span>Malhas</span></a>
                 </div>
                 <button onclick="openScanner()" title="Ler código de barras / QR com a câmara" aria-label="Ler código" class="hdr-scan inline-flex items-center justify-center gap-1.5 bg-white text-indigo-700 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg transition shadow-xs">
                     <i data-lucide="scan-barcode" class="w-4 h-4"></i><span class="text-xs font-semibold">Ler código</span>
@@ -912,7 +908,7 @@
 
         <!-- TAB 1: DASHBOARD -->
         <div id="content-dashboard" class="space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="stat-card bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between cursor-pointer hover:border-blue-300 transition" role="button" tabindex="0" title="Ver todos os produtos" onclick="goToProdutosEstado('')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToProdutosEstado('');}">
                     <div>
                         <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total de Produtos</p>
