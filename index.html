@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (teste gráfico)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -584,194 +584,6 @@
             .head-native > table.stick-head.head-stuck > thead > tr > th { box-shadow: 0 8px 10px -10px rgba(43,39,112,.5); }
             body #content-relatorios > .stick-panel button { padding-top: .35rem !important; padding-bottom: .35rem !important; font-size: .75rem !important; }
         }
-
-        /* =====================================================================
-           ARRANJO GRÁFICO v3 (teste): opções agrupadas, legendadas e bem visíveis.
-           Só ecrã; não mexe na impressão nem na palete de cores.
-           ===================================================================== */
-        @media screen {
-            /* ---- Cabeçalho: escolha Fios / Malhas e botão de leitura com texto ---- */
-            .hdr-switch { display: inline-flex; align-items: center; padding: 2px; gap: 2px; border-radius: 10px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); }
-            .hdr-switch > * { display: inline-flex; align-items: center; gap: 5px; padding: .3rem .65rem; border-radius: 8px; font-size: .75rem; font-weight: 700; line-height: 1; }
-            .hdr-switch .hdr-switch-on { background: #fff; color: #3730a3; box-shadow: 0 2px 6px -2px rgba(0,0,0,.35); cursor: default; }
-            .hdr-switch a { color: #fde68a; transition: background .15s, color .15s; }
-            .hdr-switch a:hover { background: #fbbf24; color: #451a03; }
-            header.app-header .hdr-switch > * { padding-top: .3rem !important; padding-bottom: .3rem !important; }
-            @media (max-width: 520px) { .hdr-scan > span, .hdr-switch > * > span { display: none; } }
-
-            /* ---- Separadores: simples; só o selecionado ganha a sua cor ---- */
-            body #sticky-tabs .tabs-container { gap: 4px; }
-            body #sticky-tabs .tabs-container > button { --t: #4f46e5; --t2: #7c3aed; margin: 0 !important; color: #3b3663; font-weight: 700;
-                background: transparent !important; border: 0; box-shadow: none !important; transition: none !important; }
-            body #sticky-tabs .tabs-container > button > svg { width: 17px; height: 17px; color: #8a84b0 !important; }
-            body #sticky-tabs .tabs-container > button:not(.bg-blue-600):hover { background: #f3f1fb !important; }
-            body #sticky-tabs .tabs-container > button.bg-blue-600 { color: #fff; background: linear-gradient(135deg, var(--t), var(--t2)) !important; }
-            body #sticky-tabs .tabs-container > button.bg-blue-600 > svg { color: #fff !important; }
-            body #sticky-tabs .tabs-container > #tab-dashboard { --t: #4f46e5; --t2: #2563eb; }
-            body #sticky-tabs .tabs-container > #tab-produtos { --t: #7c3aed; --t2: #d946ef; }
-            body #sticky-tabs .tabs-container > #tab-entidades { --t: #0891b2; --t2: #14b8a6; }
-            body #sticky-tabs .tabs-container > #tab-movimentos { --t: #ea580c; --t2: #f59e0b; }
-            body #sticky-tabs .tabs-container > #tab-alertas { --t: #e11d48; --t2: #fb7185; }
-            body #sticky-tabs .tabs-container > #tab-relatorios { --t: #059669; --t2: #10b981; }
-
-            /* ---- Movimentos: campos com etiqueta ao lado e período (De / Até) sempre junto ---- */
-            .mov-field { display: inline-flex; align-items: center; gap: 6px; }
-            .mov-field > span { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #6b6494; }
-            .mov-periodo { display: inline-flex; align-items: center; gap: 8px; padding: 3px 6px 3px 10px; border-radius: 12px;
-                border: 1.5px solid #fed7aa; background: #fff7ed; }
-
-            /* ---- Grupos de opções com legenda ---- */
-            .opt-group { --og: #4f46e5; position: relative; display: flex; flex-direction: column; gap: 3px; padding: 4px 6px 6px;
-                border: 1.5px solid color-mix(in srgb, var(--og) 30%, #fff); border-radius: 12px;
-                background: color-mix(in srgb, var(--og) 5%, #fff); }
-            .opt-cap { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-                color: color-mix(in srgb, var(--og) 85%, #1e1b4b); padding: 0 2px; line-height: 1.3; white-space: nowrap; }
-            .opt-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-            .opt-btns > button { white-space: nowrap; }
-            .og-stock { --og: #059669; }
-            .og-prod  { --og: #4f46e5; }
-            .og-out   { --og: #475569; }
-            /* Relatórios: grupos claros sobre o painel colorido */
-            .opt-group.og-light { --og: #fff; background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.45); }
-            .opt-group.og-light .opt-cap { color: #fff; opacity: .95; }
-            body #content-relatorios > .stick-panel { align-items: stretch !important; }
-            body #content-relatorios > .stick-panel > div:first-child { align-self: center; }
-
-            /* ---- Linha de filtros com etiqueta ---- */
-            .filter-cap { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-                color: #6d28d9; background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 999px; padding: 3px 9px; }
-            .filter-row { padding-top: 6px; border-top: 1px dashed #e4e0fb; }
-            /* opções de ligar/desligar com caixa própria, como botões */
-            #content-produtos .filter-row > label { padding: 3px 10px; border: 1.5px solid #ddd6fe; border-radius: 10px; background: #fff; }
-            #content-produtos .filter-row > label:hover { border-color: #a78bfa; background: #faf5ff; }
-
-            /* ---- Ações rápidas no Dashboard ---- */
-            .quick-panel { background: #fff; border: 1px solid #e6e2fa; border-radius: 20px; padding: 14px 16px 16px;
-                box-shadow: 0 1px 2px rgba(46,16,101,.05), 0 18px 36px -22px rgba(76,29,149,.38); }
-            .quick-title { display: flex; align-items: center; gap: 6px; font-size: .8rem !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4c1d95 !important; margin-bottom: 10px; }
-            .quick-title svg { color: #f59e0b; }
-            .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
-            .quick-tile { --q: #4f46e5; --q2: #7c3aed; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; border-radius: 16px;
-                background: linear-gradient(150deg, #fff 35%, color-mix(in srgb, var(--q) 10%, #fff)); border: 1.5px solid color-mix(in srgb, var(--q) 28%, #fff);
-                transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-            .quick-tile:hover { transform: translateY(-2px); border-color: var(--q); box-shadow: 0 14px 24px -14px color-mix(in srgb, var(--q) 80%, transparent); }
-            .quick-tile .qt-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #fff;
-                background: linear-gradient(135deg, var(--q), var(--q2)); box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--q) 90%, transparent); }
-            .quick-tile .qt-txt { display: flex; flex-direction: column; min-width: 0; }
-            .quick-tile .qt-txt b { font-size: .9rem; font-weight: 800; color: #1e1b4b; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
-            .quick-tile .qt-txt small { font-size: .72rem; color: #5b5683; }
-            .qt-in    { --q: #059669; --q2: #14b8a6; }
-            .qt-out   { --q: #e11d48; --q2: #f97316; }
-            .qt-new   { --q: #4f46e5; --q2: #7c3aed; }
-            .qt-scan  { --q: #0891b2; --q2: #4f46e5; }
-            .qt-find  { --q: #9333ea; --q2: #d946ef; }
-            .qt-alert { --q: #d97706; --q2: #f43f5e; }
-
-            /* ---- Botões de ação em cada linha: quadrados com cor por função ----
-               (cores fixas por classe, sem cálculos de cor nem animações: a lista desenha-se mais depressa) */
-            body tbody td button.p-1, body tbody td button.p-1\.5 {
-                display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0 !important; margin: 1px 2px;
-                border: 1.5px solid #d8cdfb; border-radius: 8px; background: #f6f2ff; color: #7c3aed !important; }
-            body tbody td button.p-1 > svg, body tbody td button.p-1\.5 > svg { width: 15px; height: 15px; }
-            body tbody td button.hover\:text-blue-600   { border-color: #bfd3fb; background: #eff5ff; color: #2563eb !important; }   /* editar / histórico */
-            body tbody td button.text-blue-600          { border-color: #4f46e5; background: #4f46e5; color: #fff !important; }     /* histórico aberto */
-            body tbody td button.text-emerald-600       { border-color: #b4e3d2; background: #ecfaf4; color: #059669 !important; }   /* entrada de lote */
-            body tbody td button.hover\:text-indigo-600 { border-color: #b5e4ee; background: #ecf9fc; color: #0891b2 !important; }   /* calculadora */
-            body tbody td button.hover\:text-slate-900  { border-color: #d8cdfb; background: #f6f2ff; color: #7c3aed !important; }   /* etiquetas */
-            body tbody td button.hover\:text-amber-600  { border-color: #f3d6a6; background: #fff7ea; color: #d97706 !important; }   /* arquivar */
-            body tbody td button.hover\:text-rose-600   { border-color: #f6bccb; background: #fff1f4; color: #e11d48 !important; }   /* eliminar */
-            body tbody td button.p-1:hover, body tbody td button.p-1\.5:hover { background: currentColor; }
-            body tbody td button.p-1:hover > svg, body tbody td button.p-1\.5:hover > svg { color: #fff; }
-            body tbody td span.cursor-help { width: 28px; height: 28px; padding: 0 !important; margin: 1px 2px; align-items: center; justify-content: center; border: 1.5px dashed #cbd5e1; border-radius: 8px; color: #94a3b8; }
-            body td.sticky-col-right > div { gap: 2px; flex-wrap: nowrap; }
-            body thead th.sticky-col-right { min-width: 120px; }
-
-            /* ---- Alertas: botão de ida para a lista mais evidente ---- */
-            #content-alertas .stick-bar > button { border-width: 1.5px; font-weight: 700; }
-        }
-        @media screen and (min-width: 768px) {
-            /* zona fixa compacta: os grupos encolhem com ela */
-            .stick-bar .opt-group { padding: 2px 5px 4px; gap: 2px; }
-            .stick-bar .opt-cap { font-size: 9px; }
-            #content-produtos .stick-bar > .opt-row { flex: 0 1 auto; }
-            #content-produtos .stick-bar > .relative { align-self: flex-end; }
-            #sticky-tabs .tabs-container > button { padding-top: .45rem !important; padding-bottom: .4rem !important; font-size: .82rem !important; }
-            .stick-bar .mov-field > span { font-size: 9.5px; }
-            .stick-bar .mov-tog { height: 1.9rem !important; font-size: .75rem !important; }
-            .stick-bar .mov-periodo { padding-top: 1px; padding-bottom: 1px; }
-        }
-        /* ---- Telemóvel ---- */
-        @media screen and (max-width: 767px) {
-            /* cabeçalho cabe no ecrã: sem e-mail nem etiqueta, botões só com ícone onde não cabe texto */
-            header.app-header > div { padding-left: 10px !important; padding-right: 10px !important; gap: 8px; }
-            header.app-header > div > div:first-child { min-width: 0; flex: 1 1 auto; }
-            header.app-header > div > div:first-child > div:last-child { min-width: 0; }
-            header.app-header h1 { font-size: 15px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            header.app-header h1 > span { display: none !important; }
-            header.app-header img { height: 26px !important; }
-            header.app-header .bg-white.rounded-xl { padding: 2px 6px !important; }
-            #header-user, #header-user.show { display: none !important; }
-            header.app-header > div > div:last-child { flex: none; }
-            .hdr-scan > span, .hdr-switch > * > span, header.app-header button[onclick="handleLogout()"] > span { display: none; }
-            header.app-header button[onclick="handleLogout()"] { background: rgba(244,63,94,.85) !important; border-color: rgba(255,255,255,.5) !important; padding: .4rem .5rem !important; }
-
-            /* separadores: os seis sempre à vista, em grelha de 3 × 2 */
-            body #sticky-tabs .tabs-container { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
-            body #sticky-tabs .tabs-container > button { min-width: 0 !important; padding: .45rem .25rem !important; font-size: .74rem !important; gap: 4px; }
-            body #sticky-tabs .tabs-container > button > svg { width: 15px; height: 15px; flex: none; }
-            body #sticky-tabs .tabs-container > button > span:not([id^="badge"]) { margin: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            body #badge-entidades, body #badge-alertas { top: -6px !important; right: -2px !important; font-size: 9px; }
-
-            /* Movimentos: De e Até lado a lado, Limpar por baixo */
-            .mov-periodo { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 6px 8px; padding: 6px 8px; }
-            .mov-periodo .mov-field { flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
-            .mov-periodo .mov-field > input { width: 100% !important; min-width: 0; }
-            .mov-periodo > button { grid-column: 1 / -1; justify-content: center; }
-            .mov-tog { flex: 1 1 auto; }
-
-            /* grupos de botões: lado a lado quando couberem */
-            .opt-row { width: 100%; }
-            .opt-group { flex: 1 1 auto; }
-            .quick-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-            .quick-tile { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
-            .quick-tile .qt-ico { width: 38px; height: 38px; }
-
-            /* filtros arrumados em duas colunas */
-            .filter-row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
-            .filter-row > .filter-cap, .filter-row > .mov-periodo, .filter-row > #fila-summary, .filter-row > #arquivar-aviso { grid-column: 1 / -1; justify-self: start; }
-            .filter-row > .mov-periodo { justify-self: stretch; }
-            .filter-row > select, .filter-row > label { width: 100%; min-width: 0; }
-            .filter-row > label { white-space: normal !important; height: auto !important; min-height: 2.4rem; padding-top: 4px !important; padding-bottom: 4px !important; font-size: .8rem !important; line-height: 1.2; }
-            .filter-row > .mov-field { grid-column: 1 / -1; }
-            .filter-row > .mov-field { flex-direction: column; align-items: stretch; gap: 2px; }
-            .filter-row > .mov-field > select { width: 100% !important; }
-            #fila-summary:empty { display: none; }
-
-            /* Dashboard no telemóvel: ações rápidas primeiro, números em 2 × 2 */
-            #content-dashboard:not(.hidden) { display: flex; flex-direction: column; }
-            #content-dashboard > * { margin-top: 0 !important; margin-bottom: 1rem; }
-            #content-dashboard > .quick-panel { order: -1; }
-            #content-dashboard > .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-            #content-dashboard .stat-card { padding: 12px !important; }
-            #content-dashboard .stat-card > div:last-child { display: none; }
-            #content-dashboard .stat-card p { font-size: 10px; letter-spacing: .03em; }
-            #content-dashboard .stat-card h3 { font-size: 1.25rem; }
-        }
-        @media screen and (max-width: 430px) {
-            /* separadores: sem ícone para o nome caber inteiro */
-            body #sticky-tabs .tabs-container > button > svg { display: none; }
-            body #sticky-tabs .tabs-container > button { font-size: .78rem !important; }
-        }
-        @media screen and (prefers-reduced-motion: reduce) {
-            .quick-tile, body tbody td button { transition: none !important; transform: none !important; }
-        }
-        /* ---- Troca de separador rápida: o separador escondido fica "guardado" já desenhado (content-visibility),
-           em vez de ser deitado fora e refeito do zero a cada clique (display:none). Só no ecrã. ---- */
-        @media screen {
-            @supports (content-visibility: hidden) {
-                main > [id^="content-"].hidden { display: block !important; content-visibility: hidden; contain-intrinsic-size: none; height: 0; margin: 0 !important; padding: 0 !important; overflow: hidden; }
-            }
-        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -834,13 +646,12 @@
             
             <div class="flex items-center space-x-1.5 sm:space-x-2">
                 <div id="header-user" title="Utilizador com sessão iniciada"><i data-lucide="user" class="w-3 h-3 shrink-0"></i><span id="header-user-name"></span></div>
-                <!-- Escolha do armazém: Fios (este) / Malhas -->
-                <div class="hdr-switch" role="group" aria-label="Armazém">
-                    <span class="hdr-switch-on" aria-current="page"><i data-lucide="spool" class="w-4 h-4"></i><span>Fios</span></span>
-                    <a href="malha.html" title="Abrir o Armazém de Malhas"><i data-lucide="layers" class="w-4 h-4"></i><span>Malhas</span></a>
-                </div>
-                <button onclick="openScanner()" title="Ler código de barras / QR com a câmara" aria-label="Ler código" class="hdr-scan inline-flex items-center justify-center gap-1.5 bg-white text-indigo-700 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg transition shadow-xs">
-                    <i data-lucide="scan-barcode" class="w-4 h-4"></i><span class="text-xs font-semibold">Ler código</span>
+                <a href="malha.html" title="Abrir o Armazém de Malhas" class="inline-flex items-center space-x-1 bg-amber-400 hover:bg-amber-300 text-amber-950 font-semibold text-xs px-2 py-1.5 rounded-lg transition shadow-xs">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Malhas</span>
+                </a>
+                <button onclick="openScanner()" title="Ler código de barras / QR com a câmara" aria-label="Ler código" class="inline-flex items-center justify-center bg-white text-indigo-700 hover:bg-indigo-50 p-1.5 rounded-lg transition shadow-xs">
+                    <i data-lucide="qr-code" class="w-5 h-5"></i>
                 </button>
                 <span class="hidden lg:inline text-[11px] text-indigo-200 text-right leading-tight max-w-[170px]">No fim, carregue em <b class="text-white">Sair</b> para fechar a sessão neste computador</span>
                 <button onclick="handleLogout()" title="Sair da conta (faça-o sempre no fim, para a sessão não ficar aberta neste computador)" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-white/15 hover:bg-rose-500/80 border border-white/30 rounded-lg transition no-print">
@@ -866,29 +677,29 @@
         <!-- Navigation Tabs (fixas: colam ao cabeçalho ao rolar a página) -->
         <div id="sticky-tabs" class="no-print">
         <div class="tabs-container flex overflow-x-auto space-x-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs no-print">
-            <button onclick="switchTabRapido('dashboard')" id="tab-dashboard" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 bg-blue-600 text-white shadow-xs">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 bg-blue-600 text-white shadow-xs">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                 <span>Dashboard</span>
             </button>
-            <button onclick="switchTabRapido('produtos')" id="tab-produtos" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+            <button onclick="switchTab('produtos')" id="tab-produtos" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
                 <i data-lucide="package" class="w-4 h-4"></i>
                 <span>Produtos</span>
             </button>
-            <button onclick="switchTabRapido('entidades')" id="tab-entidades" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50 relative">
+            <button onclick="switchTab('entidades')" id="tab-entidades" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50 relative">
                 <i data-lucide="users" class="w-4 h-4"></i>
                 <span>Entidades</span>
                 <span id="badge-entidades" class="absolute top-2 right-2 bg-blue-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">0</span>
             </button>
-            <button onclick="switchTabRapido('movimentos')" id="tab-movimentos" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+            <button onclick="switchTab('movimentos')" id="tab-movimentos" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
                 <i data-lucide="history" class="w-4 h-4"></i>
                 <span>Movimentos</span>
             </button>
-            <button onclick="switchTabRapido('alertas')" id="tab-alertas" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50 relative">
+            <button onclick="switchTab('alertas')" id="tab-alertas" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50 relative">
                 <i data-lucide="alert-triangle" class="w-4 h-4"></i>
                 <span>Alertas</span>
                 <span id="badge-alertas" class="absolute top-2 right-2 bg-rose-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold hidden">0</span>
             </button>
-            <button onclick="switchTabRapido('relatorios')" id="tab-relatorios" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+            <button onclick="switchTab('relatorios')" id="tab-relatorios" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
                 <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                 <span>Relatórios</span>
             </button>
@@ -905,7 +716,7 @@
 
         <!-- TAB 1: DASHBOARD -->
         <div id="content-dashboard" class="space-y-6">
-            <div class="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="stat-card bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between cursor-pointer hover:border-blue-300 transition" role="button" tabindex="0" title="Ver todos os produtos" onclick="goToProdutosEstado('')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToProdutosEstado('');}">
                     <div>
                         <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total de Produtos</p>
@@ -947,37 +758,6 @@
                 </div>
             </div>
 
-            <!-- Ações rápidas: as tarefas do dia a dia, à vista logo à entrada -->
-            <section class="quick-panel no-print" aria-label="Ações rápidas">
-                <h2 class="quick-title"><i data-lucide="zap" class="w-4 h-4"></i> Ações rápidas</h2>
-                <div class="quick-grid">
-                    <button type="button" class="quick-tile qt-in" onclick="openMovementModal('entrada')">
-                        <span class="qt-ico"><i data-lucide="arrow-down-left" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Registar entrada</b><small>Fio que chega ao armazém</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-out" onclick="openMovementModal('saida')">
-                        <span class="qt-ico"><i data-lucide="arrow-up-right" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Registar saída</b><small>Fio que sai do armazém</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-new" onclick="switchTab('produtos'); openProductModal()">
-                        <span class="qt-ico"><i data-lucide="plus" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Novo produto</b><small>Criar uma referência nova</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-scan" onclick="openScanner()">
-                        <span class="qt-ico"><i data-lucide="scan-barcode" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Ler código</b><small>Câmara: barras ou QR</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-find" onclick="switchTab('produtos'); setTimeout(function(){ var s=document.getElementById('search-product'); if(s) s.focus(); }, 50)">
-                        <span class="qt-ico"><i data-lucide="search" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Procurar stock</b><small>Produto, lote, fila…</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-alert" onclick="switchTab('alertas')">
-                        <span class="qt-ico"><i data-lucide="alert-triangle" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Ver alertas</b><small>Stock baixo ou esgotado</small></span>
-                    </button>
-                </div>
-            </section>
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs lg:col-span-3 space-y-4">
                     <div class="flex items-center justify-between">
@@ -1006,41 +786,26 @@
         <div id="content-produtos" class="space-y-6 hidden">
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div class="stick-bar flex flex-col gap-3">
-                    <div class="opt-row flex flex-wrap items-stretch gap-2 no-print">
-                        <div class="opt-group og-stock" role="group" aria-label="Movimentar stock">
-                            <span class="opt-cap">Movimentar stock</span>
-                            <div class="opt-btns">
-                                <button onclick="openMovementModal('entrada')" title="Registar uma entrada" class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm no-print">
-                                    <i data-lucide="arrow-down-left" class="w-4 h-4"></i><span>Entrada</span>
-                                </button>
-                                <button onclick="openMovementModal('saida')" title="Registar uma saída" class="inline-flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm no-print">
-                                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i><span>Saída</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="opt-group og-prod" role="group" aria-label="Produtos">
-                            <span class="opt-cap">Produtos</span>
-                            <div class="opt-btns">
-                                <button onclick="openProductModal()" class="inline-flex items-center justify-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm">
-                                    <i data-lucide="plus" class="w-4 h-4"></i>
-                                    <span>Novo Produto</span>
-                                </button>
-                                <button onclick="openScanner()" class="inline-flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm no-print">
-                                    <i data-lucide="scan-barcode" class="w-4 h-4"></i><span>Ler código</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="opt-group og-out" role="group" aria-label="Exportar e imprimir">
-                            <span class="opt-cap">Exportar / imprimir</span>
-                            <div class="opt-btns">
-                                <button onclick="exportProductsFiltered()" title="Exporta a lista tal como está no ecrã (pesquisa e filtros), com uma linha por lote e localização" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
-                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span>Exportar CSV</span>
-                                </button>
-                                <button onclick="printProductsPDF()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
-                                    <i data-lucide="printer" class="w-4 h-4"></i> <span>Imprimir Tabela</span>
-                                </button>
-                            </div>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button onclick="openProductModal()" class="inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Novo Produto</span>
+                        </button>
+                        <button onclick="openScanner()" class="inline-flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm no-print">
+                            <i data-lucide="scan-barcode" class="w-4 h-4"></i><span>Ler código</span>
+                        </button>
+                        <button onclick="openMovementModal('entrada')" title="Registar uma entrada" class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm no-print">
+                            <i data-lucide="arrow-down-left" class="w-4 h-4"></i><span>Entrada</span>
+                        </button>
+                        <button onclick="openMovementModal('saida')" title="Registar uma saída" class="inline-flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm no-print">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i><span>Saída</span>
+                        </button>
+                        <button onclick="exportProductsFiltered()" title="Exporta a lista tal como está no ecrã (pesquisa e filtros), com uma linha por lote e localização" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span>Exportar CSV</span>
+                        </button>
+                        <button onclick="printProductsPDF()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
+                            <i data-lucide="printer" class="w-4 h-4"></i> <span>Imprimir Tabela</span>
+                        </button>
                     </div>
                     <div class="relative w-full">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -1048,8 +813,7 @@
                         </span>
                         <input type="text" id="search-product" oninput="debouncedRenderProducts()" placeholder="Pesquisar produto, SKU, lote, fornecedor, código barras ou localização (fila)..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                     </div>
-                    <div class="filter-row flex flex-wrap items-center gap-3">
-                        <span class="filter-cap no-print"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filtrar</span>
+                    <div class="flex flex-wrap items-center gap-3">
                         <select id="filter-category" onchange="renderProductsTable()" class="py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                             <option value="">Todas as Categorias</option>
                         </select>
@@ -1114,24 +878,14 @@
                             <input type="text" id="search-entity" oninput="debouncedRenderEntities()" placeholder="Pesquisar..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                         </div>
                     </div>
-                    <div class="opt-row flex flex-wrap items-stretch gap-2">
-                        <div class="opt-group og-prod" role="group" aria-label="Entidades">
-                            <span class="opt-cap">Clientes / fornecedores</span>
-                            <div class="opt-btns">
-                                <button onclick="openEntityModal()" class="inline-flex items-center justify-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-sm">
-                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                    <span>Nova Entidade</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="opt-group og-out no-print" role="group" aria-label="Imprimir">
-                            <span class="opt-cap">Imprimir</span>
-                            <div class="opt-btns">
-                                <button onclick="printEntitiesPDF()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
-                                    <i data-lucide="printer" class="w-4 h-4"></i> <span>Imprimir / PDF</span>
-                                </button>
-                            </div>
-                        </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="printEntitiesPDF()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
+                            <i data-lucide="printer" class="w-4 h-4"></i> <span>Imprimir / PDF</span>
+                        </button>
+                        <button onclick="openEntityModal()" class="inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition shadow-sm">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Nova Entidade</span>
+                        </button>
                     </div>
                 </div>
 
@@ -1157,58 +911,56 @@
         <!-- TAB 4: MOVIMENTOS -->
         <div id="content-movimentos" class="space-y-6 hidden">
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                <div class="stick-bar mov-bar flex flex-col gap-2 no-print">
-                    <!-- Linha 1: registar / imprimir + pesquisa -->
-                    <div class="flex flex-wrap items-end gap-2">
-                        <div class="opt-row flex flex-wrap items-stretch gap-2">
-                            <div class="opt-group og-stock" role="group" aria-label="Registar movimento">
-                                <span class="opt-cap">Registar</span>
-                                <div class="opt-btns">
-                                    <button onclick="openMovementModal('entrada')" title="Registar uma entrada" class="h-9 inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3.5 rounded-xl transition shadow-sm"><i data-lucide="arrow-down-left" class="w-4 h-4"></i><span>Entrada</span></button>
-                                    <button onclick="openMovementModal('saida')" title="Registar uma saída" class="h-9 inline-flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium px-3.5 rounded-xl transition shadow-sm"><i data-lucide="arrow-up-right" class="w-4 h-4"></i><span>Saída</span></button>
-                                </div>
-                            </div>
-                            <div class="opt-group og-out" role="group" aria-label="Imprimir">
-                                <span class="opt-cap">Imprimir</span>
-                                <div class="opt-btns">
-                                    <button onclick="printMovementsPDF()" class="h-9 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 rounded-xl transition flex items-center justify-center space-x-1.5 shadow-sm">
-                                        <i data-lucide="printer" class="w-4 h-4"></i> <span>Imprimir / PDF</span>
-                                    </button>
-                                </div>
+                <div class="stick-bar flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
+                    <div class="flex flex-wrap gap-3 flex-1 items-end">
+                        <div class="flex-1 min-w-[220px]">
+                            <span class="block text-[10px] font-semibold uppercase mb-0.5 ml-1 invisible" aria-hidden="true">.</span>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="search" class="w-4 h-4"></i>
+                                </span>
+                                <input type="text" id="search-movement" oninput="debouncedRenderMovements()" placeholder="Pesquisar produto, lote, palete, entidade, observações ou utilizador..." class="w-full h-9 pl-9 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                             </div>
                         </div>
-                        <div class="relative flex-1 min-w-[220px]">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                                <i data-lucide="search" class="w-4 h-4"></i>
-                            </span>
-                            <input type="text" id="search-movement" oninput="debouncedRenderMovements()" placeholder="Pesquisar produto, lote, palete, entidade, observações ou utilizador..." class="w-full h-9 pl-9 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-                        </div>
-                    </div>
 
-                    <!-- Linha 2: filtros, com as duas datas sempre juntas -->
-                    <div class="filter-row flex flex-wrap items-center gap-2">
-                        <span class="filter-cap"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filtrar</span>
-                        <label class="mov-field shrink-0"><span>Tipo</span>
-                            <select id="filter-movement-type" onchange="renderMovementsTable()" class="w-28 h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700">
+                        <div class="w-28 shrink-0">
+                            <span class="block text-[10px] text-slate-400 font-semibold uppercase mb-0.5 ml-1">Tipo</span>
+                            <select id="filter-movement-type" onchange="renderMovementsTable()" class="w-full h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                                 <option value="">Todos</option>
                                 <option value="entrada">Entradas</option>
                                 <option value="saida">Saídas</option>
                             </select>
+                        </div>
+
+                        <label class="shrink-0 flex items-center gap-2 h-9 px-3 self-end text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border-2 border-slate-400 rounded-xl cursor-pointer whitespace-nowrap" title="Esconde os movimentos de “Acerto de inventário” (divisões, identificação de paletes, acertos de peso) no ecrã e na impressão">
+                            <input type="checkbox" id="hide-acertos" onchange="setHideAcertos(this.checked)" class="w-5 h-5 rounded border-slate-300"> Ocul. acert.
                         </label>
-                        <label class="mov-tog shrink-0 flex items-center gap-2 h-9 px-3 text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border-2 border-slate-400 rounded-xl cursor-pointer whitespace-nowrap" title="Esconde os movimentos de “Acerto de inventário” (divisões, identificação de paletes, acertos de peso) no ecrã e na impressão">
-                            <input type="checkbox" id="hide-acertos" onchange="setHideAcertos(this.checked)" class="w-5 h-5 rounded border-slate-300"> Ocultar acertos
+
+                        <label class="shrink-0 flex items-center gap-2 h-9 px-3 self-end text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border-2 border-slate-400 rounded-xl cursor-pointer whitespace-nowrap" title="Esconde os movimentos dos produtos e dos lotes arquivados (ligado por omissão)">
+                            <input type="checkbox" id="hide-arquivados" checked onchange="setHideArquivados(this.checked)" class="w-5 h-5 rounded border-slate-300"> Ocul. arquiv.
                         </label>
-                        <label class="mov-tog shrink-0 flex items-center gap-2 h-9 px-3 text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border-2 border-slate-400 rounded-xl cursor-pointer whitespace-nowrap" title="Esconde os movimentos dos produtos e dos lotes arquivados (ligado por omissão)">
-                            <input type="checkbox" id="hide-arquivados" checked onchange="setHideArquivados(this.checked)" class="w-5 h-5 rounded border-slate-300"> Ocultar arquivados
-                        </label>
-                        <div class="mov-periodo shrink-0" role="group" aria-label="Período">
-                            <label class="mov-field"><span>De</span>
-                                <input type="date" id="filter-movement-start-date" onchange="renderMovementsTable()" class="w-[8.25rem] h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700">
-                            </label>
-                            <label class="mov-field"><span>Até</span>
-                                <input type="date" id="filter-movement-end-date" onchange="renderMovementsTable()" class="w-[8.25rem] h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700">
-                            </label>
-                            <button onclick="clearDateFilter()" title="Limpar intervalo de datas" aria-label="Limpar datas" class="h-9 shrink-0 px-2.5 text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-400 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="x-circle" class="w-4 h-4"></i><span>Limpar</span></button>
+
+                        <div class="shrink-0">
+                            <span class="block text-[10px] text-slate-400 font-semibold uppercase mb-0.5 ml-1">De</span>
+                            <input type="date" id="filter-movement-start-date" onchange="renderMovementsTable()" class="w-[7.75rem] h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700">
+                        </div>
+
+                        <div class="shrink-0">
+                            <span class="block text-[10px] text-slate-400 font-semibold uppercase mb-0.5 ml-1">Até</span>
+                            <div class="flex gap-1.5">
+                                <input type="date" id="filter-movement-end-date" onchange="renderMovementsTable()" class="w-[7.75rem] h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700">
+                                <button onclick="clearDateFilter()" title="Limpar intervalo de datas" aria-label="Limpar datas" class="h-9 shrink-0 px-2.5 text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-400 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="x-circle" class="w-4 h-4"></i><span>Limp. data</span></button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-semibold uppercase mb-0.5 ml-1 invisible" aria-hidden="true">.</span>
+                        <div class="flex gap-2">
+                        <button onclick="printMovementsPDF()" class="h-9 flex-1 lg:flex-none bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 rounded-xl transition flex items-center justify-center space-x-1.5 shadow-sm">
+                            <i data-lucide="printer" class="w-4 h-4"></i> <span class="leading-tight text-center">Imprimir<br>PDF</span>
+                        </button>
                         </div>
                     </div>
                 </div>
@@ -1254,27 +1006,27 @@
                     <h3 class="font-bold text-blue-900 text-base flex items-center"><i data-lucide="database" class="w-5 h-5 mr-2 text-blue-600"></i> Exportar Dados</h3>
                     <p class="text-xs text-blue-700 mt-0.5">Faça o download do inventário em CSV ou JSON.</p>
                 </div>
-                <div class="opt-row flex flex-wrap items-stretch gap-2">
-                    <div class="opt-group og-light" role="group" aria-label="Cópia de segurança">
-                        <span class="opt-cap">Cópia de segurança</span>
-                        <div class="opt-btns">
-                            <button onclick="exportBackupJSON()" class="inline-flex items-center space-x-2 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-xs bg-blue-600 hover:bg-blue-700"><i data-lucide="download" class="w-4 h-4"></i><span>Exportar backup (.json)</span></button>
-                            <button onclick="openRestoreModal()" title="Repõe os dados a partir de um ficheiro de backup" class="inline-flex items-center space-x-2 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-xs bg-rose-600 hover:bg-rose-700"><i data-lucide="archive-restore" class="w-4 h-4"></i><span>Restaurar backup</span></button>
-                        </div>
-                    </div>
-                    <div class="opt-group og-light" role="group" aria-label="Folhas de cálculo">
-                        <span class="opt-cap">Folhas de cálculo (CSV)</span>
-                        <div class="opt-btns">
-                            <button onclick="exportCSV()" class="inline-flex items-center space-x-2 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-xs bg-slate-800 hover:bg-slate-900"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Stock (CSV)</span></button>
-                            <button onclick="exportMovementsCSV()" class="inline-flex items-center space-x-2 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-xs bg-slate-800 hover:bg-slate-900"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Movimentos (CSV)</span></button>
-                        </div>
-                    </div>
-                    <div class="opt-group og-light" role="group" aria-label="Importar">
-                        <span class="opt-cap">Importar</span>
-                        <div class="opt-btns">
-                            <button onclick="openImportSupModal()" class="inline-flex items-center space-x-2 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition shadow-xs bg-amber-500 hover:bg-amber-600"><i data-lucide="upload" class="w-4 h-4"></i><span>Fornecedores (Excel)</span></button>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="exportBackupJSON()" class="inline-flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-xs">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Exportar Backup (.json)</span>
+                    </button>
+                    <button onclick="openRestoreModal()" title="Repõe os dados a partir de um ficheiro de backup" class="inline-flex items-center space-x-2 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-xs">
+                        <i data-lucide="archive-restore" class="w-4 h-4"></i>
+                        <span>Restaurar backup</span>
+                    </button>
+                    <button onclick="exportCSV()" class="inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-xs">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Exportar CSV</span>
+                    </button>
+                    <button onclick="exportMovementsCSV()" class="inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-xs">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Exportar Movimentos (CSV)</span>
+                    </button>
+                    <button onclick="openImportSupModal()" class="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-xs">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Importar fornecedores (Excel)</span>
+                    </button>
                 </div>
             </div>
 
@@ -2904,62 +2656,42 @@
         // Mede o cabeçalho, o menu e a barra de opções do separador aberto, para as barras fixas encaixarem umas nas outras
         // e para que "ir para a linha" (scrollIntoView) não a deixe escondida por baixo delas.
         let stickyRaf = 0;
-        // Otimizado: primeiro mede tudo, depois só escreve o que mudou. Escrever variáveis no <html> obriga o
-        // browser a recalcular o estilo da página inteira (todas as linhas das tabelas), por isso evita-se repetir.
-        const stickyLast = {};
-        // separador escondido? (os separadores escondidos ficam guardados prontos, sem 'display:none')
-        const paneHidden = el => { const pn = el.closest('[id^="content-"]'); return !!(pn && pn.classList.contains('hidden')); };
-        function setRootVar(name, val) {
-            if (stickyLast[name] === val) return;
-            stickyLast[name] = val;
-            document.documentElement.style.setProperty(name, val);
-        }
         function updateStickyLayout() {
             const root = document.documentElement;
             const hdr = document.querySelector('header.app-header');
             const tabs = document.getElementById('sticky-tabs');
-            // ---- 1) leituras ----
             const hh = hdr ? hdr.offsetHeight : 0, th = tabs ? tabs.offsetHeight : 0;
+            root.style.setProperty('--hdr-h', hh + 'px');
+            root.style.setProperty('--tabs-h', th + 'px');
             const top = hh + th;
-            const scrolled = window.scrollY > 0;
-            let barH = 0;
-            const bars = [];
+            let barH = 0, anyStuck = false;
             document.querySelectorAll('.stick-bar, .stick-panel').forEach(b => {
-                const visible = !paneHidden(b) && b.offsetParent !== null && getComputedStyle(b).position === 'sticky';
-                const stuck = visible && scrolled && b.getBoundingClientRect().top <= top + 1;
-                if (visible) barH = Math.max(barH, b.offsetHeight);
-                bars.push([b, stuck]);
+                const visible = b.offsetParent !== null && getComputedStyle(b).position === 'sticky';
+                const stuck = visible && window.scrollY > 0 && b.getBoundingClientRect().top <= top + 1;
+                b.classList.toggle('is-stuck', stuck);
+                if (visible) { barH = Math.max(barH, b.offsetHeight); if (stuck) anyStuck = true; }
             });
+            document.body.classList.toggle('bar-flush', barH > 0);
+            // títulos das tabelas: acompanham a página enquanto a tabela está à vista
             const wide = window.matchMedia('(min-width: 768px)').matches;
             let headH = 0;
-            const heads = [];
+            root.style.setProperty('--th-top', (top + barH) + 'px');
             document.querySelectorAll('table.stick-head').forEach(t => {
                 const head = t.tHead, wrap = t.parentElement;
-                let y = 0, stuck = false, native = null;
-                if (wide && head && !paneHidden(t) && t.offsetParent !== null) {
+                let y = 0, stuck = false;
+                if (wide && head && t.offsetParent !== null) {
                     const r = t.getBoundingClientRect(), hh2 = head.offsetHeight;
                     stuck = r.top < top + barH - 0.5;
                     headH = Math.max(headH, hh2);
-                    native = t.scrollWidth <= wrap.clientWidth + 1;
+                    // cabe no ecrã → títulos fixos pelo browser; tabela mais larga (rola para o lado) → acompanham por JS
+                    const native = t.scrollWidth <= wrap.clientWidth + 1;
+                    wrap.classList.toggle('head-native', native);
                     if (!native) y = Math.max(0, Math.min(top + barH - r.top, r.height - hh2 - 40));
-                } else if (wrap) native = false;
-                heads.push([t, wrap, y, stuck, native]);
+                } else if (wrap) wrap.classList.remove('head-native');
+                t.style.setProperty('--head-y', y + 'px');
+                t.classList.toggle('head-stuck', stuck);
             });
-            // ---- 2) escritas (só quando o valor muda) ----
-            setRootVar('--hdr-h', hh + 'px');
-            setRootVar('--tabs-h', th + 'px');
-            const thTop = (top + barH) + 'px';   // só nas tabelas visíveis (no <html> obrigaria a recalcular a página toda)
-            bars.forEach(([b, stuck]) => { if (b.classList.contains('is-stuck') !== stuck) b.classList.toggle('is-stuck', stuck); });
-            if (document.body.classList.contains('bar-flush') !== (barH > 0)) document.body.classList.toggle('bar-flush', barH > 0);
-            heads.forEach(([t, wrap, y, stuck, native]) => {
-                if (wrap && native !== null && wrap.classList.contains('head-native') !== native) wrap.classList.toggle('head-native', native);
-                if (native !== null && t._thTop !== thTop) { t._thTop = thTop; t.style.setProperty('--th-top', thTop); }
-                const yv = y + 'px';
-                if (t._headY !== yv) { t._headY = yv; t.style.setProperty('--head-y', yv); }
-                if (t.classList.contains('head-stuck') !== stuck) t.classList.toggle('head-stuck', stuck);
-            });
-            const sp = (top + barH + headH + 8) + 'px';
-            if (stickyLast.sp !== sp) { stickyLast.sp = sp; root.style.scrollPaddingTop = sp; }
+            root.style.scrollPaddingTop = (top + barH + headH + 8) + 'px';
         }
         function scheduleStickyLayout() {
             if (stickyRaf) return;
@@ -2975,14 +2707,6 @@
             scheduleStickyLayout();
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStickyLayout); else initStickyLayout();
-        // Clique num separador: acende logo o botão (resposta imediata) e só no frame seguinte troca o conteúdo,
-        // que é a parte demorada quando a lista é grande.
-        let tabPend = null;
-        function switchTabRapido(tabId) {
-            document.querySelectorAll('#sticky-tabs .tabs-container > button').forEach(b => b.classList.toggle('bg-blue-600', b.id === 'tab-' + tabId));
-            if (tabPend) cancelAnimationFrame(tabPend);
-            tabPend = requestAnimationFrame(() => { tabPend = requestAnimationFrame(() => { tabPend = null; switchTab(tabId); }); });
-        }
         function switchTab(tabId) {
             scheduleStickyLayout();
             ['dashboard', 'produtos', 'entidades', 'movimentos', 'alertas', 'relatorios'].forEach(t => {
