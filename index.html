@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v16)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -710,7 +710,6 @@
             header.app-header h1 > span { display: none !important; }
             header.app-header img { height: 26px !important; }
             header.app-header .bg-white.rounded-xl { padding: 2px 6px !important; }
-            #header-user, #header-user.show { display: none !important; }
             header.app-header > div > div:last-child { flex: none; }
             .hdr-scan > span, .hdr-switch > * > span, header.app-header button[onclick="handleLogout()"] > span { display: none; }
             header.app-header button[onclick="handleLogout()"] { background: rgba(244,63,94,.85) !important; border-color: rgba(255,255,255,.5) !important; padding: .4rem .5rem !important; }
@@ -765,6 +764,24 @@
         @media screen and (prefers-reduced-motion: reduce) {
             .quick-tile, body tbody td button { transition: none !important; transform: none !important; }
         }
+        /* ---- Número da versão no cabeçalho ---- */
+        header.app-header h1 > span { white-space: nowrap; }
+        header.app-header button, header.app-header a { white-space: nowrap; }
+        /* conta com sessão iniciada: sempre à vista, por baixo do título */
+        header.app-header #header-user { max-width: 320px; margin-top: 1px; font-size: 11px; font-weight: 600; color: #e0e7ff; line-height: 1.2; }
+        header.app-header #header-user svg { color: #a5b4fc; }
+        /* telemóvel: o cabeçalho passa a duas linhas; a conta fica numa faixa própria, inteira e legível */
+        @media screen and (max-width: 767px) {
+            header.app-header > div { flex-wrap: wrap; height: auto !important; padding-top: 6px; padding-bottom: 6px; row-gap: 5px; }
+            header.app-header > div > div:first-child { display: contents; }
+            header.app-header > div > div:first-child > div:last-child { order: 10; flex: 1 1 100%; min-width: 0; }
+            header.app-header > div > div:first-child > div:last-child > h1 { display: none; }
+            header.app-header > div > div:last-child { margin-left: auto; }
+            header.app-header #header-user { max-width: 100%; font-size: 12px; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); }
+            header.app-header #header-user span::before { content: "Sessão: "; font-weight: 500; color: #a5b4fc; }
+        }
+        header.app-header .app-ver { flex: none; align-self: center; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; line-height: 1.4;
+            letter-spacing: .03em; color: #c7d2fe; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.2); white-space: nowrap; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -819,14 +836,15 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
+                <span class="app-ver" title="Versão da app">v16</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
+                    <div id="header-user" title="Conta com sessão iniciada neste computador"><i data-lucide="user" class="w-3 h-3 shrink-0"></i><span id="header-user-name"></span></div>
                 </div>
             </div>
             
             <div class="flex items-center space-x-1.5 sm:space-x-2">
-                <div id="header-user" title="Utilizador com sessão iniciada"><i data-lucide="user" class="w-3 h-3 shrink-0"></i><span id="header-user-name"></span></div>
                 <!-- Escolha do armazém: Fios (este) / Malhas -->
                 <div class="hdr-switch" role="group" aria-label="Armazém">
                     <span class="hdr-switch-on" aria-current="page"><i data-lucide="spool" class="w-4 h-4"></i><span>Fios</span></span>
@@ -1818,6 +1836,8 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
+        const APP_VERSION = 'v16';   // número da versão: aumentar a cada versão nova
+        console.info('Oliveira & Gonçalves — versão', APP_VERSION);
         // 1. INICIALIZAR SUPABASE
         const SUPABASE_URL = 'https://qlcpbrsbelmchjelbesx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_VDFOaGUzbMu3MmOmhsgu0w_81FzMbqW';
