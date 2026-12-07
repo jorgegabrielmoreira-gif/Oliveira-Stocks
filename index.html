@@ -5465,9 +5465,10 @@
             const soma = pals.reduce((t, x) => t + (x.name ? x.saldo : 0), 0);
             const livre = Math.round((st - soma) * 1000) / 1000;   // = paletes fechadas
             if (livre <= 0.005) return null;
-            // Nunca mais do que as paletes fechadas, mesmo que o histórico sem palete diga outra coisa
+            // kg = todas as paletes fechadas (stock do lote − paletes com nome). O histórico sem palete (todo) pode ter
+            // menos do que isso quando parte do stock entrou por acerto/edição do lote: essa parte também pode ter palete.
             const un = pals.find(x => !x.name && x.saldo > 0.005);
-            if (un) return { tipo: 'nome', kg: Math.min(un.saldo, livre), todo: un.saldo };
+            if (un) return { tipo: 'nome', kg: livre, todo: un.saldo };
             return { tipo: 'acerto', kg: livre };
         }
         // Dá nome ao stock sem palete. 'nome': renomeia as entradas sem palete. 'acerto': regista uma entrada de acerto com a palete
@@ -5489,7 +5490,8 @@
             if (kg >= info.kg - 0.0005) kg = info.kg;
             // só uma parte, e essa parte está nos movimentos: divide (o resto continua sem palete)
             // Renomear o histórico só quando a palete fica com todo o stock sem nome dos movimentos; senão, divide
-            if (info.tipo === 'nome' && kg < info.todo - 0.0005) return dividirPalete(lot, '', nome, kg, local, cones);
+            // Renomear só quando a palete fica exatamente com o stock sem nome dos movimentos; com menos ou mais, divide
+            if (info.tipo === 'nome' && Math.abs(kg - info.todo) > 0.0005) return dividirPalete(lot, '', nome, kg, local, cones);
             if (info.tipo === 'nome') {
                 const semNome = lotMovements(lot).filter(m => !String(m.palete || '').trim());
                 const entradas = semNome.filter(m => m.type === 'entrada'), outros = semNome.filter(m => m.type !== 'entrada');
@@ -5499,7 +5501,7 @@
                 if (!error && cones != null && entradas.length) { res = await db.from('movements').update({ cones }).eq('id', entradas[0].id).select(); error = res.error; rows = rows.concat(res.data || []); }
                 if (error) return { error };
                 rows.forEach(upsertLocalMovement);
-                return { saldo: info.kg };
+                return { saldo: kg };
             }
             // Stock sem movimentos que o expliquem: entrada na palete nova + saída das paletes fechadas (como uma divisão).
             // O stock do lote e do artigo não muda e não há alterações diretas à tabela de lotes.
