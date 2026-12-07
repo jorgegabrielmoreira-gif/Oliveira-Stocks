@@ -553,7 +553,7 @@
             /* Produtos: botões e pesquisa na mesma linha, filtros por baixo */
             #content-produtos .stick-bar { flex-direction: row !important; flex-wrap: wrap; align-items: center; }
             #content-produtos .stick-bar > div:first-child { order: 1; }
-            #content-produtos .stick-bar > .relative { order: 2; flex: 1 1 280px; width: auto !important; }
+            #content-produtos .stick-bar > .og-search { order: 2; flex: 1 1 280px; width: auto !important; align-self: stretch; justify-content: space-between; }
             #content-produtos .stick-bar > div:last-child { order: 3; flex-basis: 100%; }
 
             body #content-relatorios > .stick-panel { padding: .6rem 1.25rem !important; gap: .5rem !important; }
@@ -621,6 +621,7 @@
             .og-stock { --og: #059669; }
             .og-prod  { --og: #4f46e5; }
             .og-out   { --og: #475569; }
+            .og-search { --og: #7c3aed; }
             /* Relatórios: grupos claros sobre o painel colorido */
             .opt-group.og-light { --og: #fff; background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.45); }
             .opt-group.og-light .opt-cap { color: #fff; opacity: .95; }
@@ -684,7 +685,6 @@
             .stick-bar .opt-group { padding: 2px 5px 4px; gap: 2px; }
             .stick-bar .opt-cap { font-size: 9px; }
             #content-produtos .stick-bar > .opt-row { flex: 0 1 auto; }
-            #content-produtos .stick-bar > .relative { align-self: flex-end; }
             #sticky-tabs .tabs-container > button { padding-top: .45rem !important; padding-bottom: .4rem !important; font-size: .82rem !important; }
             .stick-bar .mov-field > span { font-size: 9.5px; }
             .stick-bar .mov-tog { height: 1.9rem !important; font-size: .75rem !important; }
@@ -1072,11 +1072,14 @@
                             </div>
                         </div>
                     </div>
+                    <div class="opt-group og-search w-full" role="search" aria-label="Procurar produto ou lote">
+                        <span class="opt-cap">Procurar artigo / lote</span>
                     <div class="relative w-full">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </span>
-                        <input type="text" id="search-product" oninput="debouncedRenderProducts()" placeholder="Pesquisar produto, SKU, lote, fornecedor, código barras ou localização (fila)..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        <input type="text" id="search-product" oninput="debouncedRenderProducts()" placeholder="Pesquisar produto, SKU, lote, fornecedor, código barras ou localização (fila)..." class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                    </div>
                     </div>
                     <div class="filter-row flex flex-wrap items-center gap-3">
                         <span class="filter-cap no-print"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filtrar</span>
@@ -3133,8 +3136,11 @@
             div.innerHTML = `<label class="col-span-full block text-xs font-medium text-slate-700 -mb-1">Endereço na prateleira <span class="text-slate-400 font-normal">(opcional)</span></label>` + LOC_RACK.map(k => `<div><select id="${prefix}-${k}-sel" onchange="onLocSel('${prefix}','${k}')" class="${cls}" title="${LOC_PALAVRA[k]}"></select><input type="text" id="${prefix}-${k}" autocomplete="off" placeholder="${LOC_PALAVRA[k]}…" class="hidden mt-2 ${cls}"></div>`).join('');
             anc.insertAdjacentElement('afterend', div);
         }
+        // sem nenhuma parte da localização (armazém, fila, prateleira...): aparece como "-"
+        function semLocalizacao(loc) { const q = parseLoc(loc); return LOC_KINDS.every(k => !q[k]); }
         function locMatches(loc, F) {
             if (!F.arm && !F.fila) return true;
+            if (F.arm === '__noloc__') return semLocalizacao(loc);
             const q = parseLoc(loc);
             if (F.arm && (F.arm === '__none__' ? q.arm !== '' : normLoc(q.arm) !== F.arm)) return false;
             if (F.fila && normLoc(q.fila) !== F.fila) return false;
@@ -3304,7 +3310,7 @@
             const sa = document.getElementById('filter-armazem'), sf = document.getElementById('filter-fila');
             const arm = sa?.value || '', fila = sf?.value || '';
             const parts = [];
-            if (arm) parts.push(arm === '__none__' ? 'Sem armazém' : (sa.options[sa.selectedIndex]?.text || ''));
+            if (arm) parts.push(arm === '__none__' ? 'Sem armazém' : arm === '__noloc__' ? 'Sem localização' : (sa.options[sa.selectedIndex]?.text || ''));
             if (fila) parts.push(sf.options[sf.selectedIndex]?.text || '');
             return { arm, fila, active: !!(arm || fila), label: parts.join(LOC_SEP) };
         }
@@ -3333,8 +3339,9 @@
             const sortL = m => [...m.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt', { numeric: true, sensitivity: 'base' }));
             const arms = new Map(); let hasNone = false;
             pairs.forEach(q => { if (q.arm) { const k = normLoc(q.arm); if (!arms.has(k)) arms.set(k, q.arm); } else hasNone = true; });
+            const hasNoLoc = pairs.some(q => LOC_KINDS.every(k => !q[k]));
             let curA = sa.value;
-            if (curA && (curA === '__none__' ? !hasNone : !arms.has(curA))) curA = '';
+            if (curA && (curA === '__noloc__' ? !hasNoLoc : curA === '__none__' ? !hasNone : !arms.has(curA))) curA = '';
             const filas = new Map();
             pairs.forEach(q => {
                 if (!q.fila) return;
@@ -3343,13 +3350,13 @@
             });
             let curF = sf.value;
             if (curF && !filas.has(curF)) curF = '';
-            const htmlA = '<option value="">Todos os Armazéns</option>' + (hasNone && arms.size ? '<option value="__none__">Sem armazém</option>' : '') + sortL(arms).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('');
+            const htmlA = '<option value="">Todos os Armazéns</option>' + (hasNoLoc ? '<option value="__noloc__">Sem localização</option>' : '') + (hasNone && arms.size ? '<option value="__none__">Sem armazém</option>' : '') + sortL(arms).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('');
             const htmlF = '<option value="">Todas as Filas</option>' + sortL(filas).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('');
             if (sa.dataset.sig !== htmlA) { sa.innerHTML = htmlA; sa.dataset.sig = htmlA; }
             if (sf.dataset.sig !== htmlF) { sf.innerHTML = htmlF; sf.dataset.sig = htmlF; }
             sa.value = curA; sf.value = curF;
             // sem armazéns (tudo "Fila x"): o filtro de armazém não faz falta
-            sa.classList.toggle('hidden', !arms.size);
+            sa.classList.toggle('hidden', !arms.size && !hasNoLoc);
         }
 
         // Seleção atual da lista de produtos (pesquisa + filtros): usada no ecrã, na impressão e na exportação
