@@ -7,6 +7,10 @@
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
+    <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1b4b">
+    <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
     <link rel="preconnect" href="https://qlcpbrsbelmchjelbesx.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
