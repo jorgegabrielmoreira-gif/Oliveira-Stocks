@@ -2494,6 +2494,8 @@
             if (!box || !name) return;
             const m = (user && user.user_metadata) || {};
             const label = m.full_name || m.name || m.display_name || (user && user.email) || '';
+            const nomeMeta = m.full_name || m.name || m.display_name;
+            if (user && user.email && nomeMeta) NOMES_UTILIZADORES[String(user.email).toLowerCase()] = nomeMeta;
             name.textContent = label;
             box.title = user && user.email ? 'Sessão iniciada como ' + user.email : '';
             box.classList.toggle('show', !!label);
@@ -2522,6 +2524,8 @@
             
             if (session) {
                 setHeaderUser(session.user);
+                // vai buscar ao Supabase os dados atuais do utilizador (ex.: nome alterado), sem ter de sair e entrar
+                db.auth.getUser().then(r => { if (r && r.data && r.data.user) setHeaderUser(r.data.user); }).catch(() => {});
                 document.getElementById('login-screen').classList.add('hidden');
                 if (loadCache()) { populateCategoryFilter(); refreshAll(); }
                 await loadData();
@@ -3754,10 +3758,19 @@
         }
 
         // Utilizador que registou (created_by) e, se for diferente, quem alterou por último (updated_by)
+        // Nome a mostrar em vez do email (os movimentos guardam o email de quem registou).
+        // Para outro utilizador, acrescente uma linha: 'email@exemplo.pt': 'Nome',
+        const NOMES_UTILIZADORES = {
+            'limovsky@outlook.pt': 'Jorge',
+        };
+        function nomeUtilizador(e) {
+            const k = String(e || '').trim().toLowerCase();
+            return NOMES_UTILIZADORES[k] || String(e || '').split('@')[0];
+        }
         function userCell(m) {
             const c = m.created_by || '', u = m.updated_by || '';
             if (!c && !u) return '<span class="text-slate-300">-</span>';
-            const short = e => esc(String(e).split('@')[0]);
+            const short = e => esc(nomeUtilizador(e));
             let html = `<div class="font-medium text-slate-700" title="${esc(c || u)}">${short(c || u)}</div>`;
             if (c && u && c !== u) html += `<div class="text-[10px] text-slate-400" title="${esc(u)}">alt.: ${short(u)}</div>`;
             return html;
@@ -3844,7 +3857,7 @@
                 if (type && m.type !== type) return false;
                 if (semAcertos && isAcerto(m)) return false;
                 if (semArquivados && movArquivado(m, prodArq, lotArq)) return false;
-                const matchesSearch = !search || [m.product_name, m.lote, m.entity_name, m.palete, m.palete_local, m.notes, m.created_by, m.updated_by]
+                const matchesSearch = !search || [m.product_name, m.lote, m.entity_name, m.palete, m.palete_local, m.notes, m.created_by, m.updated_by, nomeUtilizador(m.created_by), m.updated_by ? nomeUtilizador(m.updated_by) : '']
                     .some(v => v && String(v).toLowerCase().includes(search));
                 let matchesDate = true;
                 if (m.date) {
@@ -5877,7 +5890,7 @@
         async function exportMovementsCSV() {
             await ensureAllMovements();
             const header = ['Data','Tipo','Produto','Lote','Palete','Local palete','Cones','Qtd (kg)','Entidade','Observações','Registado por'].map(csvCell).join(';');
-            const rows = movements.map(m => [m.date, m.type, m.product_name, m.lote, m.palete, m.palete_local, movCones(m) ?? '', m.qty, m.entity_name, m.notes, m.created_by].map(csvCell).join(';'));
+            const rows = movements.map(m => [m.date, m.type, m.product_name, m.lote, m.palete, m.palete_local, movCones(m) ?? '', m.qty, m.entity_name, m.notes, m.created_by ? nomeUtilizador(m.created_by) : ''].map(csvCell).join(';'));
             downloadBlob('\uFEFF' + [header, ...rows].join('\r\n'), 'movimentos.csv', 'text/csv;charset=utf-8');
         }
 

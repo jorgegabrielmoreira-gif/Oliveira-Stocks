@@ -2038,6 +2038,8 @@
             if (!box || !name) return;
             const m = (user && user.user_metadata) || {};
             const label = m.full_name || m.name || m.display_name || (user && user.email) || '';
+            const nomeMeta = m.full_name || m.name || m.display_name;
+            if (user && user.email && nomeMeta) NOMES_UTILIZADORES[String(user.email).toLowerCase()] = nomeMeta;
             currentUserEmail = (user && user.email) || label;
             name.textContent = label;
             box.title = user && user.email ? 'Sessão iniciada como ' + user.email : '';
@@ -2090,6 +2092,9 @@
                 document.getElementById('login-screen').classList.remove('hidden');
             }
         });
+        // vai buscar ao Supabase os dados atuais do utilizador (ex.: nome alterado), sem ter de sair e entrar
+        db.auth.getSession().then(({ data }) => data && data.session ? db.auth.getUser() : null)
+            .then(r => { if (r && r.data && r.data.user) setHeaderUser(r.data.user); }).catch(() => {});
         async function startApp(user) {
             if (!user) { try { ({ data: { user } } = await db.auth.getUser()); } catch (e) { console.error(e); } }
             setHeaderUser(user);
@@ -2647,7 +2652,7 @@
             renderStock();
         }
         function loteSearchFields(l, mapa) {
-            return [l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, l.localizacao, fornecedorLote(l), (ultimoUtilizador(l, mapa) || {}).user];
+            return [l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, l.localizacao, fornecedorLote(l), (ultimoUtilizador(l, mapa) || {}).user, nomeUtilizador((ultimoUtilizador(l, mapa) || {}).user)];
         }
 
         // ===== LOCALIZAÇÃO: armazém › fila =====
@@ -2802,7 +2807,7 @@
             const userStockCell = l => {
                 const u = ultimoUtilizador(l, mapa);
                 if (!u) return '<span class="text-slate-300">-</span>';
-                return `<div class="font-medium text-slate-700" title="${esc(u.user)}">${esc(String(u.user).split('@')[0])}</div>` + (u.date ? `<div class="text-[10px] text-slate-400">${esc(formatDateTime(u.date))}</div>` : '');
+                return `<div class="font-medium text-slate-700" title="${esc(u.user)}">${esc(nomeUtilizador(u.user))}</div>` + (u.date ? `<div class="text-[10px] text-slate-400">${esc(formatDateTime(u.date))}</div>` : '');
             };
             const loteRow = l => `
                 <tr id="lote-row-${esc(l.id)}" class="hover:bg-white transition align-top border-t border-slate-200/70 ${l.rolos > 0 ? '' : 'opacity-60'} ${l.archived ? 'italic' : ''}">
@@ -3579,16 +3584,25 @@
             const end = document.getElementById('filter-mov-end')?.value || '';
             const tp = document.getElementById('filter-mov-type')?.value || '';
             return movimentos.filter(m => {
-                const okSearch = !q || [m.sku, artigoDoMov(m), loteDoMov(m), m.of_num, m.tear, m.entity_name, m.type, m.created_by, m.updated_by, m.observacoes].some(v => String(v || '').toLowerCase().includes(q));
+                const okSearch = !q || [m.sku, artigoDoMov(m), loteDoMov(m), m.of_num, m.tear, m.entity_name, m.type, m.created_by, m.updated_by, nomeUtilizador(m.created_by), m.updated_by ? nomeUtilizador(m.updated_by) : '', m.observacoes].some(v => String(v || '').toLowerCase().includes(q));
                 const day = localDay(m.date);
                 return okSearch && (!tp || tipoMov(m) === tp) && (!start || day >= start) && (!end || day <= end);
             });
         }
         // Utilizador que registou (created_by) e, se for diferente, quem alterou por último (updated_by)
+        // Nome a mostrar em vez do email (os movimentos guardam o email de quem registou).
+        // Para outro utilizador, acrescente uma linha: 'email@exemplo.pt': 'Nome',
+        const NOMES_UTILIZADORES = {
+            'limovsky@outlook.pt': 'Jorge',
+        };
+        function nomeUtilizador(e) {
+            const k = String(e || '').trim().toLowerCase();
+            return NOMES_UTILIZADORES[k] || String(e || '').split('@')[0];
+        }
         function userCell(m) {
             const c = m.created_by || '', u = m.updated_by || '';
             if (!c && !u) return '<span class="text-slate-300">-</span>';
-            const short = e => esc(String(e).split('@')[0]);
+            const short = e => esc(nomeUtilizador(e));
             let html = `<div class="font-medium text-slate-700" title="${esc(c || u)}">${short(c || u)}</div>`;
             if (c && u && c !== u) html += `<div class="text-[10px] text-slate-400" title="${esc(u)}">alt.: ${short(u)}</div>`;
             return html;
@@ -4150,7 +4164,7 @@
             const lines = [head.map(csvCell).join(';')];
             for (const g of lista) for (const l of g.lotes) {
                 const q = locOf(l);
-                lines.push([l.tipo_malha, l.cor, l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, fornecedorLote(l), l.rolos, l.peso, q.arm, q.fila, fmtData(l.created_at), fmtHora(l.created_at), (ultimoUtilizador(l, mapa) || {}).user || ''].map(csvCell).join(';'));
+                lines.push([l.tipo_malha, l.cor, l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, fornecedorLote(l), l.rolos, l.peso, q.arm, q.fila, fmtData(l.created_at), fmtHora(l.created_at), ((u => u ? nomeUtilizador(u) : '')((ultimoUtilizador(l, mapa) || {}).user))].map(csvCell).join(';'));
             }
             downloadBlob('﻿' + lines.join('\n'), 'stock_malha_filtrado.csv', 'text/csv;charset=utf-8');
         }
@@ -4251,13 +4265,13 @@
             const head = ['SKU', 'OF', 'Tear', 'NE Fio', 'Jogo', 'Lote Fio', 'Tipo Malha', 'Fornecedor', 'Rolos', 'Peso Líq. (kg)', 'Localização', 'Criado em (data)', 'Criado em (hora)', 'Últ. utilizador'];
             const mapa = mapaUltimoMov();
             const lines = [head.map(csvCell).join(';')].concat(lotes.filter(l => l.rolos > 0).map(l =>
-                [l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, l.tipo_malha, l.fornecedor, l.rolos, l.peso, l.localizacao, fmtData(l.created_at), fmtHora(l.created_at), (ultimoUtilizador(l, mapa) || {}).user || ''].map(csvCell).join(';')));
+                [l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, l.tipo_malha, l.fornecedor, l.rolos, l.peso, l.localizacao, fmtData(l.created_at), fmtHora(l.created_at), ((u => u ? nomeUtilizador(u) : '')((ultimoUtilizador(l, mapa) || {}).user))].map(csvCell).join(';')));
             downloadBlob('\uFEFF' + lines.join('\n'), 'stock_malha.csv', 'text/csv;charset=utf-8');
         }
         function exportMovimentosCSV() {
             const head = ['Data', 'Hora', 'Tipo', 'Sinal', 'Artigo', 'SKU', 'OF', 'Tear', 'Entidade', 'Rolos', 'Peso Líq. (kg)', 'Observações', 'Utilizador', 'Alterado por'];
             const lines = [head.map(csvCell).join(';')].concat(movimentos.map(m =>
-                [fmtData(m.date), fmtHora(m.date), tipoMov(m), movPositivo(m) ? '+' : '-', artigoDoMov(m) === '-' ? '' : artigoDoMov(m), m.sku, m.of_num, m.tear, m.entity_name, m.rolos, m.peso, m.observacoes || '', m.created_by || '', m.updated_by || ''].map(csvCell).join(';')));
+                [fmtData(m.date), fmtHora(m.date), tipoMov(m), movPositivo(m) ? '+' : '-', artigoDoMov(m) === '-' ? '' : artigoDoMov(m), m.sku, m.of_num, m.tear, m.entity_name, m.rolos, m.peso, m.observacoes || '', m.created_by ? nomeUtilizador(m.created_by) : '', m.updated_by ? nomeUtilizador(m.updated_by) : ''].map(csvCell).join(';')));
             downloadBlob('\uFEFF' + lines.join('\n'), 'movimentos_malha.csv', 'text/csv;charset=utf-8');
         }
 
