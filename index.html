@@ -3275,8 +3275,10 @@
             return [...m.values()].sort((a, b) => a.loc.localeCompare(b.loc, 'pt', { numeric: true, sensitivity: 'base' }));
         }
         // Texto da localização na linha do artigo: uma linha por localização, com os kg só quando há mais do que uma
-        function productLocHtml(p) {
-            const locs = productLocs(p);
+        // Com filtro de localização: só as localizações escolhidas (as outras do artigo não interessam nesta lista)
+        function productLocHtml(p, F) {
+            let locs = productLocs(p);
+            if (F && F.active) { const f = locs.filter(g => locMatches(g.loc, F)); if (f.length) locs = f; }
             if (locs.length === 1) return esc(locs[0].loc || '-');
             return locs.map(g => `<div style="white-space:nowrap">${esc(g.loc || '-')} <span style="font-weight:400;opacity:.7">${formatKg(g.qty)}</span></div>`).join('');
         }
@@ -3691,7 +3693,7 @@
                         </button>
                     </td>
                     <td class="py-3 px-1" data-label="Cat." data-m="off"><span class="inline-block max-w-[52px] px-1.5 py-0.5 rounded-md text-[9px] leading-tight font-medium bg-slate-100 text-slate-700 break-words">${esc(p.category || '-')}</span></td>
-                    <td class="py-3 px-2 text-xs text-slate-600 font-medium" data-label="Localização">${productLocHtml(p)}</td>
+                    <td class="py-3 px-2 text-xs text-slate-600 font-medium" data-label="Localização">${productLocHtml(p, F)}</td>
                     <td class="py-3 px-2 text-center font-bold text-slate-800 whitespace-nowrap" data-label="Stock">${formatKg(p.qty)}</td>
                     <td class="py-3 px-2 text-center" data-label="Estado">
                         <span class="inline-block w-3.5 h-3.5 rounded-full align-middle ${p.qty <= 0 ? 'bg-rose-500' : p.qty <= p.min ? 'bg-amber-500' : 'bg-emerald-500'}" title="${p.qty <= 0 ? 'Esgotado' : p.qty <= p.min ? 'Stock Baixo' : 'Normal'}" aria-label="${p.qty <= 0 ? 'Esgotado' : p.qty <= p.min ? 'Stock Baixo' : 'Normal'}"></span>
@@ -5904,7 +5906,7 @@
                     <td style="${hd}">${esc(p.sku || '-')}<svg class="lst-bar" data-code="${esc(p.barcode || p.sku || '-')}" style="margin-top:2px;background:#fff"></svg></td>
                     <td style="${hd}">${esc(p.name || '-')}</td>
                     <td style="${hd}">${esc(p.category || '-')}</td>
-                    <td style="${hd}">${productLocHtml(p)}</td>
+                    <td style="${hd}">${productLocHtml(p, F)}</td>
                     <td class="num" style="${hd}">${formatKg(stockP)}</td>
                     <td class="num" style="${hd}">${formatKg(p.min)}</td>
                 </tr>`;
