@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v21)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v22)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -813,6 +813,17 @@
             header.app-header .hdr-switch > .sw-fios, header.app-header .hdr-switch > .sw-malha {
                 width: 38px; min-height: 34px; padding: 0 !important; background-position: center; justify-content: center; }
         }
+        /* v22: no telemóvel, o armazém onde se está mostra também o nome (Fios / Malhas) ao lado da imagem;
+           o outro continua só com a imagem */
+        @media screen and (max-width: 767px) {
+            header.app-header .hdr-switch > .hdr-switch-on { width: auto; padding: 0 7px 0 33px !important; background-position: 3px center; background-size: 28px 28px; justify-content: flex-start; }
+            header.app-header .hdr-switch > .hdr-switch-on > span { display: inline !important; font-size: .78rem; font-weight: 800; color: #312e81; }
+            header.app-header > div > div:last-child { gap: 6px; }
+            header.app-header > div > div:last-child > * { margin-left: 0 !important; margin-right: 0 !important; }
+            header.app-header .app-ver { margin-left: 0 !important; margin-right: 0 !important; }
+        }
+        /* ecrãs muito estreitos (< 340 px): esconde a pastilha da versão para o cabeçalho caber numa linha */
+        @media screen and (max-width: 339px) { header.app-header .app-ver { display: none; } }
         /* ---- MODO LEVE: sem efeitos (transições, sombras animadas, "levantar" ao passar o rato) e sem desfoque
            do fundo (backdrop-filter), que pesam muito em computadores mais antigos. O aspeto mantém-se. ---- */
         @media screen {
@@ -886,7 +897,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v21</span>
+                <span class="app-ver" title="Versão da app">v22</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1768,7 +1779,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 
     <script>
-        const APP_VERSION = 'v21';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v22';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
         // 1. SUPABASE (mesmo projeto do index → a sessão de login é partilhada)
         const SUPABASE_URL = 'https://qlcpbrsbelmchjelbesx.supabase.co';
