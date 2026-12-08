@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v19)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v20)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -869,6 +869,15 @@
             </form>
         </div>
     </div>
+    <script>
+        // v20: se já há uma sessão guardada (ou a sessão vem no link), não mostra o login enquanto a página carrega.
+        // Se afinal a sessão não for válida, o código de arranque volta a mostrar o login.
+        try {
+            if (location.hash.indexOf('sb_at=') !== -1 || Object.keys(localStorage).some(k => k.indexOf('sb-') === 0 && k.slice(-11) === '-auth-token'))
+                document.getElementById('login-screen').classList.add('hidden');
+        } catch (e) {}
+    </script>
+
 
     <!-- CABEÇALHO -->
     <header class="app-header sticky top-0 z-30 no-print">
@@ -878,7 +887,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v19</span>
+                <span class="app-ver" title="Versão da app">v20</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1768,7 +1777,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 
     <script>
-        const APP_VERSION = 'v19';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v20';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
         // 1. SUPABASE (mesmo projeto do index → a sessão de login é partilhada)
         const SUPABASE_URL = 'https://qlcpbrsbelmchjelbesx.supabase.co';
