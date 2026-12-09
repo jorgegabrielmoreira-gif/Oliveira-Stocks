@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (v23)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v24)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -890,7 +890,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v23</span>
+                <span class="app-ver" title="Versão da app">v24</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
@@ -1891,7 +1891,7 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        const APP_VERSION = 'v23';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v24';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
         // 1. INICIALIZAR SUPABASE
         const SUPABASE_URL = 'https://qlcpbrsbelmchjelbesx.supabase.co';
@@ -4164,7 +4164,7 @@
             }
             document.getElementById('a5-print-text').textContent = n === 1 ? 'Imprimir 1 etiqueta' : `Imprimir ${n} etiquetas`;
             renderPaletesA5(document.getElementById('a5-preview'), true);
-            renderPaletesA5(document.getElementById('printable-label-area'), false);   // pronta antes de imprimir
+            agendarAreaImpressao('a5:' + a5Modo(), () => renderPaletesA5(document.getElementById('printable-label-area'), false));   // pronta antes de imprimir, sem atrasar a janela
             if (window.lucide) lucide.createIcons();
         }
         async function openPaleteA5(lotId, palName) {
@@ -4197,6 +4197,18 @@
         }
         function removerPaleteA5(i) { a5Queue.splice(i, 1); refreshPaleteA5(); }
 
+
+        // v24: a cópia escondida para a impressora é preparada depois de a janela aparecer (a troca de tamanho fica mais rápida).
+        // Ao carregar em Imprimir, se ainda não estiver pronta (ou for de outro tamanho), é feita na hora.
+        let etqImpTimer = 0, etqImpPronta = '';
+        function agendarAreaImpressao(tipo, fazer) {
+            clearTimeout(etqImpTimer); etqImpPronta = '';
+            requestAnimationFrame(() => { etqImpTimer = setTimeout(() => { fazer(); etqImpPronta = tipo; }, 30); });
+        }
+        function areaImpressaoPronta(tipo, fazer) {
+            clearTimeout(etqImpTimer);
+            if (etqImpPronta !== tipo) { fazer(); etqImpPronta = tipo; }
+        }
         // ===== v23: o mesmo menu de tamanho nas duas janelas de etiquetas (Pequena 8 · Média 4 · Grande 2 por folha) =====
         // O browser lembra o último tamanho escolhido; vale para o ícone de etiqueta das linhas e para "Imprimir etiquetas" da seleção
         let etqTamanho = (() => { try { const t = localStorage.getItem('etiquetaTamanho'); return t === 'a8' || t === 'a6' ? t : 'a5'; } catch (e) { return 'a5'; } })();
@@ -4278,7 +4290,7 @@
         function closePaleteA5() { document.getElementById('a5-modal').classList.add('hidden'); }
         function executePrintA5() {
             if (!a5Queue.length) return;
-            renderPaletesA5(document.getElementById('printable-label-area'), false);   // a outra folha de etiquetas usa a mesma área
+            areaImpressaoPronta('a5:' + a5Modo(), () => renderPaletesA5(document.getElementById('printable-label-area'), false));
             let st = document.getElementById('label-page-style');
             if (!st) { st = document.createElement('style'); st.id = 'label-page-style'; document.head.appendChild(st); }
             st.textContent = a5Modo() === 'a6' ? '@page { size: A4 landscape; margin: 0; }' : '@page { size: A4 portrait; margin: 0; }';   // só enquanto se imprimem as etiquetas
@@ -4375,7 +4387,7 @@
                 return `<span class="inline-flex items-center gap-1 text-xs bg-slate-100 border border-slate-200 rounded-lg pl-2 pr-1 py-1 font-mono">${esc(d ? d.chip : k)}<button type="button" data-key="${esc(k)}" onclick="removeFromLabelQueue(this.dataset.key)" title="Remover da folha" class="px-1 text-slate-400 hover:text-rose-600">✕</button></span>`;
             }).join('');
             renderLabelSheet(document.getElementById('label-sheet-preview'), labelQueue, true);
-            renderLabelSheet(document.getElementById('printable-label-area'), labelQueue, false);   // pronta antes de imprimir
+            agendarAreaImpressao('a8', () => renderLabelSheet(document.getElementById('printable-label-area'), labelQueue, false));   // pronta antes de imprimir, sem atrasar a janela
             const btn = document.getElementById('label-print-btn');
             btn.disabled = n === 0;
             document.getElementById('label-print-text').textContent = n === 1 ? 'Imprimir 1 etiqueta' : `Imprimir ${n} etiquetas`;
@@ -4444,7 +4456,7 @@
 
         function executePrintLabel() {
             if (!labelQueue.length) return;
-            renderLabelSheet(document.getElementById('printable-label-area'), labelQueue, false);   // a etiqueta grande usa a mesma área
+            areaImpressaoPronta('a8', () => renderLabelSheet(document.getElementById('printable-label-area'), labelQueue, false));
             let st = document.getElementById('label-page-style');
             if (!st) { st = document.createElement('style'); st.id = 'label-page-style'; document.head.appendChild(st); }
             st.textContent = '@page { size: A4 portrait; margin: 0; }';   // só enquanto se imprimem etiquetas
