@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v22)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v23)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -220,6 +220,17 @@
             body.printing-a5 #printable-label-area { padding: 0 !important; }
             body.printing-a6 #printable-label-area { width: 297mm !important; height: 209mm !important; }
             .a5-empty { visibility: hidden; }
+        }
+
+
+        /* v23: várias folhas de etiquetas (seleção maior do que uma folha) */
+        .etq-pag8 { width: 210mm; height: 296mm; padding: 6mm; box-sizing: border-box; overflow: hidden; background: #fff; }
+        #label-sheet-preview > * + *, #a5-preview > * + * { margin-top: 8mm; }
+        @media print {
+            body.printing-label.printing-multi #printable-label-area { height: auto !important; width: auto !important; padding: 0 !important; overflow: visible !important; }
+            body.printing-label.printing-multi #printable-label-area > * { break-after: page; page-break-after: always; }
+            body.printing-label.printing-multi #printable-label-area > *:last-child { break-after: auto; page-break-after: auto; }
+            body.printing-label.printing-multi #label-sheet-preview > * + *, body.printing-label.printing-multi #a5-preview > * + * { margin-top: 0; }
         }
 
         /* ===== TEMA VISUAL: fio & malha ===== */
@@ -897,7 +908,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v22</span>
+                <span class="app-ver" title="Versão da app">v23</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1411,15 +1422,16 @@
         <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[94vh] overflow-y-auto border border-slate-200 p-6 space-y-4">
             <div class="flex items-start justify-between border-b border-slate-100 pb-3">
                 <div>
-                    <h3 class="font-bold text-slate-900 text-base">Etiquetas · folha A4</h3>
+                    <h3 class="font-bold text-slate-900 text-base">Etiquetas</h3>
                     <p id="label-sheet-info" class="text-xs text-slate-500 mt-0.5">---</p>
                 </div>
                 <button onclick="closeLabelModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
+            <div><span class="block text-xs font-medium mb-1">Tamanho</span><div id="label-tam"></div></div>
             <div id="label-chips" class="flex flex-wrap gap-2"></div>
             <label class="flex items-center gap-2 text-xs font-medium cursor-pointer"><input type="checkbox" class="label-sup-toggle w-4 h-4 rounded border-slate-300" onchange="setLabelSupplier(this.checked, refreshLabelModal)"> Mostrar o fornecedor na etiqueta</label>
             <div class="flex justify-center bg-slate-100 rounded-xl p-4 overflow-auto">
-                <div class="bg-white shadow ring-1 ring-slate-200 overflow-hidden shrink-0" style="--ls:.55; width: calc(198mm * var(--ls)); height: calc(285mm * var(--ls));">
+                <div id="label-frame" class="bg-white shadow ring-1 ring-slate-200 overflow-hidden shrink-0" style="--ls:.55; width: calc(198mm * var(--ls)); height: calc(285mm * var(--ls));">
                     <div id="label-sheet-preview" style="transform: scale(var(--ls)); transform-origin: 0 0;"></div>
                 </div>
             </div>
@@ -1450,10 +1462,7 @@
             </div>
             <div>
                 <span class="block text-xs font-medium mb-1">Tamanho</span>
-                <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Etiquetas por folha">
-                    <button type="button" id="a5-t-a5" onclick="setA5Tamanho('a5')" role="radio" class="px-3 py-2 text-sm font-semibold rounded-xl border-2">2 por folha <span class="font-normal text-xs">(A5, maior)</span></button>
-                    <button type="button" id="a5-t-a6" onclick="setA5Tamanho('a6')" role="radio" class="px-3 py-2 text-sm font-semibold rounded-xl border-2">4 por folha <span class="font-normal text-xs">(A6)</span></button>
-                </div>
+                <div id="a5-tam"></div>
             </div>
             <div id="a5-chips" class="flex flex-wrap gap-2"></div>
             <label class="flex items-center gap-2 text-xs font-medium cursor-pointer"><input type="checkbox" class="label-sup-toggle w-4 h-4 rounded border-slate-300" onchange="setLabelSupplier(this.checked, refreshPaleteA5)"> Mostrar o fornecedor na etiqueta</label>
@@ -1477,7 +1486,7 @@
     <!-- BARRA DE SELEÇÃO DE ETIQUETAS -->
     <div id="label-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-3 bg-slate-900 text-white rounded-2xl shadow-xl px-4 py-2.5 text-sm no-print">
         <span>🏷️ <b id="label-bar-count">0</b> selecionados</span>
-        <button onclick="openLabelSheet(labelSel)" class="bg-white text-slate-900 hover:bg-slate-100 font-semibold text-xs px-3 py-1.5 rounded-lg" title="Folha A4 com até 8 etiquetas">Imprimir etiquetas</button>
+        <button onclick="openLabelSheet(labelSel)" class="bg-white text-slate-900 hover:bg-slate-100 font-semibold text-xs px-3 py-1.5 rounded-lg" title="Imprimir etiquetas: escolha o tamanho na janela">Imprimir etiquetas</button>
         <button onclick="printSelectedList(labelSel)" class="bg-emerald-500 text-white hover:bg-emerald-400 font-semibold text-xs px-3 py-1.5 rounded-lg" title="Listagem só com os itens selecionados">Imprimir listagem</button>
         <button onclick="clearLabelSel()" class="text-slate-300 hover:text-white text-xs">Limpar</button>
     </div>
@@ -1779,7 +1788,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 
     <script>
-        const APP_VERSION = 'v22';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v23';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
         // 1. SUPABASE (mesmo projeto do index → a sessão de login é partilhada)
         const SUPABASE_URL = 'https://qlcpbrsbelmchjelbesx.supabase.co';
@@ -3187,11 +3196,12 @@
         }
         function renderPaletesA5(box, comVazio) {
             const a6 = a5Modo() === 'a6', cell = a6 ? 'a6-cell' : 'a5-cell';
-            const cells = a5Queue.map(a5Lote).filter(Boolean).map(l => `<div class="${cell}">${malhaA5Html(l)}</div>`);
-            while (cells.length < a5Max()) cells.push(`<div class="${cell}"><div class="a5-empty">${comVazio ? (a6 ? 'Espaço livre' : 'Espaço livre: esta metade da folha fica em branco') : ''}</div></div>`);
-            box.innerHTML = `<div class="${a6 ? 'a6-sheet' : 'a5-sheet'}">${cells.join('')}</div>`;
+            const todas = a5Queue.map(a5Lote).filter(Boolean).map(l => `<div class="${cell}">${malhaA5Html(l)}</div>`);
+            const max = a5Max(), folhas = [];
+            for (let i = 0; i < Math.max(1, todas.length); i += max) folhas.push(todas.slice(i, i + max));
+            box.innerHTML = folhas.map(f => { const cells = f.slice(); while (cells.length < max) cells.push(`<div class="${cell}"><div class="a5-empty">${comVazio ? (a6 ? 'Espaço livre' : 'Espaço livre: esta metade da folha fica em branco') : ''}</div></div>`); return `<div class="${a6 ? 'a6-sheet' : 'a5-sheet'}">${cells.join('')}</div>`; }).join('');
             const fr = document.getElementById('a5-frame');
-            if (fr && box.id === 'a5-preview') { fr.style.setProperty('--ls', a6 ? '.36' : '.5'); fr.style.width = `calc(${a6 ? 297 : 210}mm * var(--ls))`; fr.style.height = `calc(${a6 ? 209 : 296}mm * var(--ls))`; }
+            if (fr && box.id === 'a5-preview') { fr.style.setProperty('--ls', a6 ? '.36' : '.5'); ajustarMoldura(fr, a6 ? 297 : 210, a6 ? 209 : 296, folhas.length); }
             box.querySelectorAll('svg[data-a5-code]').forEach(svg => {
                 try { JsBarcode(svg, svg.dataset.a5Code, { format: 'CODE128', height: 70, width: 2, fontSize: 15, margin: 0 }); }
                 catch (e) { console.error(e); }
@@ -3202,16 +3212,12 @@
         }
         function refreshPaleteA5() {
             syncLabelSupplierBoxes();
-            ['a5', 'a6'].forEach(t => {
-                const b = document.getElementById('a5-t-' + t), on = a5Modo() === t;
-                b.setAttribute('aria-checked', on ? 'true' : 'false');
-                b.className = 'px-3 py-2 text-sm font-semibold rounded-xl border-2 ' + (on ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50');
-            });
+            document.getElementById('a5-tam').innerHTML = tamanhoBotoesHtml(a5Modo());
             a5Queue = a5Queue.filter(a5Lote);
             const n = a5Queue.length;
             if (!n) { closePaleteA5(); return; }
             document.getElementById('a5-dica').innerHTML = `Na janela de impressão escolha papel <strong>A4</strong>, orientação <strong>${a5Modo() === 'a6' ? 'horizontal' : 'vertical'}</strong> e escala <strong>100%</strong> (sem “ajustar à página”). Corte a folha pelas linhas tracejadas.`;
-            document.getElementById('a5-info').textContent = a5Modo() === 'a6' ? `${n} de 4 etiquetas · 4 por folha A4 deitada (148 × 105 mm cada)` : `${n} de 2 etiquetas · 2 por folha A4 (210 × 148 mm cada)`;
+            document.getElementById('a5-info').textContent = a5Modo() === 'a6' ? `${etqContagem(n, 4)} · 4 por folha A4 deitada (148 × 105 mm cada)` : `${etqContagem(n, 2)} · 2 por folha A4 (210 × 148 mm cada)`;
             document.getElementById('a5-chips').innerHTML = a5Queue.map((id, i) =>
                 `<span class="inline-flex items-center gap-1 text-xs bg-slate-100 border border-slate-200 rounded-lg pl-2 pr-1 py-1 font-mono">${esc(a5Lote(id).sku)}<button type="button" onclick="removerPaleteA5(${i})" title="Remover da folha" aria-label="Remover da folha" class="text-slate-400 hover:text-rose-600 px-1">×</button></span>`).join('');
             document.getElementById('a5-print-text').textContent = n === 1 ? 'Imprimir 1 etiqueta' : `Imprimir ${n} etiquetas`;
@@ -3221,6 +3227,7 @@
         }
         function abrirA5(id) {
             id = String(id);
+            if (etqTamanho === 'a8') { adicionarFolha8(etqA5ParaChave(id)); return; }
             if (!a5Lote(id)) return;
             a5Queue = a5Queue.filter(a5Lote);
             if (!a5Queue.includes(id)) {
@@ -3230,13 +3237,81 @@
             refreshPaleteA5();
             document.getElementById('a5-modal').classList.remove('hidden');
         }
-        function setA5Tamanho(t) {
-            a5Tamanho = t === 'a6' ? 'a6' : 'a5';
-            try { localStorage.setItem('etiquetaTamanho', a5Tamanho); } catch (e) {}
-            if (a5Queue.length > a5Max()) { showToast('Com 2 por folha só cabem 2 etiquetas: ficaram as 2 primeiras.'); a5Queue = a5Queue.slice(0, a5Max()); }
+        function setA5Tamanho(t) { escolherTamanho(t); }
+        function removerPaleteA5(i) { a5Queue.splice(i, 1); refreshPaleteA5(); }
+
+        // ===== v23: o mesmo menu de tamanho nas duas janelas de etiquetas (Pequena 8 · Média 4 · Grande 2 por folha) =====
+        // O browser lembra o último tamanho escolhido; vale para o ícone de etiqueta das linhas e para "Imprimir etiquetas" da seleção
+        let etqTamanho = (() => { try { const t = localStorage.getItem('etiquetaTamanho'); return t === 'a8' || t === 'a6' ? t : 'a5'; } catch (e) { return 'a5'; } })();
+        function tamanhoBotoesHtml(atual) {
+            const op = [['a8', 'Pequena', '8 por folha'], ['a6', 'Média', '4 por folha'], ['a5', 'Grande', '2 por folha']];
+            return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem" role="radiogroup" aria-label="Tamanho da etiqueta">${op.map(([t, nome, sub]) => {
+                const on = t === atual;
+                return `<button type="button" onclick="escolherTamanho('${t}')" role="radio" aria-checked="${on}" class="px-3 py-2 text-sm font-semibold rounded-xl border-2 ${on ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">${nome}<span class="block font-normal text-xs">${sub}</span></button>`;
+            }).join('')}</div>`;
+        }
+        const etqContagem = (n, max) => n <= max ? `${n} de ${max} etiquetas` : `${n} etiquetas em ${Math.ceil(n / max)} folhas`;
+        // Moldura da pré-visualização: altura para todas as folhas, com 8 mm entre elas
+        function ajustarMoldura(fr, w, h, k) {
+            if (!fr) return;
+            fr.style.width = `calc(${w}mm * var(--ls))`;
+            fr.style.height = `calc(${k * h + (k - 1) * 8}mm * var(--ls))`;
+        }
+        async function escolherTamanho(t) {
+            const em8 = !document.getElementById('label-modal').classList.contains('hidden');
+            etqTamanho = ['a8', 'a6', 'a5'].includes(t) ? t : 'a5';
+            try { localStorage.setItem('etiquetaTamanho', etqTamanho); } catch (e) {}
+            if (etqTamanho !== 'a8') a5Tamanho = etqTamanho;
+            if (etqTamanho === 'a8') {
+                if (em8) { refreshLabelModal(); return; }
+                const keys = a5Queue.map(etqA5ParaChave).filter(Boolean);
+                closePaleteA5();
+                mostrarFolha8(keys);
+                return;
+            }
+            if (em8) {
+                const itens = labelQueue.map(etqChaveParaA5).filter(Boolean);
+                closeLabelModal();
+                await mostrarA5(itens);
+                return;
+            }
             refreshPaleteA5();
         }
-        function removerPaleteA5(i) { a5Queue.splice(i, 1); refreshPaleteA5(); }
+        // Folha de 8 (pequenas): abre com estas etiquetas (várias folhas se forem mais de 8)
+        function mostrarFolha8(keys) {
+            const valid = (keys || []).filter(k => labelInfo(k));
+            if (!valid.length) { showToast('Selecione pelo menos uma etiqueta.', 'error'); return; }
+            labelQueue = valid;
+            refreshLabelModal();
+            document.getElementById('label-modal').classList.remove('hidden');
+        }
+        // Ícone de etiqueta numa linha com o tamanho Pequena: junta à folha de 8 (folha cheia começa uma nova)
+        function adicionarFolha8(key) {
+            if (!key || !labelInfo(key)) return;
+            labelQueue = labelQueue.filter(k => labelInfo(k));
+            if (!labelQueue.includes(key)) {
+                if (labelQueue.length >= LABEL_MAX) labelQueue = [];
+                labelQueue.push(key);
+            }
+            refreshLabelModal();
+            document.getElementById('label-modal').classList.remove('hidden');
+        }
+        // "Imprimir etiquetas" da seleção (e outros pontos): abre no último tamanho escolhido
+        async function openLabelSheet(keys) {
+            if (etqTamanho === 'a8') { mostrarFolha8(keys); return; }
+            await mostrarA5((keys || []).map(etqChaveParaA5).filter(Boolean));
+        }
+
+        // Malhas: chave da folha de 8 ("l:<id>") <-> id do lote na etiqueta grande
+        const etqChaveParaA5 = k => k.startsWith('l:') ? k.slice(2) : null;
+        const etqA5ParaChave = id => 'l:' + id;
+        async function mostrarA5(itens) {
+            const ok = itens.map(String).filter(a5Lote);
+            if (!ok.length) { showToast('Selecione pelo menos uma etiqueta.', 'error'); return; }
+            a5Queue = ok;
+            refreshPaleteA5();
+            document.getElementById('a5-modal').classList.remove('hidden');
+        }
         function closePaleteA5() { document.getElementById('a5-modal').classList.add('hidden'); }
         function executePrintA5() {
             if (!a5Queue.length) return;
@@ -3246,6 +3321,7 @@
             st.textContent = a5Modo() === 'a6' ? '@page { size: A4 landscape; margin: 0; }' : '@page { size: A4 portrait; margin: 0; }';   // só enquanto se imprimem as etiquetas
             document.body.classList.add('printing-label', 'printing-a5');
             document.body.classList.toggle('printing-a6', a5Modo() === 'a6');
+            document.body.classList.toggle('printing-multi', document.getElementById('printable-label-area').childElementCount > 1);
             window.print();
         }
 
@@ -3278,16 +3354,24 @@
             });
         }
         function renderLabelSheet(box, keys, withEmpty) {
-            const cells = keys.map(k => { const d = labelInfo(k); return `<div class="label-cell">${d ? labelCardHtml(d) : ''}</div>`; });
-            if (withEmpty) while (cells.length < LABEL_MAX) cells.push('<div class="label-cell"><div class="label-empty"></div></div>');
-            box.innerHTML = `<div class="label-sheet">${cells.join('')}</div>`;
+            const folhas = [];
+            for (let i = 0; i < Math.max(1, keys.length); i += LABEL_MAX) folhas.push(keys.slice(i, i + LABEL_MAX));
+            const multi = folhas.length > 1;
+            box.innerHTML = folhas.map(f => {
+                const cells = f.map(k => { const d = labelInfo(k); return `<div class="label-cell">${d ? labelCardHtml(d) : ''}</div>`; });
+                if (withEmpty) while (cells.length < LABEL_MAX) cells.push('<div class="label-cell"><div class="label-empty"></div></div>');
+                const sheet = `<div class="label-sheet">${cells.join('')}</div>`;
+                return multi && !withEmpty ? `<div class="etq-pag8">${sheet}</div>` : sheet;
+            }).join('');
+            if (box.id === 'label-sheet-preview') ajustarMoldura(document.getElementById('label-frame'), 198, 285, folhas.length);
             fillLabelCodes(box);
         }
 
         function refreshLabelModal() {
             syncLabelSupplierBoxes();
             const n = labelQueue.length;
-            document.getElementById('label-sheet-info').textContent = `${n} de ${LABEL_MAX} etiquetas · 2 × 4 por folha (99 × 71 mm cada)`;
+            document.getElementById('label-sheet-info').textContent = `${etqContagem(n, LABEL_MAX)} · 2 × 4 por folha A4 (99 × 71 mm cada)`;
+            document.getElementById('label-tam').innerHTML = tamanhoBotoesHtml('a8');
             document.getElementById('label-chips').innerHTML = labelQueue.map(k => {
                 const d = labelInfo(k);
                 return `<span class="inline-flex items-center gap-1 text-xs bg-slate-100 border border-slate-200 rounded-lg pl-2 pr-1 py-1 font-mono">${esc(d ? d.chip : k)}<button type="button" data-key="${esc(k)}" onclick="removeFromLabelQueue(this.dataset.key)" title="Remover da folha" class="px-1 text-slate-400 hover:text-rose-600">✕</button></span>`;
@@ -3298,14 +3382,6 @@
             btn.disabled = n === 0;
             document.getElementById('label-print-text').textContent = n === 1 ? 'Imprimir 1 etiqueta' : `Imprimir ${n} etiquetas`;
             if (window.lucide) lucide.createIcons();
-        }
-        function openLabelSheet(keys) {
-            const valid = (keys || []).filter(k => labelInfo(k));
-            if (!valid.length) { showToast('Selecione pelo menos uma etiqueta.', 'error'); return; }
-            if (valid.length > LABEL_MAX) { showToast(`A folha A4 leva no máximo ${LABEL_MAX} etiquetas (selecionou ${valid.length}). Reduza a seleção ou use “Imprimir listagem”.`, 'error'); return; }
-            labelQueue = valid;
-            refreshLabelModal();
-            document.getElementById('label-modal').classList.remove('hidden');
         }
         function closeLabelModal() { document.getElementById('label-modal').classList.add('hidden'); }
         function removeFromLabelQueue(key) {
@@ -3374,10 +3450,11 @@
             if (!st) { st = document.createElement('style'); st.id = 'label-page-style'; document.head.appendChild(st); }
             st.textContent = '@page { size: A4 portrait; margin: 0; }';   // só enquanto se imprimem etiquetas
             document.body.classList.add('printing-label');
+            document.body.classList.toggle('printing-multi', document.getElementById('printable-label-area').childElementCount > 1);
             window.print();
         }
         function cleanupLabelPrint() {
-            document.body.classList.remove('printing-label', 'printing-list', 'printing-mov', 'printing-a5', 'printing-a6');
+            document.body.classList.remove('printing-label', 'printing-list', 'printing-mov', 'printing-a5', 'printing-a6', 'printing-multi');
             document.getElementById('label-page-style')?.remove();
         }
         window.addEventListener('afterprint', cleanupLabelPrint);
