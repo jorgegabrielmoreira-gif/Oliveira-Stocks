@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v25)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v27)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -921,7 +921,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v25</span>
+                <span class="app-ver" title="Versão da app">v27</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1034,6 +1034,10 @@
                     <button type="button" class="quick-tile qt-scan" onclick="openScanner()">
                         <span class="qt-ico"><i data-lucide="scan-barcode" class="w-6 h-6"></i></span>
                         <span class="qt-txt"><b>Ler código</b><small>Câmara: barras ou QR</small></span>
+                    </button>
+                    <button type="button" class="quick-tile qt-scan" onclick="adrGenAbrir()">
+                        <span class="qt-ico"><i data-lucide="map-pin" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Etiquetas de localização</b><small>Filas e prateleiras: barras + QR</small></span>
                     </button>
                     <button type="button" class="quick-tile qt-find" onclick="switchTab('stock'); setTimeout(function(){ var s=document.getElementById('search-stock'); if(s) s.focus(); }, 50)">
                         <span class="qt-ico"><i data-lucide="search" class="w-6 h-6"></i></span>
@@ -1371,17 +1375,17 @@
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
                 <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 no-print">
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">Tipo de Malha</label>
-                        <select id="rep-malha" onchange="renderReport()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="">Todos</option></select></div>
+                        <select id="rep-malha" onchange="repFiltroMudou()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="">Todos</option></select></div>
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">N.º do Tear</label>
-                        <input type="text" id="rep-tear" oninput="debouncedRenderReport()" placeholder="Todos os teares" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none"></div>
+                        <select id="rep-tear" onchange="repFiltroMudou()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="">Todos os teares</option></select></div>
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">Jogo</label>
-                        <input type="text" id="rep-jogo" oninput="debouncedRenderReport()" placeholder="Todos os jogos" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none"></div>
+                        <input type="text" id="rep-jogo" oninput="debouncedRepFiltro()" placeholder="Todos os jogos" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none"></div>
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">Fornecedor</label>
-                        <select id="rep-forn" onchange="renderReport()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select></div>
+                        <select id="rep-forn" onchange="repFiltroMudou()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select></div>
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">Armazém</label>
-                        <select id="rep-arm" onchange="renderReport()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select></div>
+                        <select id="rep-arm" onchange="repFiltroMudou()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select></div>
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">Fila</label>
-                        <select id="rep-fila" onchange="renderReport()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select></div>
+                        <select id="rep-fila" onchange="repFiltroMudou()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1646,6 +1650,113 @@
 
     <!-- MODAL EDITAR MOVIMENTO -->
     <!-- LEITOR DE CÓDIGOS (câmara) -->
+    <!-- v27: ENDEREÇAMENTO — gerador de etiquetas de localização, menu da palete/lote e confirmação do local lido -->
+    <style id="adr-estilos">
+        .adr-bg { position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 12px; }
+        .adr-bg.hidden { display: none; }
+        .adr-box { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; width: 100%; max-width: 520px; max-height: 95vh; display: flex; flex-direction: column; overflow: hidden; }
+        .adr-head { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #eef2ff; }
+        .adr-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #312e81; }
+        .adr-x { background: none; border: 0; font-size: 22px; line-height: 1; color: #94a3b8; cursor: pointer; padding: 2px 6px; }
+        .adr-body { padding: 14px 16px; overflow-y: auto; font-size: 13px; color: #334155; }
+        .adr-foot { padding: 12px 16px; border-top: 1px solid #f1f5f9; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+        .adr-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .adr-btn:disabled { opacity: .5; cursor: default; }
+        .adr-btn.pri { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+        .adr-btn.ok { background: #059669; border-color: #059669; color: #fff; }
+        .adr-btn.no { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+        .adr-btn.big { width: 100%; padding: 14px; font-size: 15px; text-align: left; }
+        .adr-grid { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 6px 8px; align-items: center; }
+        .adr-grid label { font-weight: 600; font-size: 12px; color: #475569; }
+        .adr-in { width: 100%; height: 36px; padding: 0 8px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; background: #fff; box-sizing: border-box; }
+        .adr-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
+        .adr-prev { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 12px; max-height: 150px; overflow-y: auto; }
+        .adr-prev code { font-family: ui-monospace, Menlo, Consolas, monospace; color: #4338ca; }
+        .adr-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+        .adr-card .k { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+        .adr-card .v { font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px; word-break: break-word; }
+        .adr-card.novo { border-color: #6ee7b7; background: #ecfdf5; }
+        .adr-card.novo .v { font-size: 17px; color: #065f46; }
+        .adr-stack { display: flex; flex-direction: column; gap: 8px; }
+        .adr-item { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; font: inherit; color: inherit; }
+        .adr-item:hover { background: #f8fafc; }
+        .adr-item .t { font-weight: 700; color: #0f172a; font-size: 14px; }
+        .adr-item .s { font-size: 12px; color: #475569; margin-top: 2px; }
+        .adr-item .p { font-size: 11px; color: #4338ca; margin-top: 2px; }
+        .adr-item .q { font-weight: 700; white-space: nowrap; text-align: right; font-size: 14px; color: #065f46; }
+        @media (max-width: 480px) { .adr-grid { grid-template-columns: 90px 1fr 1fr; } }
+    </style>
+
+    <div id="adr-gen-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrGenFechar()">
+        <div class="adr-box">
+            <div class="adr-head"><h3>📍 Etiquetas de localização</h3><button type="button" class="adr-x" onclick="adrGenFechar()" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <p style="margin:0 0 10px">Escolha o armazém e os campos que quer na etiqueta. Num campo com <b>de</b> e <b>até</b> sai uma etiqueta para cada valor; deixe vazio o que não se usa (ex.: só Armazém + Fila para as filas do chão).</p>
+                <div class="adr-grid">
+                    <label for="adr-arm">Armazém *</label>
+                    <select id="adr-arm" class="adr-in" onchange="adrGenPrev()"></select>
+                    <input id="adr-arm-outro" class="adr-in" placeholder="ou outro nº" oninput="adrGenPrev()">
+                    <label>Fila</label><select id="adr-fila-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-fila-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Prateleira</label><select id="adr-prat-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-prat-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Espaço</label><select id="adr-esp-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-esp-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Altura</label><select id="adr-alt-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-alt-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Posição</label><select id="adr-pos-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-pos-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label for="adr-tam">Tamanho</label>
+                    <select id="adr-tam" class="adr-in" style="grid-column: span 2">
+                        <option value="2">Grande — 2 por folha A4</option>
+                        <option value="4">Média — 4 por folha A4</option>
+                        <option value="8">Pequena — 8 por folha A4</option>
+                    </select>
+                </div>
+                <div class="adr-hint">As opções são as mesmas das localizações da app. Só com "de" escolhido sai só esse valor; com "de" e "até" sai uma etiqueta para cada valor do intervalo.</div>
+                <div id="adr-prev" class="adr-prev"></div>
+            </div>
+            <div class="adr-foot">
+                <button type="button" class="adr-btn" onclick="adrGenFechar()">Fechar</button>
+                <button type="button" id="adr-gen-print" class="adr-btn pri" onclick="adrGenImprimir()">Imprimir etiquetas</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adr-menu-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-menu-modal')">
+        <div class="adr-box" style="max-width:420px">
+            <div class="adr-head"><h3 id="adr-menu-title"></h3><button type="button" class="adr-x" onclick="adrFechar('adr-menu-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <div id="adr-menu-sub" style="margin-bottom:10px"></div>
+                <div class="adr-card"><div class="k">Localização atual</div><div class="v" id="adr-menu-loc"></div></div>
+                <div class="adr-stack" id="adr-menu-btns"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adr-aqui-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-aqui-modal')">
+        <div class="adr-box">
+            <div class="adr-head"><h3 id="adr-aqui-title"></h3><button type="button" class="adr-x" onclick="adrFechar('adr-aqui-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <div id="adr-aqui-tot" class="adr-card novo" style="margin-bottom:10px"></div>
+                <div id="adr-aqui-lista"></div>
+            </div>
+            <div class="adr-foot"><button type="button" class="adr-btn" onclick="adrFechar('adr-aqui-modal')">Fechar</button></div>
+        </div>
+    </div>
+
+    <div id="adr-conf-modal" class="adr-bg hidden no-print">
+        <div class="adr-box" style="max-width:440px">
+            <div class="adr-head"><h3>Confirmar localização</h3><button type="button" class="adr-x" onclick="adrConfRejeitar()" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <div id="adr-conf-quem" style="font-weight:600;margin-bottom:10px"></div>
+                <div class="adr-card"><div class="k">Estava em</div><div class="v" id="adr-conf-de"></div></div>
+                <div class="adr-card novo"><div class="k">Vai ficar em (lido agora)</div><div class="v" id="adr-conf-para"></div></div>
+                <p class="adr-hint" style="margin:0">Aceite só se a palete/lote está mesmo neste sítio.</p>
+            </div>
+            <div class="adr-foot">
+                <button type="button" class="adr-btn no" onclick="adrConfRejeitar()">Rejeitar</button>
+                <button type="button" class="adr-btn" onclick="adrConfReler()">Ler outra vez</button>
+                <button type="button" id="adr-conf-ok" class="adr-btn ok" onclick="adrConfAceitar()">Aceitar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="scanner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 hidden no-print">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full border border-slate-200 max-h-[95vh] flex flex-col my-auto overflow-hidden">
             <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-indigo-50 shrink-0">
@@ -1801,8 +1912,258 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 
     <script>
-        const APP_VERSION = 'v25';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v27';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
+
+        // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
+        // Código da etiqueta de localização (só letras/números, para o código de barras CODE128):
+        //   LOC-A1-F3-P2-EC-AL3-PO1  = Armazém 1 › Fila 3 › Prateleira 2 › Espaço C › Altura 3 › Posição 1
+        //   A = armazém, F = fila, P = prateleira, E = espaço, AL = altura, PO = posição (os que faltam não entram)
+        const ADR_CAMPOS = [['arm', 'A', 'Armazém'], ['fila', 'F', 'Fila'], ['prat', 'P', 'Prateleira'], ['esp', 'E', 'Espaço'], ['alt', 'AL', 'Altura'], ['pos', 'PO', 'Posição']];
+        const adrSemAcentos = v => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+        // "Armazém 1" -> "1"; "Espaço c" -> "C"
+        function adrValor(v, palavra) {
+            let t = adrSemAcentos(v).trim();
+            const p = adrSemAcentos(palavra).toLowerCase();
+            if (t.toLowerCase().startsWith(p)) t = t.slice(p.length);
+            return t.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        }
+        function adrCodigo(partes) {
+            const segs = ADR_CAMPOS.map(([k, letra, palavra]) => { const v = adrValor(partes[k], palavra); return v ? letra + v : ''; }).filter(Boolean);
+            return segs.length ? 'LOC-' + segs.join('-') : '';
+        }
+        function adrLer(code) {
+            const c = String(code || '').trim().toUpperCase();
+            if (!c.startsWith('LOC-')) return null;
+            const out = {};
+            for (const s of c.slice(4).split('-').filter(Boolean)) {
+                const ord = ['AL', 'PO', 'A', 'F', 'P', 'E'];
+                const letra = ord.find(x => s.startsWith(x) && s.length > x.length);
+                if (!letra) return null;
+                const campo = ADR_CAMPOS.find(x => x[1] === letra);
+                if (out[campo[0]]) return null;
+                out[campo[0]] = s.slice(letra.length);
+            }
+            return out.arm ? out : null;   // o armazém é obrigatório
+        }
+        // Texto legível: "Armazém 1 › Fila 3 › Prateleira 2 › Espaço C › Altura 3 › Posição 1"
+        function adrTexto(partes) {
+            return ADR_CAMPOS.map(([k, , palavra]) => { const v = adrValor(partes[k], palavra); return v ? palavra + ' ' + v : ''; }).filter(Boolean).join(' › ');
+        }
+        // Texto de localização → partes (aceita "Armazém 1 › Fila 3 › Prateleira 2 › …"; um bloco sem palavra conhecida conta como fila)
+        function adrPartesDeTexto(v) {
+            const out = {};
+            const t = String(v ?? '').trim();
+            if (!t || t === '-') return out;
+            for (const bloco of t.split('›').map(x => x.trim()).filter(Boolean)) {
+                const n = adrSemAcentos(bloco).toLowerCase();
+                const c = ADR_CAMPOS.find(([, , palavra]) => n.startsWith(adrSemAcentos(palavra).toLowerCase()));
+                if (c) { if (!out[c[0]]) out[c[0]] = adrValor(bloco, c[2]); }
+                else if (!out.fila) out.fila = adrValor(bloco, '');
+            }
+            return out;
+        }
+        // O sítio "loc" (partes de uma etiqueta) contém este texto? Todos os campos da etiqueta têm de bater; os outros não contam
+        // (a etiqueta da Fila 1 apanha também o que estiver numa posição mais detalhada dentro da Fila 1)
+        function adrDentro(partesEtiqueta, textoLocal) {
+            const q = adrPartesDeTexto(textoLocal);
+            return ADR_CAMPOS.every(([k, , palavra]) => { const e = adrValor(partesEtiqueta[k], palavra); return !e || q[k] === e; });
+        }
+        // Lista "O que está aqui": itens = [{ t, s, p, q, abrir }], tot = texto do total
+        function adrAquiAbrir(partes, itens, tot) {
+            document.getElementById('adr-aqui-title').textContent = '📍 ' + adrTexto(partes);
+            document.getElementById('adr-aqui-tot').innerHTML = itens.length ? tot : '<div class="v" style="color:#475569">Nada registado neste sítio.</div>';
+            const box = document.getElementById('adr-aqui-lista');
+            box.innerHTML = '';
+            itens.forEach(it => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'adr-item';
+                b.innerHTML = `<div><div class="t">${esc(it.t)}</div>${it.s ? `<div class="s">${esc(it.s)}</div>` : ''}${it.p ? `<div class="p">${esc(it.p)}</div>` : ''}</div><div class="q">${esc(it.q)}</div>`;
+                b.onclick = () => { adrFechar('adr-aqui-modal'); it.abrir(); };
+                box.appendChild(b);
+            });
+            document.getElementById('adr-aqui-modal').classList.remove('hidden');
+        }
+        function adrFechar(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // ----- Gerador de etiquetas -----
+        // Opções iguais às das localizações da app (LOC_OPCOES); nas Malhas faltam os campos da estante, por isso há valores de reserva
+        const ADR_OPCOES_BASE = { arm: ['Armazém 1', 'Armazém 2'], fila: Array.from({ length: 50 }, (_, i) => 'Fila ' + (i + 1)),
+            prat: Array.from({ length: 5 }, (_, i) => 'Prateleira ' + (i + 1)), esp: Array.from({ length: 26 }, (_, i) => 'Espaço ' + String.fromCharCode(65 + i)),
+            alt: Array.from({ length: 4 }, (_, i) => 'Altura ' + (i + 1)), pos: Array.from({ length: 3 }, (_, i) => 'Posição ' + (i + 1)) };
+        function adrOpcoes(k) { return (typeof LOC_OPCOES !== 'undefined' && LOC_OPCOES[k] && LOC_OPCOES[k].length) ? LOC_OPCOES[k] : ADR_OPCOES_BASE[k]; }
+        function adrGenAbrir() {
+            const sel = document.getElementById('adr-arm');
+            if (!sel.options.length) {
+                sel.innerHTML = adrOpcoes('arm').map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+                for (const [k, palavra] of [['fila', 'Fila'], ['prat', 'Prateleira'], ['esp', 'Espaço'], ['alt', 'Altura'], ['pos', 'Posição']]) {
+                    const ops = adrOpcoes(k).map(v => adrValor(v, palavra)).filter(Boolean);
+                    for (const lado of ['de', 'ate']) {
+                        document.getElementById(`adr-${k}-${lado}`).innerHTML = `<option value="">${lado === 'de' ? '— de —' : '— até —'}</option>` + ops.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+                    }
+                }
+            }
+            document.getElementById('adr-gen-modal').classList.remove('hidden');
+            adrGenPrev();
+        }
+        function adrGenFechar() { adrFechar('adr-gen-modal'); }
+        function adrIntervalo(id) {
+            const a = document.getElementById(id + '-de'), b = document.getElementById(id + '-ate');
+            const de = a.value, ate = b.value;
+            if (!de && !ate) return { lista: [''] };
+            const ops = [...a.options].map(o => o.value).filter(Boolean);
+            let i = ops.indexOf(de || ate), j = ops.indexOf(ate || de);
+            if (i > j) [i, j] = [j, i];
+            return { lista: ops.slice(i, j + 1) };
+        }
+        const ADR_MAX = 400;
+        function adrGenLista() {
+            const outro = document.getElementById('adr-arm-outro').value.trim();
+            const arm = outro ? 'Armazém ' + adrValor(outro, 'Armazém') : document.getElementById('adr-arm').value;
+            if (!adrValor(arm, 'Armazém')) return { erro: 'Indique o armazém.' };
+            const dims = {};
+            for (const k of ['fila', 'prat', 'esp', 'alt', 'pos']) {
+                const r = adrIntervalo('adr-' + k);
+                if (r.erro) return { erro: r.erro };
+                dims[k] = r.lista;
+            }
+            let total = 1; for (const k in dims) total *= dims[k].length;
+            if (total > ADR_MAX) return { erro: `Isto dá ${total} etiquetas. Faça no máximo ${ADR_MAX} de cada vez.` };
+            const out = [];
+            for (const fila of dims.fila) for (const prat of dims.prat) for (const esp of dims.esp) for (const alt of dims.alt) for (const pos of dims.pos) {
+                const partes = { arm, fila, prat, esp, alt, pos };
+                out.push({ partes, code: adrCodigo(partes), texto: adrTexto(partes) });
+            }
+            return { lista: out };
+        }
+        function adrGenPrev() {
+            const r = adrGenLista(), box = document.getElementById('adr-prev'), btn = document.getElementById('adr-gen-print');
+            if (r.erro) { box.innerHTML = `<span style="color:#be123c">${esc(r.erro)}</span>`; btn.disabled = true; return; }
+            btn.disabled = false;
+            const n = r.lista.length, tam = Number(document.getElementById('adr-tam').value) || 2;
+            box.innerHTML = `<b>${n} etiqueta${n === 1 ? '' : 's'}</b> · ${Math.ceil(n / tam)} folha(s) no tamanho escolhido<br>` +
+                r.lista.slice(0, 12).map(x => `${esc(x.texto)} &nbsp;<code>${esc(x.code)}</code>`).join('<br>') + (n > 12 ? `<br>… e mais ${n - 12}` : '');
+        }
+        document.addEventListener('change', e => { if (e.target && e.target.id === 'adr-tam') adrGenPrev(); });
+        function adrBarrasSvg(code) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            JsBarcode(svg, code, { format: 'CODE128', displayValue: false, height: 60, margin: 0, width: 2 });
+            svg.setAttribute('preserveAspectRatio', 'none');
+            return svg.outerHTML;
+        }
+        function adrQrPng(code) {
+            const d = document.createElement('div');
+            new QRCode(d, { text: code, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+            const c = d.querySelector('canvas');
+            return c ? c.toDataURL('image/png') : (d.querySelector('img') || {}).src || '';
+        }
+        function adrGenImprimir() {
+            const r = adrGenLista();
+            if (r.erro || !r.lista.length) return;
+            if (typeof JsBarcode === 'undefined' || typeof QRCode === 'undefined') { showToast('As bibliotecas de códigos ainda não carregaram (precisa de internet). Tente de novo.', 'error'); return; }
+            const tam = Number(document.getElementById('adr-tam').value) || 2;
+            // medidas (mm / pt) de cada etiqueta numa folha A4 ao alto, sem margens da impressora
+            const M = {
+                2: { w: 210, h: 148.5, lay: 'row', pad: 9, qr: 80, cab: 22, l: 26, bar: 24, code: 12 },
+                4: { w: 105, h: 148.5, lay: 'col', pad: 6, qr: 52, cab: 15, l: 16, bar: 17, code: 9.5 },
+                8: { w: 105, h: 74.25, lay: 'row', pad: 4, qr: 37, cab: 10.5, l: 11, bar: 11, code: 8 }
+            }[tam];
+            const etq = r.lista.map(x => {
+                const linhas = x.texto.split(' › ');
+                const cab = linhas[0], resto = linhas.slice(1);
+                return `<div class="e"><div class="top"><img class="qr" src="${adrQrPng(x.code)}"><div class="txt"><div class="cab">${esc(cab)}</div>${resto.map(t => `<div class="l">${esc(t)}</div>`).join('')}</div></div>
+                    <div class="bar">${adrBarrasSvg(x.code)}</div><div class="code">${esc(x.code)}</div></div>`;
+            });
+            const folhas = [];
+            for (let i = 0; i < etq.length; i += tam) folhas.push(`<div class="folha">${etq.slice(i, i + tam).join('')}</div>`);
+            const col = M.lay === 'col';
+            const css = `@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}
+                .folha{width:210mm;height:297mm;display:flex;flex-wrap:wrap;align-content:flex-start;page-break-after:always;overflow:hidden}
+                .folha:last-child{page-break-after:auto}
+                .e{width:${M.w}mm;height:${M.h}mm;border:0.3mm dashed #999;padding:${M.pad}mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+                .top{display:flex;flex-direction:${col ? 'column-reverse' : 'row'};align-items:center;gap:${col ? 4 : 5}mm;min-height:0}
+                .qr{width:${M.qr}mm;height:${M.qr}mm;flex:none}
+                .txt{flex:1;min-width:0;${col ? 'width:100%;text-align:center' : ''}}
+                .cab{font-size:${M.cab}pt;font-weight:bold;border-bottom:0.4mm solid #000;padding-bottom:1mm;margin-bottom:1.2mm}
+                .l{font-size:${M.l}pt;font-weight:bold;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                .bar{height:${M.bar}mm;margin-top:2mm;flex:none}.bar svg{width:100%;height:100%;display:block}
+                .code{font-family:Consolas,monospace;font-size:${M.code}pt;text-align:center;margin-top:1mm;letter-spacing:.5px;flex:none}`;
+            const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Etiquetas de localização</title><style>${css}</style></head><body>${folhas.join('')}</body></html>`;
+            const old = document.getElementById('adr-print-frame'); if (old) old.remove();
+            const fr = document.createElement('iframe');
+            fr.id = 'adr-print-frame';
+            fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+            document.body.appendChild(fr);
+            const doc = fr.contentWindow.document;
+            doc.open(); doc.write(html); doc.close();
+            const imgs = [...doc.images];
+            Promise.all(imgs.map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; }))).then(() => {
+                setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); }, 50);
+            });
+        }
+
+        // ----- Menu depois de ler a etiqueta de uma palete / lote -----
+        // botoes: [{ txt, cls, fn }]
+        function adrMenuAbrir(titulo, subHtml, locAtual, botoes) {
+            document.getElementById('adr-menu-title').textContent = titulo;
+            document.getElementById('adr-menu-sub').innerHTML = subHtml;
+            document.getElementById('adr-menu-loc').textContent = locAtual || 'Sem localização';
+            const box = document.getElementById('adr-menu-btns');
+            box.innerHTML = '';
+            for (const b of botoes) {
+                const el = document.createElement('button');
+                el.type = 'button'; el.className = 'adr-btn big ' + (b.cls || ''); el.textContent = b.txt;
+                el.onclick = () => { adrFechar('adr-menu-modal'); b.fn(); };
+                box.appendChild(el);
+            }
+            document.getElementById('adr-menu-modal').classList.remove('hidden');
+        }
+
+        // ----- Ler a etiqueta do sítio e confirmar -----
+        // alvo: { quem: texto, atual: texto, gravar: async (textoNovo, partes) => erro|null }
+        let adrAlvo = null, adrLido = null;
+        function adrLerLocal(alvo) {
+            adrAlvo = alvo;
+            const h = code => {
+                const partes = adrLer(code);
+                if (!partes) return `"${code}" não é uma etiqueta de localização (começa por LOC-).`;
+                adrLido = partes;
+                setTimeout(adrConfAbrir, 0);
+                return null;
+            };
+            h.adrLocal = true;
+            openScanner(h).then(() => {
+                const st = document.getElementById('scanner-status');
+                if (st && !/Sem permissão|Não foi possível|indisponível|HTTPS/.test(st.textContent)) scanStatus('Leia agora a etiqueta da LOCALIZAÇÃO (prateleira / fila).');
+            });
+        }
+        function adrConfAbrir() {
+            if (!adrAlvo || !adrLido) return;
+            document.getElementById('adr-conf-quem').textContent = adrAlvo.quem;
+            document.getElementById('adr-conf-de').textContent = adrAlvo.atual || 'Sem localização';
+            document.getElementById('adr-conf-para').textContent = adrTexto(adrLido);
+            document.getElementById('adr-conf-ok').disabled = false;
+            document.getElementById('adr-conf-modal').classList.remove('hidden');
+        }
+        function adrConfRejeitar() {
+            adrFechar('adr-conf-modal');
+            if (adrAlvo) showToast('Localização rejeitada: nada foi alterado.');
+            adrAlvo = null; adrLido = null;
+        }
+        function adrConfReler() { adrFechar('adr-conf-modal'); adrLido = null; if (adrAlvo) adrLerLocal(adrAlvo); }
+        async function adrConfAceitar() {
+            if (!adrAlvo || !adrLido) return;
+            const btn = document.getElementById('adr-conf-ok'); btn.disabled = true;
+            const texto = adrTexto(adrLido);
+            let erro = null;
+            try { erro = await adrAlvo.gravar(texto, adrLido); } catch (e) { console.error(e); erro = (e && e.message) || 'erro'; }
+            btn.disabled = false;
+            if (erro) { showToast('Não foi possível gravar a localização: ' + erro, 'error'); return; }
+            adrFechar('adr-conf-modal');
+            showToast(`${adrAlvo.quem} → ${texto}`);
+            adrAlvo = null; adrLido = null;
+        }
+
         // 1. SUPABASE (mesmo projeto do index → a sessão de login é partilhada)
         const SUPABASE_URL = 'https://qlcpbrsbelmchjelbesx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_VDFOaGUzbMu3MmOmhsgu0w_81FzMbqW';
@@ -2983,13 +3344,41 @@
         }
         // Movimentos de uma entidade (como origem ou destino), incluindo as entradas extra "Entrada (+) · entidade"
         const origemExtra = m => String(m.entity_name || '').replace(/^Entrada \(\+\)(?: · )?/, '');
+        // v26: período e totais (kg e rolos) no histórico da entidade
+        const entHistPeriodo = new Map();
+        function isoDia(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+        function periodoRapido(tipo) {
+            const h = new Date(), y = h.getFullYear(), mo = h.getMonth();
+            if (tipo === 'mes') return { de: isoDia(new Date(y, mo, 1)), ate: isoDia(h) };
+            if (tipo === 'mesant') return { de: isoDia(new Date(y, mo - 1, 1)), ate: isoDia(new Date(y, mo, 0)) };
+            if (tipo === 'ano') return { de: isoDia(new Date(y, 0, 1)), ate: isoDia(h) };
+            return { de: '', ate: '' };
+        }
+        function setEntHistPeriodo(id, campo, valor) {
+            id = String(id);
+            const cur = entHistPeriodo.get(id) || { de: '', ate: '' };
+            entHistPeriodo.set(id, campo === 'rapido' ? periodoRapido(valor) : { ...cur, [campo]: valor || '' });
+            renderEntities();
+        }
+        const totBloco = (cls, titulo, valor, extra) => `<div class="min-w-[170px] rounded-lg border px-3 py-2 ${cls}"><div class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${esc(titulo)}</div><div class="text-sm font-bold mt-0.5">${esc(valor)}</div><div class="text-[11px] mt-0.5">${esc(extra)}</div></div>`;
         function entHistHtml(e) {
             const nome = String(e.name || '').trim().toLowerCase();
-            const list = movimentos.filter(m => String(ehEntradaExtra(m) ? origemExtra(m) : (m.entity_name || '')).trim().toLowerCase() === nome).sort(movAsc);
-            let entrado = 0, saido = 0;
+            const per = entHistPeriodo.get(String(e.id)) || { de: '', ate: '' };
+            const list = movimentos.filter(m => String(ehEntradaExtra(m) ? origemExtra(m) : (m.entity_name || '')).trim().toLowerCase() === nome)
+                .filter(m => { const d = String(m.date || '').slice(0, 10); return (!per.de || d >= per.de) && (!per.ate || d <= per.ate); })
+                .sort(movAsc);
+            let entrado = 0, saido = 0, rolIn = 0, rolOut = 0, nIn = 0, nOut = 0;
+            const id = esc(e.id);
+            const btn = (t, v) => `<button type="button" onclick="setEntHistPeriodo('${id}','rapido','${v}')" class="px-2 py-1 text-[11px] font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600">${t}</button>`;
+            const periodo = `<div class="flex flex-wrap items-center gap-2 mb-2 text-[11px] text-slate-600">
+                    <span class="font-semibold">Período:</span>
+                    <label class="inline-flex items-center gap-1">de <input type="date" value="${esc(per.de)}" onchange="setEntHistPeriodo('${id}','de',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
+                    <label class="inline-flex items-center gap-1">até <input type="date" value="${esc(per.ate)}" onchange="setEntHistPeriodo('${id}','ate',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
+                    ${btn('Este mês', 'mes')}${btn('Mês passado', 'mesant')}${btn('Este ano', 'ano')}${btn('Tudo', 'tudo')}
+                </div>`;
             const rows = list.map(m => {
-                const pos = movPositivo(m), p = Number(m.peso) || 0;
-                if (pos) entrado += p; else saido += p;
+                const pos = movPositivo(m), p = Number(m.peso) || 0, r = Number(m.rolos) || 0;
+                if (pos) { entrado += p; rolIn += r; nIn++; } else { saido += p; rolOut += r; nOut++; }
                 return `<tr class="border-t border-slate-200/70">
                     <td class="py-1.5 px-2 text-xs text-slate-500 whitespace-nowrap">${esc(formatDateTime(m.date))}</td>
                     <td class="py-1.5 px-2">${tipoBadge(tipoMov(m))}</td>
@@ -3002,9 +3391,17 @@
             return `<tr class="bg-white no-print"><td colspan="7" class="px-4 py-3 border-t border-slate-200">
                 <div class="max-w-5xl">
                     <div class="text-xs font-semibold text-slate-600 mb-1">Movimentos de malha de ${esc(e.name)}</div>
+                    ${periodo}
                     ${list.length ? `<p class="text-[11px] text-slate-500 mb-1">${list.length} movimento(s) &nbsp;|&nbsp; Entrado ${esc(formatKg(entrado))} · Saído ${esc(formatKg(saido))}</p>
-                    <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${histTh('Data') + histTh('Tipo') + histTh('Artigo') + histTh('Lote') + histTh('Rolos', 'text-right') + histTh('Peso', 'text-right')}</tr></thead><tbody>${rows}</tbody></table></div>`
-                        : '<p class="text-xs text-slate-400 py-1">Sem movimentos de malha registados.</p>'}
+                    <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${histTh('Data') + histTh('Tipo') + histTh('Artigo') + histTh('Lote') + histTh('Rolos', 'text-right') + histTh('Peso', 'text-right')}</tr></thead><tbody>${rows}</tbody>
+                    <tfoot class="border-t-2 border-slate-300 bg-slate-50"><tr><td colspan="6" class="px-2 py-3 text-slate-700">
+                        <div class="text-[11px] font-semibold text-slate-600 mb-2">Totais do período</div>
+                        <div class="flex flex-wrap gap-4">
+                            ${totBloco('border-emerald-200 bg-emerald-50 text-emerald-800', 'Entradas', formatKg(round2(entrado)), `${round2(rolIn)} rolos · ${nIn} mov.`)}
+                            ${totBloco('border-rose-200 bg-rose-50 text-rose-800', 'Saídas', formatKg(round2(saido)), `${round2(rolOut)} rolos · ${nOut} mov.`)}
+                            ${totBloco('border-slate-200 bg-white text-slate-800', 'Total transacionado', formatKg(round2(entrado + saido)), `${round2(rolIn + rolOut)} rolos · ${nIn + nOut} mov.`)}
+                        </div></td></tr></tfoot></table></div>`
+                        : `<p class="text-xs text-slate-400 py-1">${per.de || per.ate ? 'Sem movimentos de malha neste período.' : 'Sem movimentos de malha registados.'}</p>`}
                 </div></td></tr>`;
         }
 
@@ -3869,11 +4266,39 @@
                 closeScanner();
                 return;
             }
+            if (adrLer(code)) { const pt = adrLer(code); if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} closeScanner(); adrAquiMalha(pt); return; }
             const l = lotes.find(x => String(x.sku || '').trim().toUpperCase() === code);
             if (!l) { scanStatus(`Código "${code}" não encontrado.`, true); return; }
             if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
             closeScanner();
-            mostrarLoteNoStock(l);
+            // v27: menu do lote (arrumar / ver no stock)
+            const loc = l.localizacao && l.localizacao !== '-' ? l.localizacao : '';
+            adrMenuAbrir(`Lote ${l.sku}`, `<b>${esc(l.tipo_malha || '-')}</b>${l.cor ? ' · ' + esc(l.cor) : ''}<br>${esc(l.rolos)} rolos · ${esc(formatKg(l.peso))}${l.of_num ? ' · OF ' + esc(l.of_num) : ''}`,
+                loc, [
+                { txt: '📍 Ler localização (arrumar o lote)', cls: 'pri', fn: () => adrLoteLocal(l.id) },
+                { txt: '🔎 Ver o lote no stock', fn: () => mostrarLoteNoStock(l) }
+            ]);
+        }
+        // v27: "O que está aqui" — lotes de malha com stock cuja localização está dentro do sítio lido
+        function adrAquiMalha(partes) {
+            const lista = lotes.filter(l => Number(l.rolos) > 0 && !l.archived && adrDentro(partes, l.localizacao));
+            lista.sort((a, b) => String(a.tipo_malha || '').localeCompare(String(b.tipo_malha || ''), 'pt') || String(a.sku).localeCompare(String(b.sku), 'pt', { numeric: true }));
+            const rolos = lista.reduce((t, l) => t + (Number(l.rolos) || 0), 0), kg = lista.reduce((t, l) => t + (Number(l.peso) || 0), 0);
+            const itens = lista.map(l => ({ t: `${l.tipo_malha || '-'}${l.cor ? ' · ' + l.cor : ''}`, s: `Lote ${l.sku}${l.of_num ? ' · OF ' + l.of_num : ''}`, p: l.localizacao,
+                q: `${l.rolos} rolos · ${formatKg(l.peso)}`, abrir: () => handleCodigoLido(l.sku) }));
+            adrAquiAbrir(partes, itens, `<div class="k">Neste sítio</div><div class="v">${lista.length} lote${lista.length === 1 ? '' : 's'} · ${round2(rolos)} rolos · ${formatKg(round2(kg))}</div>`);
+        }
+        // v27: arrumar um lote de malha lendo a etiqueta da localização (com confirmação)
+        function adrLoteLocal(id) {
+            const l = lotes.find(x => String(x.id) === String(id)); if (!l) return;
+            const loc = l.localizacao && l.localizacao !== '-' ? l.localizacao : '';
+            adrLerLocal({ quem: `Lote ${l.sku} · ${l.tipo_malha || ''}`, atual: loc, gravar: async texto => {
+                const { error } = await updateLote(l.id, { localizacao: texto });
+                if (error) return friendlyDbError(error);
+                l.localizacao = texto;
+                refreshAll();
+                return null;
+            } });
         }
         // Liga "Mostrar esgotados" / "Mostrar arquivados" quando o que se quer ver está escondido
         function mostrarEscondidos(l) {
@@ -4189,34 +4614,40 @@
         }
 
         // ===== RELATÓRIOS =====
+        // v27: filtros dos Relatórios ligados entre si (como no Stock atual): cada lista só mostra o que existe com os outros filtros
+        const REP_DIMS = () => [
+            { id: 'rep-malha', todos: 'Todos', key: l => String(l.tipo_malha || '').trim(), label: l => String(l.tipo_malha || '').trim() },
+            { id: 'rep-tear', todos: 'Todos os teares', key: l => String(l.tear || '').trim(), label: l => String(l.tear || '').trim() },
+            ...['forn', 'arm', 'fila'].map(f => { const d = STOCK_DIMS.find(x => x.f === f); return { id: 'rep-' + f, todos: f === 'fila' ? 'Todas' : 'Todos', key: d.key, label: d.label }; })
+        ];
+        const repJogoOk = (l, jogo) => !jogo || String(l.jogo || '').toLowerCase().includes(jogo);
         function renderReportFilters() {
-            const sel = document.getElementById('rep-malha');
-            const current = sel.value;
-            const tipos = [...new Set(lotes.map(l => l.tipo_malha).filter(Boolean))].sort();
-            sel.innerHTML = '<option value="">Todos</option>' + tipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
-            sel.value = tipos.includes(current) ? current : '';
-            const fillRep = (id, todos, pairs) => {
-                const el = document.getElementById(id); if (!el) return;
-                const cur = el.value;
-                el.innerHTML = `<option value="">${todos}</option>` + pairs.map(([k, lb]) => `<option value="${esc(k)}">${esc(lb)}</option>`).join('');
-                el.value = pairs.some(([k]) => k === cur) ? cur : '';
-            };
-            const uniq = f => [...new Map(lotes.map(l => [f.key(l), f.label(l)]).filter(([k]) => k)).entries()].sort((x, y) => (x[0] === '__none__') - (y[0] === '__none__') || x[1].localeCompare(y[1], 'pt', { numeric: true, sensitivity: 'base' }));
-            const dim = n => STOCK_DIMS.find(d => d.f === n);
-            fillRep('rep-forn', 'Todos', uniq(dim('forn')));
-            fillRep('rep-arm', 'Todos', uniq(dim('arm')));
-            fillRep('rep-fila', 'Todas', uniq(dim('fila')));
+            const dims = REP_DIMS();
+            const ativos = lotes.filter(l => l.rolos > 0);
+            const jogo = (document.getElementById('rep-jogo')?.value || '').trim().toLowerCase();
+            const cur = {};
+            dims.forEach(d => { cur[d.id] = document.getElementById(d.id)?.value || ''; });
+            const passa = (l, skip) => repJogoOk(l, jogo) && dims.every(d => d.id === skip || !cur[d.id] || d.key(l) === cur[d.id]);
+            // um filtro escolhido que já não existe com os outros filtros é limpo
+            dims.forEach(d => { if (cur[d.id] && !ativos.some(l => passa(l, d.id) && d.key(l) === cur[d.id])) cur[d.id] = ''; });
+            for (const d of dims) {
+                const el = document.getElementById(d.id); if (!el) continue;
+                const m = new Map();
+                ativos.forEach(l => { if (!passa(l, d.id)) return; const k = d.key(l); if (k && !m.has(k)) m.set(k, d.label(l)); });
+                const items = [...m.entries()].sort((x, y) => (x[0] === '__none__') - (y[0] === '__none__') || x[1].localeCompare(y[1], 'pt', { numeric: true, sensitivity: 'base' }));
+                const html = `<option value="">${d.todos}</option>` + items.map(([k, lb]) => `<option value="${esc(k)}">${esc(lb)}</option>`).join('');
+                if (el.dataset.sig !== html) { el.innerHTML = html; el.dataset.sig = html; }
+                el.value = m.has(cur[d.id]) ? cur[d.id] : '';
+            }
         }
+        function repFiltroMudou() { renderReportFilters(); renderReport(); }
+        const debouncedRepFiltro = debounce(repFiltroMudou);
         function reportRows() {
-            const tipo = document.getElementById('rep-malha').value;
-            const tear = document.getElementById('rep-tear').value.trim().toLowerCase();
-            const jogo = document.getElementById('rep-jogo').value.trim().toLowerCase();
-            const g = id => document.getElementById(id)?.value || '';
-            const F = { forn: g('rep-forn'), arm: g('rep-arm'), fila: g('rep-fila') };
-            return lotes.filter(l => l.rolos > 0 && STOCK_DIMS.filter(d => F[d.f]).every(d => d.key(l) === F[d.f]) &&
-                (!tipo || l.tipo_malha === tipo) &&
-                (!tear || String(l.tear || '').toLowerCase().includes(tear)) &&
-                (!jogo || String(l.jogo || '').toLowerCase().includes(jogo)));
+            const dims = REP_DIMS();
+            const jogo = (document.getElementById('rep-jogo')?.value || '').trim().toLowerCase();
+            const cur = {};
+            dims.forEach(d => { cur[d.id] = document.getElementById(d.id)?.value || ''; });
+            return lotes.filter(l => l.rolos > 0 && repJogoOk(l, jogo) && dims.every(d => !cur[d.id] || d.key(l) === cur[d.id]));
         }
         function renderReport() {
             const rows = reportRows();

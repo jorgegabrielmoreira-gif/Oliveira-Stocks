@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (v25)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v27)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -903,7 +903,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v25</span>
+                <span class="app-ver" title="Versão da app">v27</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
@@ -1045,13 +1045,13 @@
                         <span class="qt-ico"><i data-lucide="scan-barcode" class="w-6 h-6"></i></span>
                         <span class="qt-txt"><b>Ler código</b><small>Câmara: barras ou QR</small></span>
                     </button>
+                    <button type="button" class="quick-tile qt-scan" onclick="adrGenAbrir()">
+                        <span class="qt-ico"><i data-lucide="map-pin" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Etiquetas de localização</b><small>Filas e prateleiras: barras + QR</small></span>
+                    </button>
                     <button type="button" class="quick-tile qt-find" onclick="switchTab('produtos'); setTimeout(function(){ var s=document.getElementById('search-product'); if(s) s.focus(); }, 50)">
                         <span class="qt-ico"><i data-lucide="search" class="w-6 h-6"></i></span>
                         <span class="qt-txt"><b>Procurar stock</b><small>Produto, lote, fila…</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-alert" onclick="switchTab('alertas')">
-                        <span class="qt-ico"><i data-lucide="alert-triangle" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Ver alertas</b><small>Stock baixo ou esgotado</small></span>
                     </button>
                 </div>
             </section>
@@ -1687,6 +1687,113 @@
 
     <!-- MODAL MOVIMENTO -->
     <!-- LEITOR DE CÓDIGOS (câmara) -->
+    <!-- v27: ENDEREÇAMENTO — gerador de etiquetas de localização, menu da palete/lote e confirmação do local lido -->
+    <style id="adr-estilos">
+        .adr-bg { position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 12px; }
+        .adr-bg.hidden { display: none; }
+        .adr-box { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; width: 100%; max-width: 520px; max-height: 95vh; display: flex; flex-direction: column; overflow: hidden; }
+        .adr-head { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #eef2ff; }
+        .adr-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #312e81; }
+        .adr-x { background: none; border: 0; font-size: 22px; line-height: 1; color: #94a3b8; cursor: pointer; padding: 2px 6px; }
+        .adr-body { padding: 14px 16px; overflow-y: auto; font-size: 13px; color: #334155; }
+        .adr-foot { padding: 12px 16px; border-top: 1px solid #f1f5f9; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+        .adr-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .adr-btn:disabled { opacity: .5; cursor: default; }
+        .adr-btn.pri { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+        .adr-btn.ok { background: #059669; border-color: #059669; color: #fff; }
+        .adr-btn.no { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+        .adr-btn.big { width: 100%; padding: 14px; font-size: 15px; text-align: left; }
+        .adr-grid { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 6px 8px; align-items: center; }
+        .adr-grid label { font-weight: 600; font-size: 12px; color: #475569; }
+        .adr-in { width: 100%; height: 36px; padding: 0 8px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; background: #fff; box-sizing: border-box; }
+        .adr-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
+        .adr-prev { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 12px; max-height: 150px; overflow-y: auto; }
+        .adr-prev code { font-family: ui-monospace, Menlo, Consolas, monospace; color: #4338ca; }
+        .adr-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+        .adr-card .k { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+        .adr-card .v { font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px; word-break: break-word; }
+        .adr-card.novo { border-color: #6ee7b7; background: #ecfdf5; }
+        .adr-card.novo .v { font-size: 17px; color: #065f46; }
+        .adr-stack { display: flex; flex-direction: column; gap: 8px; }
+        .adr-item { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; font: inherit; color: inherit; }
+        .adr-item:hover { background: #f8fafc; }
+        .adr-item .t { font-weight: 700; color: #0f172a; font-size: 14px; }
+        .adr-item .s { font-size: 12px; color: #475569; margin-top: 2px; }
+        .adr-item .p { font-size: 11px; color: #4338ca; margin-top: 2px; }
+        .adr-item .q { font-weight: 700; white-space: nowrap; text-align: right; font-size: 14px; color: #065f46; }
+        @media (max-width: 480px) { .adr-grid { grid-template-columns: 90px 1fr 1fr; } }
+    </style>
+
+    <div id="adr-gen-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrGenFechar()">
+        <div class="adr-box">
+            <div class="adr-head"><h3>📍 Etiquetas de localização</h3><button type="button" class="adr-x" onclick="adrGenFechar()" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <p style="margin:0 0 10px">Escolha o armazém e os campos que quer na etiqueta. Num campo com <b>de</b> e <b>até</b> sai uma etiqueta para cada valor; deixe vazio o que não se usa (ex.: só Armazém + Fila para as filas do chão).</p>
+                <div class="adr-grid">
+                    <label for="adr-arm">Armazém *</label>
+                    <select id="adr-arm" class="adr-in" onchange="adrGenPrev()"></select>
+                    <input id="adr-arm-outro" class="adr-in" placeholder="ou outro nº" oninput="adrGenPrev()">
+                    <label>Fila</label><select id="adr-fila-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-fila-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Prateleira</label><select id="adr-prat-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-prat-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Espaço</label><select id="adr-esp-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-esp-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Altura</label><select id="adr-alt-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-alt-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label>Posição</label><select id="adr-pos-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-pos-ate" class="adr-in" onchange="adrGenPrev()"></select>
+                    <label for="adr-tam">Tamanho</label>
+                    <select id="adr-tam" class="adr-in" style="grid-column: span 2">
+                        <option value="2">Grande — 2 por folha A4</option>
+                        <option value="4">Média — 4 por folha A4</option>
+                        <option value="8">Pequena — 8 por folha A4</option>
+                    </select>
+                </div>
+                <div class="adr-hint">As opções são as mesmas das localizações da app. Só com "de" escolhido sai só esse valor; com "de" e "até" sai uma etiqueta para cada valor do intervalo.</div>
+                <div id="adr-prev" class="adr-prev"></div>
+            </div>
+            <div class="adr-foot">
+                <button type="button" class="adr-btn" onclick="adrGenFechar()">Fechar</button>
+                <button type="button" id="adr-gen-print" class="adr-btn pri" onclick="adrGenImprimir()">Imprimir etiquetas</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adr-menu-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-menu-modal')">
+        <div class="adr-box" style="max-width:420px">
+            <div class="adr-head"><h3 id="adr-menu-title"></h3><button type="button" class="adr-x" onclick="adrFechar('adr-menu-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <div id="adr-menu-sub" style="margin-bottom:10px"></div>
+                <div class="adr-card"><div class="k">Localização atual</div><div class="v" id="adr-menu-loc"></div></div>
+                <div class="adr-stack" id="adr-menu-btns"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adr-aqui-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-aqui-modal')">
+        <div class="adr-box">
+            <div class="adr-head"><h3 id="adr-aqui-title"></h3><button type="button" class="adr-x" onclick="adrFechar('adr-aqui-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <div id="adr-aqui-tot" class="adr-card novo" style="margin-bottom:10px"></div>
+                <div id="adr-aqui-lista"></div>
+            </div>
+            <div class="adr-foot"><button type="button" class="adr-btn" onclick="adrFechar('adr-aqui-modal')">Fechar</button></div>
+        </div>
+    </div>
+
+    <div id="adr-conf-modal" class="adr-bg hidden no-print">
+        <div class="adr-box" style="max-width:440px">
+            <div class="adr-head"><h3>Confirmar localização</h3><button type="button" class="adr-x" onclick="adrConfRejeitar()" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <div id="adr-conf-quem" style="font-weight:600;margin-bottom:10px"></div>
+                <div class="adr-card"><div class="k">Estava em</div><div class="v" id="adr-conf-de"></div></div>
+                <div class="adr-card novo"><div class="k">Vai ficar em (lido agora)</div><div class="v" id="adr-conf-para"></div></div>
+                <p class="adr-hint" style="margin:0">Aceite só se a palete/lote está mesmo neste sítio.</p>
+            </div>
+            <div class="adr-foot">
+                <button type="button" class="adr-btn no" onclick="adrConfRejeitar()">Rejeitar</button>
+                <button type="button" class="adr-btn" onclick="adrConfReler()">Ler outra vez</button>
+                <button type="button" id="adr-conf-ok" class="adr-btn ok" onclick="adrConfAceitar()">Aceitar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="scanner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 hidden no-print">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full border border-slate-200 max-h-[95vh] flex flex-col my-auto overflow-hidden">
             <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-indigo-50 shrink-0">
@@ -1904,8 +2011,258 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        const APP_VERSION = 'v25';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v27';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
+
+        // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
+        // Código da etiqueta de localização (só letras/números, para o código de barras CODE128):
+        //   LOC-A1-F3-P2-EC-AL3-PO1  = Armazém 1 › Fila 3 › Prateleira 2 › Espaço C › Altura 3 › Posição 1
+        //   A = armazém, F = fila, P = prateleira, E = espaço, AL = altura, PO = posição (os que faltam não entram)
+        const ADR_CAMPOS = [['arm', 'A', 'Armazém'], ['fila', 'F', 'Fila'], ['prat', 'P', 'Prateleira'], ['esp', 'E', 'Espaço'], ['alt', 'AL', 'Altura'], ['pos', 'PO', 'Posição']];
+        const adrSemAcentos = v => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+        // "Armazém 1" -> "1"; "Espaço c" -> "C"
+        function adrValor(v, palavra) {
+            let t = adrSemAcentos(v).trim();
+            const p = adrSemAcentos(palavra).toLowerCase();
+            if (t.toLowerCase().startsWith(p)) t = t.slice(p.length);
+            return t.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        }
+        function adrCodigo(partes) {
+            const segs = ADR_CAMPOS.map(([k, letra, palavra]) => { const v = adrValor(partes[k], palavra); return v ? letra + v : ''; }).filter(Boolean);
+            return segs.length ? 'LOC-' + segs.join('-') : '';
+        }
+        function adrLer(code) {
+            const c = String(code || '').trim().toUpperCase();
+            if (!c.startsWith('LOC-')) return null;
+            const out = {};
+            for (const s of c.slice(4).split('-').filter(Boolean)) {
+                const ord = ['AL', 'PO', 'A', 'F', 'P', 'E'];
+                const letra = ord.find(x => s.startsWith(x) && s.length > x.length);
+                if (!letra) return null;
+                const campo = ADR_CAMPOS.find(x => x[1] === letra);
+                if (out[campo[0]]) return null;
+                out[campo[0]] = s.slice(letra.length);
+            }
+            return out.arm ? out : null;   // o armazém é obrigatório
+        }
+        // Texto legível: "Armazém 1 › Fila 3 › Prateleira 2 › Espaço C › Altura 3 › Posição 1"
+        function adrTexto(partes) {
+            return ADR_CAMPOS.map(([k, , palavra]) => { const v = adrValor(partes[k], palavra); return v ? palavra + ' ' + v : ''; }).filter(Boolean).join(' › ');
+        }
+        // Texto de localização → partes (aceita "Armazém 1 › Fila 3 › Prateleira 2 › …"; um bloco sem palavra conhecida conta como fila)
+        function adrPartesDeTexto(v) {
+            const out = {};
+            const t = String(v ?? '').trim();
+            if (!t || t === '-') return out;
+            for (const bloco of t.split('›').map(x => x.trim()).filter(Boolean)) {
+                const n = adrSemAcentos(bloco).toLowerCase();
+                const c = ADR_CAMPOS.find(([, , palavra]) => n.startsWith(adrSemAcentos(palavra).toLowerCase()));
+                if (c) { if (!out[c[0]]) out[c[0]] = adrValor(bloco, c[2]); }
+                else if (!out.fila) out.fila = adrValor(bloco, '');
+            }
+            return out;
+        }
+        // O sítio "loc" (partes de uma etiqueta) contém este texto? Todos os campos da etiqueta têm de bater; os outros não contam
+        // (a etiqueta da Fila 1 apanha também o que estiver numa posição mais detalhada dentro da Fila 1)
+        function adrDentro(partesEtiqueta, textoLocal) {
+            const q = adrPartesDeTexto(textoLocal);
+            return ADR_CAMPOS.every(([k, , palavra]) => { const e = adrValor(partesEtiqueta[k], palavra); return !e || q[k] === e; });
+        }
+        // Lista "O que está aqui": itens = [{ t, s, p, q, abrir }], tot = texto do total
+        function adrAquiAbrir(partes, itens, tot) {
+            document.getElementById('adr-aqui-title').textContent = '📍 ' + adrTexto(partes);
+            document.getElementById('adr-aqui-tot').innerHTML = itens.length ? tot : '<div class="v" style="color:#475569">Nada registado neste sítio.</div>';
+            const box = document.getElementById('adr-aqui-lista');
+            box.innerHTML = '';
+            itens.forEach(it => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'adr-item';
+                b.innerHTML = `<div><div class="t">${esc(it.t)}</div>${it.s ? `<div class="s">${esc(it.s)}</div>` : ''}${it.p ? `<div class="p">${esc(it.p)}</div>` : ''}</div><div class="q">${esc(it.q)}</div>`;
+                b.onclick = () => { adrFechar('adr-aqui-modal'); it.abrir(); };
+                box.appendChild(b);
+            });
+            document.getElementById('adr-aqui-modal').classList.remove('hidden');
+        }
+        function adrFechar(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // ----- Gerador de etiquetas -----
+        // Opções iguais às das localizações da app (LOC_OPCOES); nas Malhas faltam os campos da estante, por isso há valores de reserva
+        const ADR_OPCOES_BASE = { arm: ['Armazém 1', 'Armazém 2'], fila: Array.from({ length: 50 }, (_, i) => 'Fila ' + (i + 1)),
+            prat: Array.from({ length: 5 }, (_, i) => 'Prateleira ' + (i + 1)), esp: Array.from({ length: 26 }, (_, i) => 'Espaço ' + String.fromCharCode(65 + i)),
+            alt: Array.from({ length: 4 }, (_, i) => 'Altura ' + (i + 1)), pos: Array.from({ length: 3 }, (_, i) => 'Posição ' + (i + 1)) };
+        function adrOpcoes(k) { return (typeof LOC_OPCOES !== 'undefined' && LOC_OPCOES[k] && LOC_OPCOES[k].length) ? LOC_OPCOES[k] : ADR_OPCOES_BASE[k]; }
+        function adrGenAbrir() {
+            const sel = document.getElementById('adr-arm');
+            if (!sel.options.length) {
+                sel.innerHTML = adrOpcoes('arm').map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+                for (const [k, palavra] of [['fila', 'Fila'], ['prat', 'Prateleira'], ['esp', 'Espaço'], ['alt', 'Altura'], ['pos', 'Posição']]) {
+                    const ops = adrOpcoes(k).map(v => adrValor(v, palavra)).filter(Boolean);
+                    for (const lado of ['de', 'ate']) {
+                        document.getElementById(`adr-${k}-${lado}`).innerHTML = `<option value="">${lado === 'de' ? '— de —' : '— até —'}</option>` + ops.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+                    }
+                }
+            }
+            document.getElementById('adr-gen-modal').classList.remove('hidden');
+            adrGenPrev();
+        }
+        function adrGenFechar() { adrFechar('adr-gen-modal'); }
+        function adrIntervalo(id) {
+            const a = document.getElementById(id + '-de'), b = document.getElementById(id + '-ate');
+            const de = a.value, ate = b.value;
+            if (!de && !ate) return { lista: [''] };
+            const ops = [...a.options].map(o => o.value).filter(Boolean);
+            let i = ops.indexOf(de || ate), j = ops.indexOf(ate || de);
+            if (i > j) [i, j] = [j, i];
+            return { lista: ops.slice(i, j + 1) };
+        }
+        const ADR_MAX = 400;
+        function adrGenLista() {
+            const outro = document.getElementById('adr-arm-outro').value.trim();
+            const arm = outro ? 'Armazém ' + adrValor(outro, 'Armazém') : document.getElementById('adr-arm').value;
+            if (!adrValor(arm, 'Armazém')) return { erro: 'Indique o armazém.' };
+            const dims = {};
+            for (const k of ['fila', 'prat', 'esp', 'alt', 'pos']) {
+                const r = adrIntervalo('adr-' + k);
+                if (r.erro) return { erro: r.erro };
+                dims[k] = r.lista;
+            }
+            let total = 1; for (const k in dims) total *= dims[k].length;
+            if (total > ADR_MAX) return { erro: `Isto dá ${total} etiquetas. Faça no máximo ${ADR_MAX} de cada vez.` };
+            const out = [];
+            for (const fila of dims.fila) for (const prat of dims.prat) for (const esp of dims.esp) for (const alt of dims.alt) for (const pos of dims.pos) {
+                const partes = { arm, fila, prat, esp, alt, pos };
+                out.push({ partes, code: adrCodigo(partes), texto: adrTexto(partes) });
+            }
+            return { lista: out };
+        }
+        function adrGenPrev() {
+            const r = adrGenLista(), box = document.getElementById('adr-prev'), btn = document.getElementById('adr-gen-print');
+            if (r.erro) { box.innerHTML = `<span style="color:#be123c">${esc(r.erro)}</span>`; btn.disabled = true; return; }
+            btn.disabled = false;
+            const n = r.lista.length, tam = Number(document.getElementById('adr-tam').value) || 2;
+            box.innerHTML = `<b>${n} etiqueta${n === 1 ? '' : 's'}</b> · ${Math.ceil(n / tam)} folha(s) no tamanho escolhido<br>` +
+                r.lista.slice(0, 12).map(x => `${esc(x.texto)} &nbsp;<code>${esc(x.code)}</code>`).join('<br>') + (n > 12 ? `<br>… e mais ${n - 12}` : '');
+        }
+        document.addEventListener('change', e => { if (e.target && e.target.id === 'adr-tam') adrGenPrev(); });
+        function adrBarrasSvg(code) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            JsBarcode(svg, code, { format: 'CODE128', displayValue: false, height: 60, margin: 0, width: 2 });
+            svg.setAttribute('preserveAspectRatio', 'none');
+            return svg.outerHTML;
+        }
+        function adrQrPng(code) {
+            const d = document.createElement('div');
+            new QRCode(d, { text: code, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+            const c = d.querySelector('canvas');
+            return c ? c.toDataURL('image/png') : (d.querySelector('img') || {}).src || '';
+        }
+        function adrGenImprimir() {
+            const r = adrGenLista();
+            if (r.erro || !r.lista.length) return;
+            if (typeof JsBarcode === 'undefined' || typeof QRCode === 'undefined') { showToast('As bibliotecas de códigos ainda não carregaram (precisa de internet). Tente de novo.', 'error'); return; }
+            const tam = Number(document.getElementById('adr-tam').value) || 2;
+            // medidas (mm / pt) de cada etiqueta numa folha A4 ao alto, sem margens da impressora
+            const M = {
+                2: { w: 210, h: 148.5, lay: 'row', pad: 9, qr: 80, cab: 22, l: 26, bar: 24, code: 12 },
+                4: { w: 105, h: 148.5, lay: 'col', pad: 6, qr: 52, cab: 15, l: 16, bar: 17, code: 9.5 },
+                8: { w: 105, h: 74.25, lay: 'row', pad: 4, qr: 37, cab: 10.5, l: 11, bar: 11, code: 8 }
+            }[tam];
+            const etq = r.lista.map(x => {
+                const linhas = x.texto.split(' › ');
+                const cab = linhas[0], resto = linhas.slice(1);
+                return `<div class="e"><div class="top"><img class="qr" src="${adrQrPng(x.code)}"><div class="txt"><div class="cab">${esc(cab)}</div>${resto.map(t => `<div class="l">${esc(t)}</div>`).join('')}</div></div>
+                    <div class="bar">${adrBarrasSvg(x.code)}</div><div class="code">${esc(x.code)}</div></div>`;
+            });
+            const folhas = [];
+            for (let i = 0; i < etq.length; i += tam) folhas.push(`<div class="folha">${etq.slice(i, i + tam).join('')}</div>`);
+            const col = M.lay === 'col';
+            const css = `@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}
+                .folha{width:210mm;height:297mm;display:flex;flex-wrap:wrap;align-content:flex-start;page-break-after:always;overflow:hidden}
+                .folha:last-child{page-break-after:auto}
+                .e{width:${M.w}mm;height:${M.h}mm;border:0.3mm dashed #999;padding:${M.pad}mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+                .top{display:flex;flex-direction:${col ? 'column-reverse' : 'row'};align-items:center;gap:${col ? 4 : 5}mm;min-height:0}
+                .qr{width:${M.qr}mm;height:${M.qr}mm;flex:none}
+                .txt{flex:1;min-width:0;${col ? 'width:100%;text-align:center' : ''}}
+                .cab{font-size:${M.cab}pt;font-weight:bold;border-bottom:0.4mm solid #000;padding-bottom:1mm;margin-bottom:1.2mm}
+                .l{font-size:${M.l}pt;font-weight:bold;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                .bar{height:${M.bar}mm;margin-top:2mm;flex:none}.bar svg{width:100%;height:100%;display:block}
+                .code{font-family:Consolas,monospace;font-size:${M.code}pt;text-align:center;margin-top:1mm;letter-spacing:.5px;flex:none}`;
+            const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Etiquetas de localização</title><style>${css}</style></head><body>${folhas.join('')}</body></html>`;
+            const old = document.getElementById('adr-print-frame'); if (old) old.remove();
+            const fr = document.createElement('iframe');
+            fr.id = 'adr-print-frame';
+            fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+            document.body.appendChild(fr);
+            const doc = fr.contentWindow.document;
+            doc.open(); doc.write(html); doc.close();
+            const imgs = [...doc.images];
+            Promise.all(imgs.map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; }))).then(() => {
+                setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); }, 50);
+            });
+        }
+
+        // ----- Menu depois de ler a etiqueta de uma palete / lote -----
+        // botoes: [{ txt, cls, fn }]
+        function adrMenuAbrir(titulo, subHtml, locAtual, botoes) {
+            document.getElementById('adr-menu-title').textContent = titulo;
+            document.getElementById('adr-menu-sub').innerHTML = subHtml;
+            document.getElementById('adr-menu-loc').textContent = locAtual || 'Sem localização';
+            const box = document.getElementById('adr-menu-btns');
+            box.innerHTML = '';
+            for (const b of botoes) {
+                const el = document.createElement('button');
+                el.type = 'button'; el.className = 'adr-btn big ' + (b.cls || ''); el.textContent = b.txt;
+                el.onclick = () => { adrFechar('adr-menu-modal'); b.fn(); };
+                box.appendChild(el);
+            }
+            document.getElementById('adr-menu-modal').classList.remove('hidden');
+        }
+
+        // ----- Ler a etiqueta do sítio e confirmar -----
+        // alvo: { quem: texto, atual: texto, gravar: async (textoNovo, partes) => erro|null }
+        let adrAlvo = null, adrLido = null;
+        function adrLerLocal(alvo) {
+            adrAlvo = alvo;
+            const h = code => {
+                const partes = adrLer(code);
+                if (!partes) return `"${code}" não é uma etiqueta de localização (começa por LOC-).`;
+                adrLido = partes;
+                setTimeout(adrConfAbrir, 0);
+                return null;
+            };
+            h.adrLocal = true;
+            openScanner(h).then(() => {
+                const st = document.getElementById('scanner-status');
+                if (st && !/Sem permissão|Não foi possível|indisponível|HTTPS/.test(st.textContent)) scanStatus('Leia agora a etiqueta da LOCALIZAÇÃO (prateleira / fila).');
+            });
+        }
+        function adrConfAbrir() {
+            if (!adrAlvo || !adrLido) return;
+            document.getElementById('adr-conf-quem').textContent = adrAlvo.quem;
+            document.getElementById('adr-conf-de').textContent = adrAlvo.atual || 'Sem localização';
+            document.getElementById('adr-conf-para').textContent = adrTexto(adrLido);
+            document.getElementById('adr-conf-ok').disabled = false;
+            document.getElementById('adr-conf-modal').classList.remove('hidden');
+        }
+        function adrConfRejeitar() {
+            adrFechar('adr-conf-modal');
+            if (adrAlvo) showToast('Localização rejeitada: nada foi alterado.');
+            adrAlvo = null; adrLido = null;
+        }
+        function adrConfReler() { adrFechar('adr-conf-modal'); adrLido = null; if (adrAlvo) adrLerLocal(adrAlvo); }
+        async function adrConfAceitar() {
+            if (!adrAlvo || !adrLido) return;
+            const btn = document.getElementById('adr-conf-ok'); btn.disabled = true;
+            const texto = adrTexto(adrLido);
+            let erro = null;
+            try { erro = await adrAlvo.gravar(texto, adrLido); } catch (e) { console.error(e); erro = (e && e.message) || 'erro'; }
+            btn.disabled = false;
+            if (erro) { showToast('Não foi possível gravar a localização: ' + erro, 'error'); return; }
+            adrFechar('adr-conf-modal');
+            showToast(`${adrAlvo.quem} → ${texto}`);
+            adrAlvo = null; adrLido = null;
+        }
+
         // 1. INICIALIZAR SUPABASE
         const SUPABASE_URL = 'https://qlcpbrsbelmchjelbesx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_VDFOaGUzbMu3MmOmhsgu0w_81FzMbqW';
@@ -2167,13 +2524,44 @@
             return data || [];
         }
 
+        // v26: alterações feitas na app enquanto um pedido de movimentos está a caminho.
+        // Quando a resposta chega (com dados pedidos ANTES dessas alterações), voltam a ser aplicadas por cima,
+        // para um movimento acabado de gravar não desaparecer da lista.
+        let movLocalSeq = 0;
+        const movLocalLog = [];
+        function logLocalMovement(op, val) {
+            movLocalLog.push({ seq: ++movLocalSeq, op, val });
+            if (movLocalLog.length > 300) movLocalLog.splice(0, movLocalLog.length - 300);
+        }
+        function mergeServerMovements(rows, sinceSeq) {
+            const list = rows.slice();
+            for (const e of movLocalLog) {
+                if (e.seq <= sinceSeq) continue;
+                if (e.op === 'up') {
+                    const i = list.findIndex(x => String(x.id) === String(e.val.id));
+                    if (i >= 0) list[i] = e.val; else list.push(e.val);
+                } else {
+                    const del = new Set(e.val.map(String));
+                    for (let i = list.length - 1; i >= 0; i--) if (del.has(String(list[i].id))) list.splice(i, 1);
+                }
+            }
+            return list;
+        }
+        function removeLocalMovements(ids) {
+            const del = new Set(ids.map(String));
+            movements = movements.filter(m => !del.has(String(m.id)));
+            logLocalMovement('del', ids.slice());
+            movVersion++;
+        }
+
         function ensureAllMovements(auto) {
             if (movementsFull) return Promise.resolve();
             if (auto && movementsLoadFailed) return Promise.resolve();
             if (!movementsLoading) {
                 movementsLoadFailed = false;
+                const seq0 = movLocalSeq;
                 movementsLoading = fetchMovements(true)
-                    .then(rows => { movements = rows; saveCache(); })
+                    .then(rows => { movements = mergeServerMovements(rows, seq0); sortMovements(); movVersion++; saveCache(); })
                     .catch(e => {
                         movementsLoadFailed = true;
                         console.error('Erro a carregar o histórico completo:', e);
@@ -2195,6 +2583,7 @@
             const oldest = movements.length ? movements[movements.length - 1].date : '';
             // Se o histórico ainda não está todo carregado, ignora movimentos mais antigos que a janela atual
             movVersion++;
+            logLocalMovement('up', m);
             if (movementsFull || !oldest || String(m.date || '') >= String(oldest)) { movements.push(m); sortMovements(); }
         }
 
@@ -2203,6 +2592,7 @@
             const all = !scope;
             const want = t => all || !!scope[t];
             const skip = Promise.resolve(null);
+            const seq0 = movLocalSeq;
             const [pRes, lRes, eRes, mRes] = await Promise.allSettled([
                 want('products') ? fetchProductsRows() : skip,
                 want('lots') ? fetchAllRows('lots', '*', [['id', true]]) : skip,
@@ -2219,8 +2609,8 @@
             }
             if (want('entities') && eRes.status === 'fulfilled' && eRes.value && eRes.value.data) entities = eRes.value.data;
             if (want('movements')) {
-                if (mRes.status === 'fulfilled') movements = mRes.value;
-                else console.error('Erro a carregar movimentos:', mRes.reason);
+                if (mRes.status === 'fulfilled') { movements = mergeServerMovements(mRes.value, seq0); sortMovements(); movVersion++; }
+                else { console.error('Erro a carregar movimentos:', mRes.reason); showToast('Erro a carregar os movimentos. A lista pode estar desatualizada.', 'error'); }
             }
             if (want('products')) sortProducts();
             if (want('lots')) buildLotIndex();
@@ -2592,6 +2982,49 @@
             scheduleIcons();
         });
 
+        // v26: vai buscar os movimentos recentes e junta-os à lista (apanha registos feitos noutro computador/telemóvel
+        // ou apagados por outra pessoa), sem descarregar o histórico todo. No máximo uma vez a cada 10 s.
+        let recentesEmCurso = null, recentesEm = 0;
+        function atualizarMovimentosRecentes(forcar) {
+            if (recentesEmCurso) return recentesEmCurso;
+            if (!forcar && Date.now() - recentesEm < 10000) return Promise.resolve();
+            if (document.getElementById('login-screen') && !document.getElementById('login-screen').classList.contains('hidden')) return Promise.resolve();
+            const seq0 = movLocalSeq;
+            recentesEmCurso = (async () => {
+                try {
+                    const { data, error } = await db.from('movements').select('*')
+                        .order('date', { ascending: false }).order('id', { ascending: false }).limit(MOVEMENT_RECENT);
+                    if (error) throw error;
+                    const rec = data || [];
+                    const ids = new Set(rec.map(m => String(m.id)));
+                    const limite = rec.length >= MOVEMENT_RECENT ? String(rec[rec.length - 1].date || '') : '';
+                    // antigos (fora da janela dos recentes) ficam como estavam; dentro da janela manda o servidor
+                    const antigos = movements.filter(m => !ids.has(String(m.id)) && limite && String(m.date || '') <= limite);
+                    movements = mergeServerMovements(rec.concat(antigos), seq0);
+                    sortMovements(); movVersion++;
+                    recentesEm = Date.now();
+                    saveCache();
+                    renderMovementsTable();
+                } catch (e) {
+                    console.error('Erro a atualizar os movimentos:', e);
+                    showToast('Erro a atualizar os movimentos.', 'error');
+                } finally { recentesEmCurso = null; }
+            })();
+            return recentesEmCurso;
+        }
+        // Ao voltar a esta janela (depois de outro programa ou de o computador adormecer): atualiza stock e movimentos
+        let voltaEm = 0;
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState !== 'visible') return;
+            if (Date.now() - voltaEm < 60000) return;
+            if (!document.getElementById('login-screen').classList.contains('hidden')) return;
+            if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;   // há uma janela aberta: não mexer nos dados a meio
+            voltaEm = Date.now();
+            await loadData({ products: true, lots: true });
+            await atualizarMovimentosRecentes(true);
+            refreshAll();
+        });
+
         // AUTENTICAÇÃO (LOGIN & LOGOUT)
         async function handleLogin(e) {
             e.preventDefault();
@@ -2958,7 +3391,7 @@
             if (error) { showToast(friendlyDbError(error), 'error'); return; }
 
             showToast('Movimento eliminado e stock corrigido!');
-            movements = movements.filter(m => String(m.id) !== String(id));
+            removeLocalMovements([id]);
             await loadData({ products: true, lots: true });
             refreshAll();
         }
@@ -3076,6 +3509,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStickyLayout); else initStickyLayout();
         function switchTab(tabId) {
             scheduleStickyLayout();
+            if (tabId === 'movimentos') { renderMovementsTable(); atualizarMovimentosRecentes(); }
             ['dashboard', 'produtos', 'entidades', 'movimentos', 'alertas', 'relatorios'].forEach(t => {
                 document.getElementById(`content-${t}`).classList.toggle('hidden', t !== tabId);
                 document.getElementById(`tab-${t}`).className = t === tabId 
@@ -3902,8 +4336,7 @@
             const ids = [m.id, par.id];
             const { error } = await db.from('movements').delete().in('id', ids);
             if (error) { showToast(friendlyDbError(error), 'error'); return; }
-            movements = movements.filter(x => !ids.some(i => String(i) === String(x.id)));
-            movVersion++;
+            removeLocalMovements(ids);
             await loadData({ products: true, lots: true });
             showToast('Divisão anulada: as duas linhas foram apagadas.');
             refreshAll();
@@ -3946,7 +4379,25 @@
             });
         }
 
+        // v26: se o desenho da tabela falhar, mostra o erro na própria tabela (antes ficava em branco, sem aviso)
         function renderMovementsTable() {
+            try { renderMovementsTableInner(); }
+            catch (e) {
+                console.error('Erro a mostrar os movimentos:', e);
+                const tb = document.getElementById('movements-table-body');
+                if (tb) tb.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-rose-600 text-sm">Não foi possível mostrar os movimentos.<div class="text-[11px] text-slate-500 mt-1 font-mono">${esc((e && e.message) || String(e))}</div><button onclick="recarregarMovimentos()" class="mt-3 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg">Recarregar movimentos</button></td></tr>`;
+            }
+        }
+        async function recarregarMovimentos() {
+            const tb = document.getElementById('movements-table-body');
+            if (tb) tb.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-slate-400 text-sm">A recarregar…</td></tr>';
+            const eraCompleto = movementsFull;
+            movementsFull = false;
+            await loadData({ products: true, lots: true, movements: true });
+            if (eraCompleto && !movementsFull) await ensureAllMovements();
+            refreshAll();
+        }
+        function renderMovementsTableInner() {
             const search = (document.getElementById('search-movement')?.value || '').toLowerCase();
             const startDate = document.getElementById('filter-movement-start-date')?.value || '';
             const endDate = document.getElementById('filter-movement-end-date')?.value || '';
@@ -3991,7 +4442,7 @@
                     <td class="py-3 px-4 text-xs" data-label="Utilizador" ${m.created_by || m.updated_by ? '' : 'data-m="off"'}><div>${userCell(m)}</div></td>
                     <td class="py-3 px-4 text-center no-print sticky-col-right bg-white shadow-xs border-l border-slate-100" data-m="actions">
                         <div class="flex items-center justify-center space-x-1">
-                            ${m.product_id ? historyBtn(`toggleMovHistory('${esc(m.id)}')`, openMovHistory.has(String(m.id)), 'Ver histórico deste produto') : ''}
+                            ${m.product_id ? historyBtn(`toggleMovHistory('${esc(m.id)}')`, openMovHistory.has(String(m.id)), 'Ver histórico deste lote') : ''}
                             <button onclick="abrirCalcMov('${esc(m.id)}')" title="Calculadora" aria-label="Calculadora" class="p-1.5 text-slate-400 hover:text-indigo-600 transition"><i data-lucide="calculator" class="w-4 h-4"></i></button>
                             ${movSistemaTipo(m)
                                 ? `<span title="${esc(MOV_SISTEMA_EDITAR[movSistemaTipo(m)])}" aria-label="Movimento criado pela aplicação: não se edita" class="inline-flex p-1.5 text-slate-300 cursor-help"><i data-lucide="lock" class="w-4 h-4"></i></span>`
@@ -3999,7 +4450,7 @@
                             ${movSistemaTipo(m) === 'identificacao' ? '' : `<button onclick="deleteMovement('${esc(m.id)}')" title="${movSistemaTipo(m) === 'divisao' ? 'Anular divisão (apaga as duas linhas)' : 'Eliminar Movimento'}" class="p-1.5 text-slate-400 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`}
                         </div>
                     </td>
-                </tr>${m.product_id && openMovHistory.has(String(m.id)) ? productHistoryPanel(m.product_id, 9, m.id) : ''}
+                </tr>${m.product_id && openMovHistory.has(String(m.id)) ? lotHistoryPanel(m, 9, m.id) : ''}
             `).join('') + moreMovements || `<tr><td colspan="9" class="text-center py-8 text-slate-400">Nenhum movimento encontrado.</td></tr>`;
             
             scheduleIcons();
@@ -4847,7 +5298,8 @@
         function handleCodigoLido(text) {
             const code = String(text || '').trim().toUpperCase();
             const pc = parsePaleteCode(code);
-            if (pc) { handlePaleteLida(pc); return; }
+            if (pc && !(scanHandler && scanHandler.adrLocal)) { handlePaleteLida(pc); return; }
+            if (!scanHandler && adrLer(code)) { const pt = adrLer(code); if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} closeScanner(); adrAquiFios(pt); return; }
             if (scanHandler) {
                 const h = scanHandler;
                 const err = h(code);
@@ -4903,6 +5355,19 @@
             if (!(pal.saldo > 0.005)) { scanStatus(`A palete ${pal.name} (lote ${l.lote}) já não tem stock.`, true); return; }
             if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
             await closeScanner();
+            // v27: lida fora de uma Saída → menu da palete (arrumar / saída / ver o lote)
+            if (!modalOpen) {
+                adrMenuAbrir(`Palete ${pal.name}`, `<b>${esc(p.name)}</b><br>Lote ${esc(l.lote)} · ${formatKg(pal.saldo)}${pal.cones != null ? ' · ' + esc(conesTxt(pal.cones)) : ''}`,
+                    pal.local || l.location || '', [
+                    { txt: '📍 Ler localização (arrumar a palete)', cls: 'pri', fn: () => adrPaleteLocal(l.id, pal.name) },
+                    { txt: '↗ Registar saída desta palete', fn: () => saidaPaleteLida(p, l, pal, false) },
+                    { txt: '🔎 Ver o lote na lista de produtos', fn: () => mostrarLoteLido(p, l) }
+                ]);
+                return;
+            }
+            saidaPaleteLida(p, l, pal, true);
+        }
+        function saidaPaleteLida(p, l, pal, modalOpen) {
             if (!modalOpen) openMovementModal('saida');
             document.getElementById('search-movement-product').value = p.barcode || p.sku || p.name || '';
             filterMovementProducts();
@@ -5030,7 +5495,7 @@
             return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${isIn ? 'Entrada' : 'Saída'}</span>`;
         }
         // mode 'product': histórico de um produto (todos os lotes) com saldo; mode 'entity': movimentos de uma entidade
-        function renderHistoryPanel({ mode, title, list, colspan, product, hlId }) {
+        function renderHistoryPanel({ mode, title, list, colspan, product, lot, hlId, extraTop, entKey }) {
             list = list.slice().sort(movAsc);
             let saldo = 0, entrado = 0, saido = 0, interno = 0;
             const th = (t, c) => `<th class="py-1 px-2 font-semibold ${c || ''}">${t}</th>`;
@@ -5052,27 +5517,85 @@
                 : th('Data') + th('Tipo') + th('Produto') + th('Lote') + th('Palete') + th('Peso', 'text-right') + th('Notas');
             const resumo = list.length
                 ? `<p class="text-[11px] text-slate-500 mb-1">${list.length} movimento(s) &nbsp;|&nbsp; Entrado ${formatKg(entrado)} · Saído ${formatKg(saido)}${mode === 'product' ? ` · <strong>Saldo ${formatKg(saldo)}</strong>` : ''}</p>` : '';
-            const warn = mode === 'product' && product && list.length && Math.abs(saldo - Number(product.qty)) > 0.005
+            const warn = lot ? (mode === 'product' && list.length && Math.abs(saldo - Number(lot.qty)) > 0.005
+                ? `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">O saldo dos movimentos (${formatKg(saldo)}) difere do stock do lote (${formatKg(lot.qty)}).</p>` : '')
+                : mode === 'product' && product && list.length && Math.abs(saldo - Number(product.qty)) > 0.005
                 ? `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">O saldo dos movimentos (${formatKg(saldo)}) difere do stock do produto (${formatKg(product.qty)}). Pode haver ajustes ou movimentos antigos não registados.</p>` : '';
             const loading = !movementsFull ? '<p class="text-[11px] text-slate-400 mt-1">A carregar o histórico completo…</p>' : '';
             return `<tr class="bg-white no-print"><td colspan="${colspan}" class="px-4 py-3 border-t border-slate-200">
                 <div class="max-w-5xl">
                     <div class="text-xs font-semibold text-slate-600 mb-1">${esc(title)}</div>
+                    ${extraTop || ''}
                     ${resumo}
-                    ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${head}</tr></thead><tbody>${rows}</tbody></table></div>`
-                        : '<p class="text-xs text-slate-400 py-1">Sem movimentos registados.</p>'}
+                    ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${head}</tr></thead><tbody>${rows}</tbody>${mode === 'entity' ? entityTotaisFoot(list) : ''}</table></div>`
+                        : `<p class="text-xs text-slate-400 py-1">${mode === 'entity' && entKey && (entKey.de || entKey.ate) ? 'Sem movimentos neste período.' : 'Sem movimentos registados.'}</p>`}
                     ${warn}${loading}
                 </div></td></tr>`;
+        }
+        // Totais do período (entradas / saídas em kg e cones), na última linha do histórico da entidade
+        function entityTotaisFoot(list) {
+            let kgIn = 0, kgOut = 0, nIn = 0, nOut = 0, cIn = 0, cOut = 0, temCones = false;
+            for (const m of list) {
+                const q = Number(m.qty) || 0, c = movCones(m);
+                if (c != null) temCones = true;
+                if (m.type === 'entrada') { kgIn += q; nIn++; cIn += c || 0; } else { kgOut += q; nOut++; cOut += c || 0; }
+            }
+            const bloco = (cls, titulo, valor, extra) => `<div class="min-w-[170px] rounded-lg border px-3 py-2 ${cls}"><div class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${titulo}</div><div class="text-sm font-bold mt-0.5">${valor}</div>${extra ? `<div class="text-[11px] mt-0.5">${extra}</div>` : ''}</div>`;
+            const kg = v => formatKg(Math.round(v * 1000) / 1000);
+            const det = (c, n) => [temCones ? `${c} cones` : '', n != null ? `${n} mov.` : ''].filter(Boolean).join(' · ');
+            return `<tfoot class="border-t-2 border-slate-300 bg-slate-50">
+                <tr><td colspan="7" class="px-2 py-3 text-slate-700">
+                    <div class="text-[11px] font-semibold text-slate-600 mb-2">Totais do período</div>
+                    <div class="flex flex-wrap gap-4">
+                        ${bloco('border-emerald-200 bg-emerald-50 text-emerald-800', 'Entradas', kg(kgIn), det(cIn, nIn))}
+                        ${bloco('border-rose-200 bg-rose-50 text-rose-800', 'Saídas', kg(kgOut), det(cOut, nOut))}
+                        ${bloco('border-slate-200 bg-white text-slate-800', 'Total transacionado', kg(kgIn + kgOut), det(cIn + cOut, nIn + nOut))}
+                    </div></td></tr></tfoot>`;
         }
         function productHistoryPanel(productId, colspan, hlId) {
             const p = products.find(x => String(x.id) === String(productId));
             const list = movements.filter(m => String(m.product_id) === String(productId));
             return renderHistoryPanel({ mode: 'product', title: `Histórico de ${p ? p.name : (list[0] && list[0].product_name) || 'produto'}`, list, colspan, product: p, hlId });
         }
+        // v26: histórico aberto a partir de um movimento: só os movimentos desse lote
+        function lotHistoryPanel(m, colspan, hlId) {
+            const lot = findLotOf(m);
+            const lote = String(m.lote || '').trim().toLowerCase();
+            const list = lot ? lotMovements(lot)
+                : movements.filter(x => String(x.product_id) === String(m.product_id) && String(x.lote || '').trim().toLowerCase() === lote);
+            const p = products.find(x => String(x.id) === String(m.product_id));
+            return renderHistoryPanel({ mode: 'product', title: `Histórico do lote ${m.lote || '-'} · ${p ? p.name : (m.product_name || 'produto')}`, list, colspan, product: p, lot, hlId });
+        }
+        // v26: histórico da entidade com período e totais no fim
+        const entHistPeriodo = new Map();   // id da entidade -> { de, ate }
+        function isoDia(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+        function periodoRapido(tipo) {
+            const h = new Date(), y = h.getFullYear(), mo = h.getMonth();
+            if (tipo === 'mes') return { de: isoDia(new Date(y, mo, 1)), ate: isoDia(h) };
+            if (tipo === 'mesant') return { de: isoDia(new Date(y, mo - 1, 1)), ate: isoDia(new Date(y, mo, 0)) };
+            if (tipo === 'ano') return { de: isoDia(new Date(y, 0, 1)), ate: isoDia(h) };
+            return { de: '', ate: '' };
+        }
+        function setEntHistPeriodo(id, campo, valor) {
+            id = String(id);
+            const cur = entHistPeriodo.get(id) || { de: '', ate: '' };
+            entHistPeriodo.set(id, campo === 'rapido' ? periodoRapido(valor) : { ...cur, [campo]: valor || '' });
+            renderEntitiesTable();
+        }
         function entityHistoryPanel(e, colspan) {
             const name = String(e.name || '').trim().toLowerCase();
-            const list = movements.filter(m => String(m.entity_name || '').trim().toLowerCase() === name);
-            return renderHistoryPanel({ mode: 'entity', title: `Movimentos de ${e.name}`, list, colspan });
+            const per = entHistPeriodo.get(String(e.id)) || { de: '', ate: '' };
+            const todos = movements.filter(m => String(m.entity_name || '').trim().toLowerCase() === name);
+            const list = todos.filter(m => { const d = String(m.date || '').slice(0, 10); return (!per.de || d >= per.de) && (!per.ate || d <= per.ate); });
+            const id = esc(e.id);
+            const btn = (t, v) => `<button type="button" onclick="setEntHistPeriodo('${id}','rapido','${v}')" class="px-2 py-1 text-[11px] font-medium rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600">${t}</button>`;
+            const periodo = `<div class="flex flex-wrap items-center gap-2 mb-2 text-[11px] text-slate-600">
+                    <span class="font-semibold">Período:</span>
+                    <label class="inline-flex items-center gap-1">de <input type="date" value="${esc(per.de)}" onchange="setEntHistPeriodo('${id}','de',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
+                    <label class="inline-flex items-center gap-1">até <input type="date" value="${esc(per.ate)}" onchange="setEntHistPeriodo('${id}','ate',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
+                    ${btn('Este mês', 'mes')}${btn('Mês passado', 'mesant')}${btn('Este ano', 'ano')}${btn('Tudo', 'tudo')}
+                </div>`;
+            return renderHistoryPanel({ mode: 'entity', title: `Movimentos de ${e.name}`, list, colspan, extraTop: periodo, entKey: per });
         }
 
         // ===== Paletes de um lote: saldo por palete (entradas − saídas) =====
@@ -5233,6 +5756,7 @@
                     ${item('abrirCalcPalete(this.dataset.prod, this.dataset.lot, this.dataset.pal)', 'calculator', 'Calculadora')}
                     ${tem ? item('splitPalete(this.dataset.lot, this.dataset.pal)', 'split', 'Dividir palete (passa a duas)') : ''}
                     ${tem ? item("mostrarFolha8(['t:' + this.dataset.lot + '|' + this.dataset.pal])", 'printer', 'Etiqueta pequena (folha de 8)') : ''}
+                    ${tem ? item('adrPaleteLocal(this.dataset.lot, this.dataset.pal)', 'map-pin', 'Ler localização (câmara)') : ''}
                     ${item('anularPalete(this.dataset.lot, this.dataset.pal)', 'trash-2', 'Eliminar palete (engano)', 'text-rose-600')}
                 </div></details>`;
             if (!tem) return mais;
@@ -5240,6 +5764,54 @@
                 + `<button type="button" ${d} onclick="changePaleteLocal(this.dataset.lot, this.dataset.pal)" title="Editar a palete ${esc(x.name)}: peso, localização e cones" aria-label="Editar palete" class="text-slate-400 hover:text-blue-600 p-1 align-middle"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
                 + `<button type="button" ${d} onclick="openPaleteA5(this.dataset.lot, this.dataset.pal)" title="Etiqueta A5 da palete ${esc(x.name)}" aria-label="Etiqueta A5" class="text-slate-400 hover:text-indigo-600 p-1 align-middle"><i data-lucide="ticket" class="w-4 h-4"></i></button>`
                 + mais;
+        }
+        // v27: arrumar uma palete lendo a etiqueta da localização (com confirmação)
+        async function adrPaleteLocal(lotId, palName) {
+            const l = lots.find(x => String(x.id) === String(lotId)); if (!l) return;
+            if (!movementsFull) await ensureAllMovements();
+            const p = products.find(x => String(x.id) === String(l.product_id));
+            const pal = lotPallets(l).find(x => x.name && x.name.toLowerCase() === String(palName).toLowerCase());
+            if (!pal) { showToast(`Palete "${palName}" não encontrada no lote ${l.lote}.`, 'error'); return; }
+            adrLerLocal({ quem: `Palete ${pal.name} · ${p ? p.name : ''} · lote ${l.lote}`, atual: pal.local || l.location || '', gravar: t => adrGravarPalete(l, pal.name, t) });
+        }
+        async function adrGravarPalete(l, palName, texto) {
+            if (!movementsFull) await ensureAllMovements();
+            const ent = lotMovements(l).filter(m => m.type === 'entrada' && String(m.palete || '').trim().toLowerCase() === String(palName).toLowerCase());
+            if (!ent.length) return 'esta palete não tem entrada registada.';
+            const res = await db.from('movements').update({ palete_local: texto }).in('id', ent.map(m => m.id)).select();
+            if (res.error) return friendlyDbError(res.error);
+            (res.data || []).forEach(upsertLocalMovement);
+            refreshAll();
+            return null;
+        }
+        // v27: "O que está aqui" — paletes (e stock sem palete) com localização dentro do sítio lido
+        async function adrAquiFios(partes) {
+            if (!movementsFull) { showToast('A carregar o histórico para ver as paletes…'); await ensureAllMovements(); }
+            const itens = [];
+            let kg = 0, nPal = 0;
+            const prodById = new Map(products.map(x => [String(x.id), x]));
+            for (const l of lots) {
+                if (!(Number(l.qty) > 0.005) || l.archived) continue;
+                const p = prodById.get(String(l.product_id)); if (!p || p.archived) continue;
+                const locLote = completarArmazem(l.location || p.location || '', '');
+                const pals = lotPallets(l).filter(x => x.saldo > 0.005);
+                const somaNomeadas = pals.filter(x => x.name).reduce((t, x) => t + x.saldo, 0);
+                for (const pal of pals.filter(x => x.name)) {
+                    const loc = pal.local || locLote;
+                    if (!adrDentro(partes, loc)) continue;
+                    itens.push({ t: p.name, s: `Lote ${l.lote} · Palete ${pal.name}${pal.cones != null ? ' · ' + conesTxt(pal.cones) : ''}`, p: loc, q: formatKg(pal.saldo), kg: pal.saldo,
+                        abrir: () => handlePaleteLida({ p, l, palName: pal.name }) });
+                    kg += pal.saldo; nPal++;
+                }
+                const semPal = Math.round((Number(l.qty) - somaNomeadas) * 1000) / 1000;
+                if (semPal > 0.005 && adrDentro(partes, locLote)) {
+                    itens.push({ t: p.name, s: `Lote ${l.lote} · sem palete identificada`, p: locLote, q: formatKg(semPal), kg: semPal, abrir: () => mostrarLoteLido(p, l) });
+                    kg += semPal;
+                }
+            }
+            itens.sort((a, b) => a.t.localeCompare(b.t, 'pt', { numeric: true }) || a.s.localeCompare(b.s, 'pt', { numeric: true }));
+            const nProd = new Set(itens.map(x => x.t)).size;
+            adrAquiAbrir(partes, itens, `<div class="k">Neste sítio</div><div class="v">${formatKg(Math.round(kg * 1000) / 1000)} · ${nPal} palete${nPal === 1 ? '' : 's'} · ${nProd} produto${nProd === 1 ? '' : 's'}</div>`);
         }
         // Saída a partir da palete: abre a saída do lote com esta palete já marcada
         async function saidaDaPalete(lotId, nome) {
@@ -5456,7 +6028,7 @@
             if (soAcerto) {
                 const ids = daPalete.map(m => m.id);
                 ({ error } = await db.from('movements').delete().in('id', ids));
-                if (!error) movements = movements.filter(m => !ids.some(id => String(id) === String(m.id)));
+                if (!error) removeLocalMovements(ids);
             } else {
                 const row = { date: agoraLocal(), type: 'saida', product_id: lot.product_id, product_name: prod ? prod.name : '', lote: lot.lote,
                     qty: pal.saldo, entity_name: 'Acerto de inventário', palete: pal.name, notes: `Palete ${pal.name} eliminada (engano)` };
