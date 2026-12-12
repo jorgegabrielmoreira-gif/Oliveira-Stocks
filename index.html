@@ -688,6 +688,7 @@
             .quick-tile .qt-txt small { font-size: .72rem; color: #5b5683; }
             .qt-in    { --q: #059669; --q2: #14b8a6; }
             .qt-out   { --q: #e11d48; --q2: #f97316; }
+            .qt-hist  { --q: #ea580c; --q2: #f59e0b; }
             .qt-new   { --q: #4f46e5; --q2: #7c3aed; }
             .qt-scan  { --q: #0891b2; --q2: #4f46e5; }
             .qt-find  { --q: #9333ea; --q2: #d946ef; }
@@ -1073,6 +1074,10 @@
                     <button type="button" data-fam="mov" class="quick-tile qf-off qt-out" onclick="openMovementModal('saida')">
                         <span class="qt-ico"><i data-lucide="arrow-up-right" class="w-6 h-6"></i></span>
                         <span class="qt-txt"><b>Registar saída</b><small>Fio que sai do armazém</small></span>
+                    </button>
+                    <button type="button" data-fam="mov" class="quick-tile qf-off qt-hist" onclick="switchTab('movimentos')">
+                        <span class="qt-ico"><i data-lucide="history" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Ver movimentos</b><small>Todas as entradas e saídas</small></span>
                     </button>
                     <button type="button" data-fam="loc" class="quick-tile qf-off qt-scan" onclick="adrGenAbrir()">
                         <span class="qt-ico"><i data-lucide="map-pin" class="w-6 h-6"></i></span>
