@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (v27)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v28)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -18,18 +18,26 @@
     <!-- Tailwind CSS -->
     <!-- Estilos Tailwind 3.4.17 já gerados (fixos), no fim do <head> — ver "estilos-tailwind" abaixo. Já não se usa o cdn.tailwindcss.com. -->
     <!-- Lucide Icons -->
-    <script defer src="https://unpkg.com/lucide@0.469.0"></script>
+    <script>
+        // v28: se um servidor de bibliotecas (CDN) falhar ou estiver bloqueado na rede, carrega a mesma biblioteca de outro servidor
+        function libAlt(el, url, depois) {
+            if (el.dataset.alt) return; el.dataset.alt = '1';
+            console.warn('Biblioteca indisponível em ' + el.src + ' — a usar ' + url);
+            const s = document.createElement('script'); s.src = url; if (depois) s.onload = depois; document.head.appendChild(s);
+        }
+    </script>
+    <script defer src="https://unpkg.com/lucide@0.469.0" onerror="libAlt(this,'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js',function(){try{lucide.createIcons()}catch(e){}})"></script>
     <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     
     <!-- JsBarcode para Gerar Códigos de Barras -->
-    <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" onerror="libAlt(this,'https://unpkg.com/jsbarcode@3.11.5/dist/JsBarcode.all.min.js')"></script>
     <!-- html5-qrcode: leitura de códigos de barras / QR pela câmara -->
-    <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="libAlt(this,'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js')"></script>
     <!-- QRCode.js para Gerar QR Codes -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="libAlt(this,'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js')"></script>
     <!-- SheetJS: leitura de ficheiros Excel (importar fornecedores dos lotes) -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="libAlt(this,'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js')"></script>
 
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -927,7 +935,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v27</span>
+                <span class="app-ver" title="Versão da app">v28</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
@@ -969,8 +977,8 @@
         <div id="sticky-tabs" class="no-print">
         <div class="tabs-container flex overflow-x-auto space-x-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs no-print">
             <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 bg-blue-600 text-white shadow-xs">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                <span>Dashboard</span>
+                <i data-lucide="house" class="w-4 h-4"></i>
+                <span>Início</span>
             </button>
             <button onclick="switchTab('produtos')" id="tab-produtos" class="flex-1 min-w-[110px] py-2.5 px-3 text-sm font-medium rounded-lg transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
                 <i data-lucide="package" class="w-4 h-4"></i>
@@ -1799,9 +1807,9 @@
                     <label>Posição</label><select id="adr-pos-de" class="adr-in" onchange="adrGenPrev()"></select><select id="adr-pos-ate" class="adr-in" onchange="adrGenPrev()"></select>
                     <label for="adr-tam">Tamanho</label>
                     <select id="adr-tam" class="adr-in" style="grid-column: span 2">
-                        <option value="2">Grande — 2 por folha A4</option>
-                        <option value="4">Média — 4 por folha A4</option>
-                        <option value="8">Pequena — 8 por folha A4</option>
+                        <option value="4" selected>Viga — 4 por folha A4 (210 × 74 mm)</option>
+                        <option value="8">Pequena — 8 por folha A4 (105 × 74 mm)</option>
+                        <option value="2">Grande — 2 por folha A4 (210 × 148 mm)</option>
                     </select>
                 </div>
                 <div class="adr-hint">As opções são as mesmas das localizações da app. Só com "de" escolhido sai só esse valor; com "de" e "até" sai uma etiqueta para cada valor do intervalo.</div>
@@ -2085,10 +2093,14 @@
 
     <!-- SUPABASE CLIENT -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+    <script>
+        // v28: alternativa se o jsDelivr não responder (a ligação à base de dados precisa desta biblioteca antes de continuar)
+        if (!window.supabase) { console.warn('Supabase indisponível no jsDelivr — a usar unpkg'); document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>'); }
+    </script>
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        const APP_VERSION = 'v27';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v28';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -2218,7 +2230,7 @@
             const r = adrGenLista(), box = document.getElementById('adr-prev'), btn = document.getElementById('adr-gen-print');
             if (r.erro) { box.innerHTML = `<span style="color:#be123c">${esc(r.erro)}</span>`; btn.disabled = true; return; }
             btn.disabled = false;
-            const n = r.lista.length, tam = Number(document.getElementById('adr-tam').value) || 2;
+            const n = r.lista.length, tam = Number(document.getElementById('adr-tam').value) || 4;
             box.innerHTML = `<b>${n} etiqueta${n === 1 ? '' : 's'}</b> · ${Math.ceil(n / tam)} folha(s) no tamanho escolhido<br>` +
                 r.lista.slice(0, 12).map(x => `${esc(x.texto)} &nbsp;<code>${esc(x.code)}</code>`).join('<br>') + (n > 12 ? `<br>… e mais ${n - 12}` : '');
         }
@@ -2239,34 +2251,38 @@
             const r = adrGenLista();
             if (r.erro || !r.lista.length) return;
             if (typeof JsBarcode === 'undefined' || typeof QRCode === 'undefined') { showToast('As bibliotecas de códigos ainda não carregaram (precisa de internet). Tente de novo.', 'error'); return; }
-            const tam = Number(document.getElementById('adr-tam').value) || 2;
-            // medidas (mm / pt) de cada etiqueta numa folha A4 ao alto, sem margens da impressora
+            const tam = Number(document.getElementById('adr-tam').value) || 4;
+            // v28: etiqueta de localização com os valores lado a lado, cada um na sua moldura, alinhados com o Armazém;
+            // por baixo, QR + código de barras. 4 por folha = tira de viga (210 × 74 mm, a largura da folha).
+            // medidas em mm / pt (folha A4 ao alto, sem margens da impressora)
             const M = {
-                // v28: letras bem maiores para ler à distância (o QR e as barras encolhem um pouco); se um texto não couber, a letra reduz só o necessário
-                2: { w: 210, h: 148.5, lay: 'row', pad: 8, qr: 60, cab: 46, l: 46, bar: 20, code: 14 },
-                4: { w: 105, h: 148.5, lay: 'col', pad: 5, qr: 38, cab: 32, l: 32, bar: 15, code: 11 },
-                8: { w: 105, h: 74.25, lay: 'row', pad: 3.5, qr: 26, cab: 22, l: 22, bar: 9, code: 8.5 }
+                2: { w: 210, h: 148.5, pad: 8,   gap: 3,   cap: 14,  box: 64, val: 150, bord: 1.2, qr: 52, bar: 36, code: 14 },
+                4: { w: 210, h: 74.25, pad: 5,   gap: 2.5, cap: 10,  box: 31, val: 80,  bord: 0.9, qr: 25, bar: 17, code: 9.5 },
+                8: { w: 105, h: 74.25, pad: 4,   gap: 1.5, cap: 7.5, box: 30, val: 60,  bord: 0.8, qr: 27, bar: 19, code: 8 }
             }[tam];
+            const CURTO = { arm: 'ARM.', fila: 'FILA', prat: 'PRAT.', esp: 'ESP.', alt: 'ALT.', pos: 'POS.' };
             const etq = r.lista.map(x => {
-                const linhas = x.texto.split(' › ');
-                const cab = linhas[0], resto = linhas.slice(1);
-                return `<div class="e"><div class="top"><img class="qr" src="${adrQrPng(x.code)}"><div class="txt"><div class="cab">${esc(cab)}</div>${resto.map(t => `<div class="l">${esc(t)}</div>`).join('')}</div></div>
-                    <div class="bar">${adrBarrasSvg(x.code)}</div><div class="code">${esc(x.code)}</div></div>`;
+                const campos = ADR_CAMPOS.map(([k, , palavra]) => ({ k, palavra, v: adrValor(x.partes[k], palavra) })).filter(c => c.v);
+                const caixas = campos.map(c => `<div class="c"><div class="cap" data-curto="${CURTO[c.k]}">${esc(c.palavra.toUpperCase())}</div><div class="b"><span class="v">${esc(c.v)}</span></div></div>`).join('');
+                return `<div class="e"><div class="cx">${caixas}</div>
+                    <div class="bt"><img class="qr" src="${adrQrPng(x.code)}"><div class="bc"><div class="bar">${adrBarrasSvg(x.code)}</div><div class="code">${esc(x.code)}</div></div></div></div>`;
             });
             const folhas = [];
             for (let i = 0; i < etq.length; i += tam) folhas.push(`<div class="folha">${etq.slice(i, i + tam).join('')}</div>`);
-            const col = M.lay === 'col';
             const css = `@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}
                 .folha{width:210mm;height:297mm;display:flex;flex-wrap:wrap;align-content:flex-start;page-break-after:always;overflow:hidden}
                 .folha:last-child{page-break-after:auto}
-                .e{width:${M.w}mm;height:${M.h}mm;border:0.3mm dashed #999;padding:${M.pad}mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-                .top{display:flex;flex-direction:${col ? 'column-reverse' : 'row'};align-items:center;gap:${col ? 3 : 4}mm;flex:1 1 auto;min-height:0;overflow:hidden}
+                .e{width:${M.w}mm;height:${M.h}mm;border:0.3mm dashed #999;padding:${M.pad}mm;display:flex;flex-direction:column;justify-content:space-between;gap:${M.gap}mm;overflow:hidden;--k:1}
+                .cx{display:flex;gap:${M.gap}mm;align-items:stretch}
+                .c{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+                .cap{font-size:${M.cap}pt;font-weight:700;letter-spacing:.04em;text-align:center;line-height:1.15;white-space:nowrap;overflow:hidden;margin-bottom:0.6mm}
+                .b{height:${M.box}mm;border:${M.bord}mm solid #000;border-radius:${Math.max(1, M.bord * 2)}mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+                .v{font-size:calc(${M.val}pt * var(--k));font-weight:900;line-height:1;white-space:nowrap}
+                .bt{display:flex;align-items:center;gap:${M.gap + 1}mm;flex:none}
                 .qr{width:${M.qr}mm;height:${M.qr}mm;flex:none}
-                .txt{flex:1;min-width:0;--k:1;${col ? 'width:100%;text-align:center' : ''}}
-                .cab{font-size:calc(${M.cab}pt * var(--k));font-weight:900;line-height:1.08;white-space:nowrap;overflow:hidden;border-bottom:0.6mm solid #000;padding-bottom:0.8mm;margin-bottom:1mm}
-                .l{font-size:calc(${M.l}pt * var(--k));font-weight:900;line-height:1.08;white-space:nowrap;overflow:hidden}
-                .bar{height:${M.bar}mm;margin-top:2mm;flex:none}.bar svg{width:100%;height:100%;display:block}
-                .code{font-family:Consolas,monospace;font-size:${M.code}pt;text-align:center;margin-top:1mm;letter-spacing:.5px;flex:none}`;
+                .bc{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+                .bar{height:${M.bar}mm}.bar svg{width:100%;height:100%;display:block}
+                .code{font-family:Consolas,monospace;font-size:${M.code}pt;text-align:center;margin-top:0.8mm;letter-spacing:.5px}`;
             const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Etiquetas de localização</title><style>${css}</style></head><body>${folhas.join('')}</body></html>`;
             const old = document.getElementById('adr-print-frame'); if (old) old.remove();
             const fr = document.createElement('iframe');
@@ -2277,12 +2293,13 @@
             doc.open(); doc.write(html); doc.close();
             const imgs = [...doc.images];
             Promise.all(imgs.map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; }))).then(() => {
-                // v28: em cada etiqueta, a letra fica o maior possível sem cortar texto
+                // em cada etiqueta: nomes curtos se não couberem; números todos do mesmo tamanho, o maior possível dentro das molduras
                 doc.querySelectorAll('.e').forEach(e => {
-                    const top = e.querySelector('.top'), txt = e.querySelector('.txt');
-                    const linhas = [...txt.children];
-                    const naoCabe = () => top.scrollHeight > top.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || linhas.some(n => n.scrollWidth > n.clientWidth + 1);
-                    for (let k = 1; k > 0.35 && naoCabe(); k -= 0.04) txt.style.setProperty('--k', (k - 0.04).toFixed(2));
+                    const caps = [...e.querySelectorAll('.cap')];
+                    if (caps.some(c => c.scrollWidth > c.clientWidth + 1)) caps.forEach(c => { c.textContent = c.dataset.curto; });
+                    const vs = [...e.querySelectorAll('.v')];
+                    const naoCabe = () => vs.some(v => { const b = v.parentElement; return v.offsetWidth > b.clientWidth * 0.84 || v.offsetHeight > b.clientHeight * 0.92; }) || e.scrollHeight > e.clientHeight + 1;
+                    for (let k = 1; k > 0.3 && naoCabe(); k -= 0.04) e.style.setProperty('--k', (k - 0.04).toFixed(2));
                 });
                 setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); }, 50);
             });
