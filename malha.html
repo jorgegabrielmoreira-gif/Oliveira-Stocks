@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v27)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v28)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -938,7 +938,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v27</span>
+                <span class="app-ver" title="Versão da app">v28</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1982,7 +1982,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 
     <script>
-        const APP_VERSION = 'v27';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v28';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -2229,6 +2229,13 @@
         // O sítio lido fica sempre à vista, em grande; cada palete / lote lido fica logo gravado e pode ser anulado na lista.
         // Ler outra etiqueta de sítio muda o sítio (para continuar na prateleira seguinte sem sair).
         let adrSerie = null;   // { partes, texto, feitos: [{ code, quem, de, para, desfazer, anulado }], ocupado }
+        // Durante a série não se redesenha a app a cada leitura (pesa nos telemóveis): só depois de uma pausa ou ao terminar
+        let adrRefreshT = null;
+        function adrRefresh() {
+            if (!adrSerie) { refreshAll(); return; }
+            clearTimeout(adrRefreshT);
+            adrRefreshT = setTimeout(() => { adrRefreshT = null; refreshAll(); }, 2500);
+        }
         function adrVibrar() { if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} }
         function adrSerieAbrir(partes) {
             adrSerie = { partes: partes || null, texto: partes ? adrTexto(partes) : '', feitos: [], ocupado: false };
@@ -2291,6 +2298,7 @@
         }
         function adrSerieFim() {
             const S = adrSerie; adrSerie = null;
+            if (adrRefreshT) { clearTimeout(adrRefreshT); adrRefreshT = null; refreshAll(); }
             const t = document.getElementById('scanner-title'); if (t && t.dataset.orig) t.textContent = t.dataset.orig;
             adrSerieRender();
             const n = S ? S.feitos.filter(f => !f.anulado).length : 0;
@@ -4530,11 +4538,11 @@
             const antes = l.localizacao == null ? null : l.localizacao;
             const { error } = await updateLote(l.id, { localizacao: texto });
             if (error) return { erro: 'Não foi possível gravar: ' + friendlyDbError(error) };
-            l.localizacao = texto; refreshAll();
+            l.localizacao = texto; adrRefresh();
             return { chave: `lot:${l.id}`, quem: `Lote ${l.sku} · ${l.tipo_malha || ''}`, de: (antes && antes !== '-') ? antes : 'Sem localização', desfazer: async () => {
                 const r = await updateLote(l.id, { localizacao: antes });
                 if (r.error) return friendlyDbError(r.error);
-                l.localizacao = antes; refreshAll(); return null;
+                l.localizacao = antes; adrRefresh(); return null;
             } };
         }
         async function adrPorItens() {
