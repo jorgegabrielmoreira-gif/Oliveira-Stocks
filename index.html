@@ -707,6 +707,9 @@
             body tbody td button.hover\:text-slate-900  { border-color: #d8cdfb; background: #f6f2ff; color: #7c3aed !important; }   /* etiquetas */
             body tbody td button.hover\:text-amber-600  { border-color: #f3d6a6; background: #fff7ea; color: #d97706 !important; }   /* arquivar */
             body tbody td button.hover\:text-rose-600   { border-color: #f6bccb; background: #fff1f4; color: #e11d48 !important; }   /* eliminar */
+            /* v28: nome do produto (link) nas tabelas: sem o fundo dos botões de ação, texto escuro */
+            body tbody td button.prod-link.hover\:text-blue-600 { border: 0; background: transparent; color: #1e1b4b !important; font-weight: 600; padding: 0; }
+            body tbody td button.prod-link.hover\:text-blue-600:hover { background: transparent; color: #2563eb !important; }
             body tbody td button.p-1:hover, body tbody td button.p-1\.5:hover { background: currentColor; }
             body tbody td button.p-1:hover > svg, body tbody td button.p-1\.5:hover > svg { color: #fff; }
             body tbody td span.cursor-help { width: 28px; height: 28px; padding: 0 !important; margin: 1px 2px; align-items: center; justify-content: center; border: 1.5px dashed #cbd5e1; border-radius: 8px; color: #94a3b8; }
@@ -6745,7 +6748,7 @@
         function productNameLink(m, cls) {
             const name = esc(m.product_name);
             if (!m.product_id || !products.some(p => String(p.id) === String(m.product_id))) return name;
-            return `<button type="button" onclick="goToProduct('${esc(m.product_id)}')" title="Ver na lista de produtos" class="text-left ${cls || ''} hover:text-blue-600 hover:underline underline-offset-2 transition">${name}</button>`;
+            return `<button type="button" onclick="goToProduct('${esc(m.product_id)}')" title="Ver na lista de produtos" class="prod-link text-left ${cls || ''} hover:text-blue-600 hover:underline underline-offset-2 transition">${name}</button>`;
         }
         // Estados que precisam de ver os esgotados: ativa "Mostrar esgotados"
         function onEstadoFilterChange() {
