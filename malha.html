@@ -675,6 +675,19 @@
             .quick-title { display: flex; align-items: center; gap: 6px; font-size: .8rem !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4c1d95 !important; margin-bottom: 10px; }
             .quick-title svg { color: #f59e0b; }
             .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+            /* v28: Ações rápidas em 3 separadores (como num browser): Stock (à vista ao entrar), Movimentos, Localização e arrumação */
+            .quick-tabs { display: flex; gap: 6px; border-bottom: 3px solid #6d28d9; margin: 0 0 12px; }
+            .quick-tab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 10px; border: 2px solid #a78bfa; border-bottom: 0; border-radius: 12px 12px 0 0; background: #ede9fe; color: #5b21b6; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; cursor: pointer; }
+            .quick-tab svg { width: 17px; height: 17px; flex: none; }
+            .quick-tab:hover { background: #ddd6fe; }
+            .quick-tab.on { background: linear-gradient(135deg, #7c3aed, #4f46e5); border-color: #4c1d95; color: #fff; box-shadow: 0 -4px 12px -6px rgba(76,29,149,.55); }
+            .quick-tab .qtab-s { display: none; }
+            @media (max-width: 520px) { .quick-tab .qtab-l { display: none; } .quick-tab .qtab-s { display: inline; } .quick-tab { padding: 11px 4px; font-size: 13px; gap: 4px; } .quick-tab svg { width: 15px; height: 15px; } }
+            @media (max-width: 380px) { .quick-tab svg { display: none; } }
+            .quick-grid > .quick-tile.qf-off { display: none !important; }
+            /* v28: texto dos botões centrado (no telemóvel também o ícone) */
+            .quick-grid > .quick-tile .qt-txt { flex: 1 1 auto; align-items: center; text-align: center; }
+            @media screen and (max-width: 767px) { .quick-grid > .quick-tile { align-items: center; } }
             .quick-tile { --q: #4f46e5; --q2: #7c3aed; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; border-radius: 16px;
                 background: linear-gradient(150deg, #fff 35%, color-mix(in srgb, var(--q) 10%, #fff)); border: 1.5px solid color-mix(in srgb, var(--q) 28%, #fff);
                 transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
@@ -1018,34 +1031,47 @@
             <!-- Ações rápidas: as tarefas do dia a dia, à vista logo à entrada -->
             <section class="quick-panel no-print" aria-label="Ações rápidas">
                 <h2 class="quick-title"><i data-lucide="zap" class="w-4 h-4"></i> Ações rápidas</h2>
+                <div class="quick-tabs" role="tablist" aria-label="Famílias de ações">
+                    <button type="button" role="tab" class="quick-tab on" data-fam="stock" aria-selected="true" onclick="quickTab('stock')"><i data-lucide="package-search"></i><span>Stock</span></button>
+                    <button type="button" role="tab" class="quick-tab" data-fam="mov" aria-selected="false" onclick="quickTab('mov')"><i data-lucide="arrow-left-right"></i><span>Movimentos</span></button>
+                    <button type="button" role="tab" class="quick-tab" data-fam="loc" aria-selected="false" onclick="quickTab('loc')"><i data-lucide="map-pin"></i><span class="qtab-l">Localização e arrumação</span><span class="qtab-s">Arrumação</span></button>
+                </div>
                 <div class="quick-grid">
-                    <button type="button" class="quick-tile qt-in" onclick="switchTab('entrada')">
-                        <span class="qt-ico"><i data-lucide="arrow-down-left" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Registar entrada</b><small>Lote de malha que sai do tear</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-out" onclick="openPickLoteSaida()">
-                        <span class="qt-ico"><i data-lucide="arrow-up-right" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Registar saída</b><small>Rolos que saem do armazém</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-new" onclick="switchTab('stock')">
-                        <span class="qt-ico"><i data-lucide="package" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Ver stock atual</b><small>Lotes, rolos e peso</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-scan" onclick="openScanner()">
-                        <span class="qt-ico"><i data-lucide="scan-barcode" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Ler código</b><small>Câmara: barras ou QR</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-scan" onclick="adrGenAbrir()">
-                        <span class="qt-ico"><i data-lucide="map-pin" class="w-6 h-6"></i></span>
-                        <span class="qt-txt"><b>Etiquetas de localização</b><small>Filas e prateleiras: barras + QR</small></span>
-                    </button>
-                    <button type="button" class="quick-tile qt-find" onclick="switchTab('stock'); setTimeout(function(){ var s=document.getElementById('search-stock'); if(s) s.focus(); }, 50)">
+                    <button type="button" data-fam="stock" class="quick-tile qt-find" onclick="switchTab('stock'); setTimeout(function(){ var s=document.getElementById('search-stock'); if(s) s.focus(); }, 50)">
                         <span class="qt-ico"><i data-lucide="search" class="w-6 h-6"></i></span>
                         <span class="qt-txt"><b>Procurar lote</b><small>SKU, OF, tear, fila…</small></span>
                     </button>
-                    <button type="button" class="quick-tile qt-alert" onclick="switchTab('relatorios')">
+                    <button type="button" data-fam="stock" class="quick-tile qt-scan" onclick="openScanner()">
+                        <span class="qt-ico"><i data-lucide="scan-barcode" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Ler código</b><small>Câmara: barras ou QR</small></span>
+                    </button>
+                    <button type="button" data-fam="stock" class="quick-tile qt-new" onclick="switchTab('stock')">
+                        <span class="qt-ico"><i data-lucide="package" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Ver stock atual</b><small>Lotes, rolos e peso</small></span>
+                    </button>
+                    <button type="button" data-fam="stock" class="quick-tile qt-alert" onclick="switchTab('relatorios')">
                         <span class="qt-ico"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></span>
                         <span class="qt-txt"><b>Relatórios</b><small>Stock por tear, jogo, artigo</small></span>
+                    </button>
+                    <button type="button" data-fam="mov" class="quick-tile qf-off qt-in" onclick="switchTab('entrada')">
+                        <span class="qt-ico"><i data-lucide="arrow-down-left" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Registar entrada</b><small>Lote de malha que sai do tear</small></span>
+                    </button>
+                    <button type="button" data-fam="mov" class="quick-tile qf-off qt-out" onclick="openPickLoteSaida()">
+                        <span class="qt-ico"><i data-lucide="arrow-up-right" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Registar saída</b><small>Rolos que saem do armazém</small></span>
+                    </button>
+                    <button type="button" data-fam="loc" class="quick-tile qf-off qt-scan" onclick="adrGenAbrir()">
+                        <span class="qt-ico"><i data-lucide="map-pin" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Etiquetas de localização</b><small>Filas e prateleiras: barras + QR</small></span>
+                    </button>
+                    <button type="button" data-fam="loc" class="quick-tile qf-off qt-scan" onclick="adrSerieAbrir(null)">
+                        <span class="qt-ico"><i data-lucide="scan-line" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Arrumar em série</b><small>Ler o sítio e depois os lotes</small></span>
+                    </button>
+                    <button type="button" data-fam="loc" class="quick-tile qf-off qt-scan" onclick="adrPorAbrir()">
+                        <span class="qt-ico"><i data-lucide="list-checks" class="w-6 h-6"></i></span>
+                        <span class="qt-txt"><b>Por arrumar</b><small>O que ainda não tem sítio</small></span>
                     </button>
                 </div>
             </section>
@@ -1678,6 +1704,21 @@
         .adr-card.novo { border-color: #6ee7b7; background: #ecfdf5; }
         .adr-card.novo .v { font-size: 17px; color: #065f46; }
         .adr-stack { display: flex; flex-direction: column; gap: 8px; }
+        /* v28: modo fila (arrumar em série) e lista "Por arrumar" */
+        .adr-serie-n { font-size: 12px; color: #475569; margin: 0 0 6px; }
+        .adr-serie-it { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; }
+        .adr-serie-it .t { font-size: 13px; font-weight: 700; color: #0f172a; }
+        .adr-serie-it .s { font-size: 11px; color: #64748b; }
+        .adr-serie-it.anul { opacity: .5; }
+        .adr-serie-it.anul .t { text-decoration: line-through; }
+        .adr-serie-it .adr-btn { padding: 6px 10px; font-size: 12px; flex: none; }
+        .adr-prog { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: #f1f5f9; margin: 6px 0 8px; }
+        .adr-prog > span { display: block; height: 100%; }
+        .adr-leg { display: grid; gap: 3px; font-size: 12px; color: #334155; }
+        .adr-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+        .adr-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 8px; }
+        .adr-tab { border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155; }
+        .adr-tab.on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
         .adr-item { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; font: inherit; color: inherit; }
         .adr-item:hover { background: #f8fafc; }
         .adr-item .t { font-weight: 700; color: #0f172a; font-size: 14px; }
@@ -1736,7 +1777,24 @@
                 <div id="adr-aqui-tot" class="adr-card novo" style="margin-bottom:10px"></div>
                 <div id="adr-aqui-lista"></div>
             </div>
-            <div class="adr-foot"><button type="button" class="adr-btn" onclick="adrFechar('adr-aqui-modal')">Fechar</button></div>
+            <div class="adr-foot"><button type="button" class="adr-btn pri" onclick="adrFechar('adr-aqui-modal'); adrSerieAbrir(adrAquiPartes)">📍 Arrumar aqui (modo fila)</button><button type="button" class="adr-btn" onclick="adrFechar('adr-aqui-modal')">Fechar</button></div>
+        </div>
+    </div>
+
+    <!-- v28: POR ARRUMAR -->
+    <div id="adr-por-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-por-modal')">
+        <div class="adr-box">
+            <div class="adr-head"><h3>🧹 Por arrumar</h3><button type="button" class="adr-x" onclick="adrFechar('adr-por-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-body">
+                <div id="adr-por-tot"></div>
+                <div id="adr-por-tabs" class="adr-tabs"></div>
+                <input id="adr-por-q" type="search" autocomplete="off" placeholder="🔍 Filtrar (produto, lote, palete, fila…)" oninput="adrPorRender()" class="adr-in" style="margin-bottom:8px">
+                <div id="adr-por-lista"></div>
+            </div>
+            <div class="adr-foot">
+                <button type="button" class="adr-btn pri" onclick="adrFechar('adr-por-modal'); adrSerieAbrir(null)">📍 Arrumar em série</button>
+                <button type="button" class="adr-btn" onclick="adrFechar('adr-por-modal')">Fechar</button>
+            </div>
         </div>
     </div>
 
@@ -1760,12 +1818,13 @@
     <div id="scanner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 hidden no-print">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full border border-slate-200 max-h-[95vh] flex flex-col my-auto overflow-hidden">
             <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-indigo-50 shrink-0">
-                <h3 class="font-bold text-indigo-900 text-base flex items-center"><i data-lucide="scan-barcode" class="w-5 h-5 mr-2"></i>Ler código do lote</h3>
+                <h3 class="font-bold text-indigo-900 text-base flex items-center"><i data-lucide="scan-barcode" class="w-5 h-5 mr-2"></i><span id="scanner-title" data-orig="Ler código do lote">Ler código do lote</span></h3>
                 <button type="button" onclick="closeScanner()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Fechar"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="p-4 space-y-3 overflow-y-auto">
                 <div id="scanner-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[220px]"></div>
                 <p id="scanner-status" class="text-xs text-slate-500 text-center">A iniciar a câmara…</p>
+                <div id="scanner-serie" class="hidden"></div>
                 <div class="flex items-center gap-2">
                     <input type="text" id="scanner-manual" autocomplete="off" autocapitalize="characters" placeholder="Ou escreva / leia o código (Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();scannerManual();}" class="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none">
                     <button type="button" onclick="scannerManual()" class="px-4 py-2 text-sm text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl font-medium">Abrir</button>
@@ -1970,7 +2029,9 @@
             return ADR_CAMPOS.every(([k, , palavra]) => { const e = adrValor(partesEtiqueta[k], palavra); return !e || q[k] === e; });
         }
         // Lista "O que está aqui": itens = [{ t, s, p, q, abrir }], tot = texto do total
+        let adrAquiPartes = null;
         function adrAquiAbrir(partes, itens, tot) {
+            adrAquiPartes = partes;
             document.getElementById('adr-aqui-title').textContent = '📍 ' + adrTexto(partes);
             document.getElementById('adr-aqui-tot').innerHTML = itens.length ? tot : '<div class="v" style="color:#475569">Nada registado neste sítio.</div>';
             const box = document.getElementById('adr-aqui-lista');
@@ -2064,9 +2125,10 @@
             const tam = Number(document.getElementById('adr-tam').value) || 2;
             // medidas (mm / pt) de cada etiqueta numa folha A4 ao alto, sem margens da impressora
             const M = {
-                2: { w: 210, h: 148.5, lay: 'row', pad: 9, qr: 80, cab: 22, l: 26, bar: 24, code: 12 },
-                4: { w: 105, h: 148.5, lay: 'col', pad: 6, qr: 52, cab: 15, l: 16, bar: 17, code: 9.5 },
-                8: { w: 105, h: 74.25, lay: 'row', pad: 4, qr: 37, cab: 10.5, l: 11, bar: 11, code: 8 }
+                // v28: letras bem maiores para ler à distância (o QR e as barras encolhem um pouco); se um texto não couber, a letra reduz só o necessário
+                2: { w: 210, h: 148.5, lay: 'row', pad: 8, qr: 60, cab: 46, l: 46, bar: 20, code: 14 },
+                4: { w: 105, h: 148.5, lay: 'col', pad: 5, qr: 38, cab: 32, l: 32, bar: 15, code: 11 },
+                8: { w: 105, h: 74.25, lay: 'row', pad: 3.5, qr: 26, cab: 22, l: 22, bar: 9, code: 8.5 }
             }[tam];
             const etq = r.lista.map(x => {
                 const linhas = x.texto.split(' › ');
@@ -2081,11 +2143,11 @@
                 .folha{width:210mm;height:297mm;display:flex;flex-wrap:wrap;align-content:flex-start;page-break-after:always;overflow:hidden}
                 .folha:last-child{page-break-after:auto}
                 .e{width:${M.w}mm;height:${M.h}mm;border:0.3mm dashed #999;padding:${M.pad}mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-                .top{display:flex;flex-direction:${col ? 'column-reverse' : 'row'};align-items:center;gap:${col ? 4 : 5}mm;min-height:0}
+                .top{display:flex;flex-direction:${col ? 'column-reverse' : 'row'};align-items:center;gap:${col ? 3 : 4}mm;flex:1 1 auto;min-height:0;overflow:hidden}
                 .qr{width:${M.qr}mm;height:${M.qr}mm;flex:none}
-                .txt{flex:1;min-width:0;${col ? 'width:100%;text-align:center' : ''}}
-                .cab{font-size:${M.cab}pt;font-weight:bold;border-bottom:0.4mm solid #000;padding-bottom:1mm;margin-bottom:1.2mm}
-                .l{font-size:${M.l}pt;font-weight:bold;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                .txt{flex:1;min-width:0;--k:1;${col ? 'width:100%;text-align:center' : ''}}
+                .cab{font-size:calc(${M.cab}pt * var(--k));font-weight:900;line-height:1.08;white-space:nowrap;overflow:hidden;border-bottom:0.6mm solid #000;padding-bottom:0.8mm;margin-bottom:1mm}
+                .l{font-size:calc(${M.l}pt * var(--k));font-weight:900;line-height:1.08;white-space:nowrap;overflow:hidden}
                 .bar{height:${M.bar}mm;margin-top:2mm;flex:none}.bar svg{width:100%;height:100%;display:block}
                 .code{font-family:Consolas,monospace;font-size:${M.code}pt;text-align:center;margin-top:1mm;letter-spacing:.5px;flex:none}`;
             const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Etiquetas de localização</title><style>${css}</style></head><body>${folhas.join('')}</body></html>`;
@@ -2098,8 +2160,138 @@
             doc.open(); doc.write(html); doc.close();
             const imgs = [...doc.images];
             Promise.all(imgs.map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; }))).then(() => {
+                // v28: em cada etiqueta, a letra fica o maior possível sem cortar texto
+                doc.querySelectorAll('.e').forEach(e => {
+                    const top = e.querySelector('.top'), txt = e.querySelector('.txt');
+                    const linhas = [...txt.children];
+                    const naoCabe = () => top.scrollHeight > top.clientHeight + 1 || e.scrollHeight > e.clientHeight + 1 || linhas.some(n => n.scrollWidth > n.clientWidth + 1);
+                    for (let k = 1; k > 0.35 && naoCabe(); k -= 0.04) txt.style.setProperty('--k', (k - 0.04).toFixed(2));
+                });
                 setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); }, 50);
             });
+        }
+
+        // v28: separadores das Ações rápidas
+        function quickTab(fam) {
+            document.querySelectorAll('.quick-tab').forEach(b => { const on = b.dataset.fam === fam; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            document.querySelectorAll('.quick-grid > .quick-tile').forEach(t => t.classList.toggle('qf-off', t.dataset.fam !== fam));
+        }
+        // ----- v28: MODO FILA — ler o sítio uma vez e depois várias paletes / lotes seguidos -----
+        // O sítio lido fica sempre à vista, em grande; cada palete / lote lido fica logo gravado e pode ser anulado na lista.
+        // Ler outra etiqueta de sítio muda o sítio (para continuar na prateleira seguinte sem sair).
+        let adrSerie = null;   // { partes, texto, feitos: [{ code, quem, de, para, desfazer, anulado }], ocupado }
+        function adrVibrar() { if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} }
+        function adrSerieAbrir(partes) {
+            adrSerie = { partes: partes || null, texto: partes ? adrTexto(partes) : '', feitos: [], ocupado: false };
+            const h = code => { adrSerieLido(code); return null; };
+            h.serie = true;
+            const t = document.getElementById('scanner-title'); if (t) t.textContent = 'Arrumar em série';
+            adrSerieRender();
+            openScanner(h).then(() => adrSerieStatus());
+        }
+        function adrSerieStatus(msg, bad) {
+            if (!adrSerie) return;
+            const st = document.getElementById('scanner-status');
+            if (!msg && st && /Sem permissão|Não foi possível|indisponível|HTTPS/.test(st.textContent)) return;
+            scanStatus(msg || (adrSerie.partes ? 'Leia agora as etiquetas do que está neste sítio.' : 'Leia primeiro a etiqueta do SÍTIO (prateleira / fila).'), bad);
+        }
+        async function adrSerieLido(code) {
+            const S = adrSerie; if (!S) return;
+            if (S.ocupado) { adrSerieStatus('Ainda a gravar a leitura anterior… leia outra vez daqui a pouco.', true); return; }
+            const loc = adrLer(code);
+            if (loc) {
+                S.partes = loc; S.texto = adrTexto(loc);
+                adrVibrar(); adrSerieRender(); adrSerieStatus(`Sítio: ${S.texto}. Leia agora o que está aqui.`);
+                return;
+            }
+            if (code.startsWith('LOC-')) { adrSerieStatus(`"${code}" não é uma etiqueta de localização válida.`, true); return; }
+            if (!S.partes) { adrSerieStatus('Leia primeiro a etiqueta do SÍTIO (começa por LOC-).', true); return; }
+            if (S.feitos.some(f => f.code === code && !f.anulado && f.para === S.texto)) { adrSerieStatus('Esta já ficou arrumada neste sítio.'); return; }
+            S.ocupado = true;
+            let r;
+            try { r = await adrSerieItem(code, S.texto); } catch (e) { console.error(e); r = { erro: 'Não foi possível gravar: ' + ((e && e.message) || 'erro') }; }
+            S.ocupado = false;
+            if (adrSerie !== S) return;
+            if (r.erro) { adrSerieStatus(r.erro, true); return; }
+            if (r.chave && S.feitos.some(f => f.chave === r.chave && !f.anulado && f.para === S.texto)) { adrSerieStatus(`${r.quem} já estava arrumada neste sítio.`); return; }
+            S.feitos.unshift({ code, chave: r.chave, quem: r.quem, de: r.de, para: S.texto, desfazer: r.desfazer, anulado: false });
+            adrVibrar(); adrSerieRender();
+            adrSerieStatus(`✔ ${r.quem} → ${S.texto}`);
+        }
+        function adrSerieRender() {
+            const box = document.getElementById('scanner-serie'); if (!box) return;
+            const S = adrSerie;
+            if (!S) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            box.classList.remove('hidden');
+            const ok = S.feitos.filter(f => !f.anulado).length;
+            box.innerHTML = `<div class="adr-card ${S.partes ? 'novo' : ''}" style="margin:0 0 8px"><div class="k">Sítio (tudo o que ler a seguir fica aqui)</div><div class="v">${S.partes ? esc(S.texto) : '— leia a etiqueta do sítio —'}</div></div>`
+                + `<div class="adr-serie-n">${ok} arrumad${ok === 1 ? 'a' : 'as'} nesta série · para mudar de sítio, leia outra etiqueta de localização</div>`
+                + S.feitos.map((f, i) => `<div class="adr-serie-it${f.anulado ? ' anul' : ''}"><div><div class="t">${esc(f.quem)}</div><div class="s">${esc(f.de)} → ${esc(f.para)}</div></div>`
+                    + (f.anulado ? '<span class="s">anulado</span>' : `<button type="button" class="adr-btn" onclick="adrSerieAnular(${i})">Anular</button>`) + '</div>').join('')
+                + `<button type="button" class="adr-btn ok" style="width:100%;margin-top:4px" onclick="closeScanner()">Terminar</button>`;
+        }
+        async function adrSerieAnular(i) {
+            const S = adrSerie; const f = S && S.feitos[i];
+            if (!f || f.anulado || S.ocupado) return;
+            S.ocupado = true;
+            let erro = null;
+            try { erro = await f.desfazer(); } catch (e) { console.error(e); erro = (e && e.message) || 'erro'; }
+            S.ocupado = false;
+            if (erro) { adrSerieStatus('Não foi possível anular: ' + erro, true); return; }
+            f.anulado = true; adrSerieRender(); adrSerieStatus(`Anulado: ${f.quem} voltou a ${f.de}.`);
+        }
+        function adrSerieFim() {
+            const S = adrSerie; adrSerie = null;
+            const t = document.getElementById('scanner-title'); if (t && t.dataset.orig) t.textContent = t.dataset.orig;
+            adrSerieRender();
+            const n = S ? S.feitos.filter(f => !f.anulado).length : 0;
+            if (n) showToast(`Arrumar em série: ${n} arrumad${n === 1 ? 'a' : 'as'}.`);
+        }
+
+        // ----- v28: POR ARRUMAR — o que ainda não tem sítio (ou só armazém / fila) e o progresso da arrumação -----
+        const adrPor = { aba: 'sem', itens: [] };
+        const ADR_CLASSES = { estante: ['Em estante', 'Em estante (prateleira / espaço / posição)', '#4f46e5'], fila: ['Só armazém / fila', 'Só armazém / fila', '#94a3b8'], sem: ['Sem localização', 'Sem localização', '#f43f5e'] };
+        function adrClasse(loc) {
+            const t = String(loc || '').trim();
+            if (!t || t === '-') return 'sem';
+            const q = adrPartesDeTexto(t);
+            return (q.prat || q.esp || q.alt || q.pos) ? 'estante' : 'fila';
+        }
+        async function adrPorAbrir() {
+            try { adrPor.itens = await adrPorItens(); } catch (e) { console.error(e); showToast('Não foi possível preparar a lista.', 'error'); return; }
+            document.getElementById('adr-por-q').value = '';
+            adrPorRender();
+            document.getElementById('adr-por-modal').classList.remove('hidden');
+        }
+        function adrPorAba(c) { adrPor.aba = c; adrPorRender(); }
+        function adrPorRender() {
+            const it = adrPor.itens, ordem = ['estante', 'fila', 'sem'];
+            const kg = {}, n = {};
+            for (const c of ordem) { const l = it.filter(x => x.classe === c); kg[c] = Math.round(l.reduce((t, x) => t + (x.kg || 0), 0) * 1000) / 1000; n[c] = l.length; }
+            const tot = Math.round((kg.estante + kg.fila + kg.sem) * 1000) / 1000;
+            const pct = v => tot > 0 ? Math.round(v / tot * 1000) / 10 : 0;
+            document.getElementById('adr-por-tot').innerHTML = `<div class="adr-card" style="margin:0"><div class="k">Stock com quantidade: ${formatKg(tot)}</div>`
+                + `<div class="adr-prog">${ordem.map(c => `<span style="width:${pct(kg[c])}%;background:${ADR_CLASSES[c][2]}"></span>`).join('')}</div>`
+                + `<div class="adr-leg">${ordem.map(c => `<div><i style="background:${ADR_CLASSES[c][2]}"></i>${ADR_CLASSES[c][1]}: <b>${formatKg(kg[c])}</b> · ${pct(kg[c])}%</div>`).join('')}</div></div>`;
+            document.getElementById('adr-por-tabs').innerHTML = ['sem', 'fila', 'estante'].map(c =>
+                `<button type="button" class="adr-tab${adrPor.aba === c ? ' on' : ''}" onclick="adrPorAba('${c}')">${ADR_CLASSES[c][0]} · ${n[c]}</button>`).join('');
+            const q = adrSemAcentos(document.getElementById('adr-por-q').value).toLowerCase().trim();
+            let lista = it.filter(x => x.classe === adrPor.aba);
+            if (q) lista = lista.filter(x => adrSemAcentos([x.t, x.s, x.p].join(' ')).toLowerCase().includes(q));
+            lista.sort(adrPor.aba === 'sem' ? (a, b) => b.kg - a.kg || a.t.localeCompare(b.t, 'pt', { numeric: true })
+                : (a, b) => String(a.p).localeCompare(String(b.p), 'pt', { numeric: true }) || a.t.localeCompare(b.t, 'pt', { numeric: true }));
+            const box = document.getElementById('adr-por-lista');
+            box.innerHTML = '';
+            if (!lista.length) { box.innerHTML = `<div class="adr-hint">${q ? 'Nada encontrado com este filtro.' : adrPor.aba === 'sem' ? 'Tudo o que tem stock já tem localização. 👍' : 'Nada nesta lista.'}</div>`; return; }
+            const MAX = 300;
+            lista.slice(0, MAX).forEach(x => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'adr-item';
+                b.innerHTML = `<div><div class="t">${esc(x.t)}</div>${x.s ? `<div class="s">${esc(x.s)}</div>` : ''}<div class="p">${esc(x.p || 'Sem localização')}</div></div><div class="q">${esc(x.q)}</div>`;
+                b.onclick = () => { adrFechar('adr-por-modal'); x.abrir(); };
+                box.appendChild(b);
+            });
+            if (lista.length > MAX) box.insertAdjacentHTML('beforeend', `<div class="adr-hint">Mostram-se ${MAX} de ${lista.length}. Use o filtro para encontrar os outros.</div>`);
         }
 
         // ----- Menu depois de ler a etiqueta de uma palete / lote -----
@@ -4231,6 +4423,7 @@
             }
         }
         async function closeScanner() {
+            if (adrSerie) adrSerieFim();
             document.getElementById('scanner-modal').classList.add('hidden');
             scanHandler = null;
             const sc = scanner; scanner = null;
@@ -4258,6 +4451,7 @@
         // Procura o lote pelo código (SKU) e leva ao respetivo lote no Stock Atual
         function handleCodigoLido(text) {
             const code = String(text || '').trim().toUpperCase();
+            if (scanHandler && scanHandler.serie) { scanHandler(code); return; }   // v28: modo fila (a câmara continua aberta)
             if (scanHandler) {
                 const h = scanHandler;
                 const err = h(code);
@@ -4278,6 +4472,28 @@
                 { txt: '📍 Ler localização (arrumar o lote)', cls: 'pri', fn: () => adrLoteLocal(l.id) },
                 { txt: '🔎 Ver o lote no stock', fn: () => mostrarLoteNoStock(l) }
             ]);
+        }
+        // ----- v28: modo fila e "Por arrumar" (Malhas) -----
+        async function adrSerieItem(code, texto) {
+            const l = lotes.find(x => String(x.sku || '').trim().toUpperCase() === code);
+            if (!l) return { erro: `Código "${code}" não encontrado.` };
+            if (!(Number(l.rolos) > 0)) return { erro: `O lote ${l.sku} não tem rolos em stock.` };
+            const antes = l.localizacao == null ? null : l.localizacao;
+            const { error } = await updateLote(l.id, { localizacao: texto });
+            if (error) return { erro: 'Não foi possível gravar: ' + friendlyDbError(error) };
+            l.localizacao = texto; refreshAll();
+            return { chave: `lot:${l.id}`, quem: `Lote ${l.sku} · ${l.tipo_malha || ''}`, de: (antes && antes !== '-') ? antes : 'Sem localização', desfazer: async () => {
+                const r = await updateLote(l.id, { localizacao: antes });
+                if (r.error) return friendlyDbError(r.error);
+                l.localizacao = antes; refreshAll(); return null;
+            } };
+        }
+        async function adrPorItens() {
+            return lotes.filter(l => Number(l.rolos) > 0 && !l.archived).map(l => {
+                const loc = l.localizacao && l.localizacao !== '-' ? l.localizacao : '';
+                return { t: `${l.tipo_malha || '-'}${l.cor ? ' · ' + l.cor : ''}`, s: `Lote ${l.sku}${l.of_num ? ' · OF ' + l.of_num : ''}`, p: loc,
+                    q: `${l.rolos} rolos · ${formatKg(l.peso)}`, kg: Number(l.peso) || 0, classe: adrClasse(loc), abrir: () => handleCodigoLido(l.sku) };
+            });
         }
         // v27: "O que está aqui" — lotes de malha com stock cuja localização está dentro do sítio lido
         function adrAquiMalha(partes) {
