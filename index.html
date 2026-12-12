@@ -1748,6 +1748,9 @@
         .adr-card.novo { border-color: #6ee7b7; background: #ecfdf5; }
         .adr-card.novo .v { font-size: 17px; color: #065f46; }
         .adr-stack { display: flex; flex-direction: column; gap: 8px; }
+        /* v28: botão para ler a etiqueta de localização nos formulários */
+        .ler-loc-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 0 0 8px; padding: 9px 10px; border: 2px dashed #818cf8; border-radius: 12px; background: #eef2ff; color: #3730a3; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .ler-loc-btn:hover { background: #e0e7ff; }
         /* v28: modo fila (arrumar em série) e lista "Por arrumar" */
         .adr-serie-n { font-size: 12px; color: #475569; margin: 0 0 6px; }
         .adr-serie-it { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; }
@@ -2282,6 +2285,44 @@
             document.querySelectorAll('.quick-tab').forEach(b => { const on = b.dataset.fam === fam; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
             document.querySelectorAll('.quick-grid > .quick-tile').forEach(t => t.classList.toggle('qf-off', t.dataset.fam !== fam));
         }
+        // v28: botão "Ler etiqueta de localização" por cima de cada grupo de campos de localização
+        // (entrada / lote novo, palete, editar lote, editar palete, produto…): lê LOC-… com a câmara e preenche os campos
+        function lerLocPara(prefix) {
+            const h = code => {
+                const partes = adrLer(code);
+                if (!partes) return `"${code}" não é uma etiqueta de localização (começa por LOC-).`;
+                const texto = adrTexto(partes);
+                setLocInputs(prefix, texto);
+                // formulário só com Armazém + Fila (ex.: entrada das Malhas): o resto do endereço vai junto da fila, para não se perder
+                const temEstante = partes.prat || partes.esp || partes.alt || partes.pos;
+                if (temEstante && !document.getElementById(`${prefix}-prat`)) {
+                    const fs = document.getElementById(`${prefix}-fila-sel`), fi = document.getElementById(`${prefix}-fila`);
+                    if (fs && fi) { fs.value = '__outro__'; fi.value = adrTexto({ ...partes, arm: '' }); fi.classList.remove('hidden'); }
+                }
+                ['arm', 'fila', 'prat', 'esp', 'alt', 'pos'].forEach(k => { const i = document.getElementById(`${prefix}-${k}`); if (i) i.dispatchEvent(new Event('input', { bubbles: true })); });
+                showToast(`Localização lida: ${texto}`);
+                return null;
+            };
+            h.adrLocal = true;
+            openScanner(h).then(() => {
+                const st = document.getElementById('scanner-status');
+                if (st && !/Sem permissão|Não foi possível|indisponível|HTTPS/.test(st.textContent)) scanStatus('Leia a etiqueta da LOCALIZAÇÃO (prateleira / fila).');
+            });
+        }
+        function lerLocBotoes() {
+            document.querySelectorAll('select[id$="-arm-sel"]').forEach(sel => {
+                const prefix = sel.id.slice(0, -'-arm-sel'.length);
+                if (document.getElementById(`ler-loc-${prefix}`)) return;
+                const alvo = sel.closest('.grid') || sel.parentElement;
+                const b = document.createElement('button');
+                b.type = 'button'; b.id = `ler-loc-${prefix}`; b.className = 'ler-loc-btn no-print';
+                b.textContent = '📍 Ler etiqueta de localização (câmara)';
+                b.onclick = () => lerLocPara(prefix);
+                alvo.parentNode.insertBefore(b, alvo);
+            });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lerLocBotoes); else lerLocBotoes();
+
         // ----- v28: MODO FILA — ler o sítio uma vez e depois várias paletes / lotes seguidos -----
         // O sítio lido fica sempre à vista, em grande; cada palete / lote lido fica logo gravado e pode ser anulado na lista.
         // Ler outra etiqueta de sítio muda o sítio (para continuar na prateleira seguinte sem sair).
