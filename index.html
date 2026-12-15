@@ -915,7 +915,15 @@
         .anx-det{max-height:11rem;overflow-y:auto}
         .anx-chk{display:flex;gap:.4rem;align-items:flex-start;font-size:.72rem;color:#4b5379;padding:.15rem 0}
         #anx-prog{font-size:.75rem;color:#4b5379}
+        #anx-escolhidos{display:flex;flex-direction:column;gap:.3rem}
+        .anx-esc-tit{font-size:.72rem;font-weight:600;color:#363d5f}
+        .anx-esc{display:flex;align-items:center;gap:.45rem;font-size:.78rem;background:#fff;border:1px solid #dfe3f1;border-radius:.6rem;padding:.35rem .6rem;min-width:0}
+        .anx-esc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#232949;font-weight:600}
+        .anx-esc em{font-style:normal;font-size:.7rem;color:#666e96;flex-shrink:0}
+        .anx-esc.mau{border-color:#fecdd3;background:#fff1f2}
+        .anx-esc.mau em{color:#e11d48;font-weight:600}
         .anx-mau{color:#e11d48;font-weight:600}
+        .anx-bom{color:#047857;font-weight:600}
         #anx-enviar{align-self:flex-start}
         @media (max-width:640px){.anx-item{flex-wrap:wrap}.anx-acoes{width:100%;justify-content:flex-end}}
     </style>
@@ -2405,7 +2413,8 @@
                     <div class="anx-novo">
                         <h4>Anexar novo documento</h4>
                         <div class="anx-linha"><label>Tipo<select id="anx-tipo">${ANX_TIPOS.map(t => `<option>${t}</option>`).join('')}</select></label>
-                        <label class="anx-fich">Ficheiro(s) — PDF ou foto, até ${ANX_MAX_MB} MB cada<input type="file" id="anx-file" multiple accept="application/pdf,image/jpeg,image/png"></label></div>
+                        <label class="anx-fich">Ficheiro(s) — PDF ou foto, até ${ANX_MAX_MB} MB cada<input type="file" id="anx-file" multiple accept="application/pdf,image/jpeg,image/png" onchange="anxEscolhidos()"></label></div>
+                        <div id="anx-escolhidos"></div>
                         <div id="anx-outros"></div>
                         <button type="button" id="anx-enviar" class="anx-bt anx-bt-p" onclick="anxEnviar()">⬆️ Anexar</button>
                         <div id="anx-prog"></div>
@@ -2423,6 +2432,7 @@
             const el = anxModal();
             document.getElementById('anx-file').value = '';
             document.getElementById('anx-prog').textContent = '';
+            anxEscolhidos();
             el.classList.add('aberto');
             anxRender();
             if (anxEstado !== 'ok') anxCarregar();
@@ -2467,6 +2477,17 @@
         }
         function anxRenderMovs() { try { ANX_RENDER_MOVS(); } catch (e) { console.warn(e); } }
         const anxNomeSeguro = n => String(n || 'documento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-80);
+        // Lista dos ficheiros escolhidos (nome e tamanho), antes de carregar em Anexar
+        function anxEscolhidos() {
+            const box = document.getElementById('anx-escolhidos'), inp = document.getElementById('anx-file');
+            if (!box || !inp) return;
+            const files = [...(inp.files || [])];
+            box.innerHTML = files.length ? `<div class="anx-esc-tit">${files.length === 1 ? '1 ficheiro escolhido' : files.length + ' ficheiros escolhidos'}:</div>` + files.map(f => {
+                const grande = f.size > ANX_MAX_MB * 1048576;
+                const tipoMau = !/^(application\/pdf|image\/(jpeg|png))$/.test(f.type) && !/\.(pdf|jpe?g|png)$/i.test(f.name);
+                return `<div class="anx-esc${grande || tipoMau ? ' mau' : ''}"><span>${/\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? '📄' : '🖼️'}</span><b title="${esc(f.name)}">${esc(f.name)}</b><em>${anxTam(f.size)}${grande ? ` · acima de ${ANX_MAX_MB} MB` : ''}${tipoMau ? ' · só PDF, JPG ou PNG' : ''}</em></div>`;
+            }).join('') : '';
+        }
         async function anxEnviar() {
             const m = ANX_MOVS().find(x => String(x.id) === anxMovAtual);
             const inp = document.getElementById('anx-file'), prog = document.getElementById('anx-prog'), btn = document.getElementById('anx-enviar');
@@ -2501,8 +2522,8 @@
             }
             btn.disabled = false;
             if (ok) {
-                inp.value = '';
-                if (ok === files.length) prog.textContent = '';
+                inp.value = ''; anxEscolhidos();
+                if (ok === files.length) prog.innerHTML = `<span class="anx-bom">✔ Anexado: ${esc(files.slice(0, ok).map(f => f.name).join(', '))}</span>`;
                 showToast(ok === 1 ? 'Documento anexado.' : `${ok} documentos anexados.`);
                 if (ids.length > 1) showToast(`Ligado a ${ids.length} movimentos.`);
             }
