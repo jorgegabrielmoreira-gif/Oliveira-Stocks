@@ -2256,7 +2256,7 @@
         // ===== v29: ANEXOS DOS MOVIMENTOS (PDF / fotos: invoice, packing list, CMR, guia, fatura…) =====
         // Os ficheiros ficam no Supabase Storage (bucket "anexos"), fora da base de dados; na tabela "anexos" fica só
         // uma linha por documento (nome, tipo, tamanho, caminho, quem e quando) com os movimentos a que está ligado (mov_ids).
-        // Um documento pode estar ligado a vários movimentos (ex.: um contentor com vários lotes) e só é guardado uma vez.
+        // Cada documento fica no movimento onde foi anexado (mov_ids guarda esse movimento).
         // Preparar no Supabase: anexos_setup.sql (tabela + bucket + permissões).
         const ANX_BUCKET = 'anexos';
         const ANX_MAX_MB = 20;
@@ -2309,11 +2309,9 @@
                         <div class="anx-linha"><label>Tipo<select id="anx-tipo">${ANX_TIPOS.map(t => `<option>${t}</option>`).join('')}</select></label>
                         <label class="anx-fich">Ficheiro(s) — PDF ou foto, até ${ANX_MAX_MB} MB cada<input type="file" id="anx-file" multiple accept="application/pdf,image/jpeg,image/png" onchange="anxEscolhidos()"></label></div>
                         <div id="anx-escolhidos"></div>
-                        <div id="anx-outros"></div>
                         <button type="button" id="anx-enviar" class="anx-bt anx-bt-p" onclick="anxEnviar()">⬆️ Anexar</button>
                         <div id="anx-prog"></div>
                     </div>
-                    <div id="anx-ligar"></div>
                 </div></div>`;
             el.addEventListener('click', e => { if (e.target === el) anxFechar(); });
             document.body.appendChild(el);
@@ -2332,11 +2330,6 @@
             if (anxEstado !== 'ok') anxCarregar();
         }
         function anxFechar() { const el = document.getElementById('anx-modal'); if (el) el.classList.remove('aberto'); anxMovAtual = null; }
-        // Outros movimentos do mesmo dia, mesmo tipo e mesma entidade (ex.: os vários lotes do mesmo contentor)
-        function anxIrmaos(m) {
-            const dia = anxDia(m.date), ent = String(m.entity_name || '').trim().toLowerCase();
-            return ANX_MOVS().filter(x => String(x.id) !== String(m.id) && x.type === m.type && anxDia(x.date) === dia && String(x.entity_name || '').trim().toLowerCase() === ent).slice(0, 40);
-        }
         function anxRender() {
             const m = ANX_MOVS().find(x => String(x.id) === anxMovAtual);
             if (!m) { anxFechar(); return; }
@@ -2356,17 +2349,7 @@
                     <div class="anx-acoes"><button type="button" class="anx-bt anx-bt-p" onclick="anxVer('${esc(a.id)}')">Abrir</button><button type="button" class="anx-bt anx-bt-r" onclick="anxRemover('${esc(a.id)}')" title="${outros ? 'Tirar deste movimento (o documento continua nos outros)' : 'Apagar o documento'}">${outros ? 'Tirar' : 'Apagar'}</button></div>
                 </div>`;
             }).join('') : '<div class="anx-vazio">Ainda não há documentos neste movimento.</div>';
-            const irmaos = anxIrmaos(m);
-            document.getElementById('anx-outros').innerHTML = irmaos.length ? `<details class="anx-det" open><summary>Ligar também a outros movimentos do mesmo dia e entidade (${irmaos.length})</summary>
-                <label class="anx-chk"><input type="checkbox" checked onchange="document.querySelectorAll('.anx-irm').forEach(c => c.checked = this.checked)"> <b>Todos</b></label>
-                ${irmaos.map(x => `<label class="anx-chk"><input type="checkbox" class="anx-irm" value="${esc(x.id)}" checked> ${esc(ANX_DESC(x))}</label>`).join('')}</details>` : '';
             document.getElementById('anx-enviar').disabled = anxEstado !== 'ok';
-            // Ligar um documento que já foi anexado a outro movimento (ex.: a fatura chegou depois)
-            const jaTem = new Set(lst.map(a => a.id));
-            const outrosDocs = anxEstado === 'ok' ? anexos.filter(a => !jaTem.has(a.id)).slice(0, 150) : [];
-            document.getElementById('anx-ligar').innerHTML = outrosDocs.length ? `<div class="anx-novo"><h4>Ligar um documento que já está na app</h4>
-                <div class="anx-linha"><select id="anx-exist">${outrosDocs.map(a => `<option value="${esc(a.id)}">${esc(anxData(a.created_at).slice(0, 10))} · ${a.tipo ? esc(a.tipo) + ' · ' : ''}${esc(a.nome)}</option>`).join('')}</select>
-                <button type="button" class="anx-bt" onclick="anxLigarExistente()">Ligar</button></div></div>` : '';
             if (typeof scheduleIcons === 'function') scheduleIcons();
         }
         function anxRenderMovs() { try { ANX_RENDER_MOVS(); } catch (e) { console.warn(e); } }
@@ -2392,7 +2375,7 @@
             if (grandes.length) { prog.innerHTML = `<span class="anx-mau">Ficheiro grande demais (máx. ${ANX_MAX_MB} MB): ${esc(grandes.map(f => f.name).join(', '))}</span>`; return; }
             const maus = files.filter(f => !/^(application\/pdf|image\/(jpeg|png))$/.test(f.type) && !/\.(pdf|jpe?g|png)$/i.test(f.name));
             if (maus.length) { prog.innerHTML = `<span class="anx-mau">Só PDF, JPG ou PNG: ${esc(maus.map(f => f.name).join(', '))}</span>`; return; }
-            const ids = [String(m.id), ...[...document.querySelectorAll('.anx-irm:checked')].map(c => c.value)];
+            const ids = [String(m.id)];
             const tipo = document.getElementById('anx-tipo').value;
             btn.disabled = true;
             let ok = 0;
@@ -2419,7 +2402,6 @@
                 inp.value = ''; anxEscolhidos();
                 if (ok === files.length) prog.innerHTML = `<span class="anx-bom">✔ Anexado: ${esc(files.slice(0, ok).map(f => f.name).join(', '))}</span>`;
                 showToast(ok === 1 ? 'Documento anexado.' : `${ok} documentos anexados.`);
-                if (ids.length > 1) showToast(`Ligado a ${ids.length} movimentos.`);
             }
             anxRender(); anxRenderMovs();
         }
@@ -2450,17 +2432,6 @@
                 anexos = anexos.filter(x => x !== a);
                 showToast('Documento apagado.');
             }
-            anxRender(); anxRenderMovs();
-        }
-        async function anxLigarExistente() {
-            const sel = document.getElementById('anx-exist');
-            const a = sel && anexos.find(x => String(x.id) === sel.value);
-            if (!a || anxMovAtual == null) return;
-            const ids = [...new Set([...(a.mov_ids || []).map(String), anxMovAtual])];
-            const { data, error } = await db.from('anexos').update({ mov_ids: ids }).eq('id', a.id).select();
-            if (error) { showToast('Erro: ' + error.message, 'error'); return; }
-            Object.assign(a, (data && data[0]) || { mov_ids: ids });
-            showToast('Documento ligado a este movimento.');
             anxRender(); anxRenderMovs();
         }
         // Movimento apagado: tira-o dos documentos; um documento que fique sem nenhum movimento é apagado (não ocupa espaço)
