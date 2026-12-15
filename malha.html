@@ -978,7 +978,20 @@
         .elv-info { margin-top: 10px; font-size: 13px; }
         .elv-prev-moldura { margin-top: 8px; overflow: hidden; border-radius: 10px; border: 1px solid #e2e8f0; position: relative; }
         #elv-prev { border: 0; display: block; transform-origin: 0 0; pointer-events: none; }
-        @media (max-width: 480px) { .elv-linha { grid-template-columns: 1fr 1fr 64px; } .elv-opc { grid-template-columns: 1fr 1fr; } }
+        .elv-busca { grid-column: 1 / -1; display: flex; gap: 8px; align-items: flex-start; }
+        .elv-ler { padding: 0 12px !important; height: 36px; font-size: 13px !important; white-space: nowrap; flex: none; background: #eef2ff !important; border-color: #c7d2fe !important; color: #3730a3 !important; }
+        .elv-proc { position: relative; flex: 1; min-width: 0; }
+        .elv-sug { position: absolute; left: 0; right: 0; top: 38px; z-index: 5; background: #fff; border-radius: 10px; box-shadow: 0 10px 25px -8px rgba(15,23,42,.35); overflow: hidden; }
+        .elv-sug:empty { display: none; }
+        .elv-sug button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f5f9; background: #fff; padding: 7px 10px; cursor: pointer; font-size: 13px; color: #0f172a; }
+        .elv-sug button:hover { background: #eef2ff; }
+        .elv-sug button span { font-size: 11px; color: #64748b; }
+        .elv-sem { padding: 8px 10px; font-size: 12px; color: #94a3b8; }
+        .elv-da-app { grid-column: 1 / -1; font-size: 12px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 5px 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .elv-da-app b { font-family: ui-monospace, Menlo, Consolas, monospace; }
+        .elv-da-app button { margin-left: auto; border: 0; background: none; color: #64748b; font-size: 11px; text-decoration: underline; cursor: pointer; }
+        .elv-linha { grid-template-columns: 1.3fr 1fr 0.8fr 70px !important; }
+        @media (max-width: 480px) { .elv-linha { grid-template-columns: 1fr 1fr !important; } .elv-opc { grid-template-columns: 1fr 1fr; } .elv-ler span { display: none; } }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -2305,7 +2318,7 @@
             4: { ori: 'landscape', fw: 296.5, fh: 210, cols: 2, rows: 2, nome: 'Média — 4 por folha A4 deitada (148 × 105 mm)' },
             8: { ori: 'portrait', fw: 210, fh: 296.5, cols: 2, rows: 4, nome: 'Pequena — 8 por folha A4 (105 × 74 mm)' }
         };
-        const elvNova = () => ({ art: '', lote: '', peso: '', nota: '', n: 1 });
+        const elvNova = () => ({ art: '', lote: '', peso: '', qtd: '', nota: '', n: 1, code: '', codeLote: '' });
         let elvLinhas = [elvNova()], elvTimer = 0;
         const elvTam = () => Number(document.getElementById('elv-tam')?.value) || 4;
         function elvModal() {
@@ -2316,17 +2329,18 @@
             el = document.createElement('div');
             el.id = 'elv-modal';
             el.className = 'adr-bg hidden no-print';
+            el.style.zIndex = '55';   // por baixo do leitor da câmara (z-60)
             el.addEventListener('click', e => { if (e.target === el) elvFechar(); });
             el.innerHTML = `<div class="adr-box elv-box" role="dialog" aria-modal="true" aria-labelledby="elv-titulo">
                 <div class="adr-head"><h3 id="elv-titulo">🏷️ Etiquetas personalizadas</h3><button type="button" class="adr-x" onclick="elvFechar()" aria-label="Fechar">×</button></div>
                 <div class="adr-body">
-                    <p style="margin:0 0 10px">Escreva o lote e o peso (e, se quiser, o artigo e uma nota). Cada linha dá uma etiqueta, ou mais se aumentar as <b>cópias</b>.</p>
+                    <p style="margin:0 0 10px">Leia o QR / código de barras de um lote (ou procure-o) para trazer a descrição e o lote da app, ou escreva tudo à mão. O peso e o nº de ${ELV_QTD.toLowerCase()} escrevem-se à mão. Cada linha dá uma etiqueta, ou mais se aumentar as <b>cópias</b>.</p>
                     <div id="elv-linhas"></div>
                     <button type="button" class="adr-btn elv-mais" onclick="elvJuntar()">＋ Mais uma etiqueta diferente</button>
                     <div class="elv-opc">
                         <label>Tamanho<select id="elv-tam" class="adr-in" onchange="elvTamMudou()">${[2, 4, 8].map(t => `<option value="${t}"${t === tam ? ' selected' : ''}>${ELV_FOLHA[t].nome}</option>`).join('')}</select></label>
                         <label>Começar na etiqueta nº<select id="elv-ini" class="adr-in" onchange="elvPrev()"></select></label>
-                        <label class="elv-chk"><input type="checkbox" id="elv-cod" onchange="elvPrev()"> Código de barras e QR com o lote</label>
+                        <label class="elv-chk"><input type="checkbox" id="elv-cod" onchange="elvPrev()"> Código de barras e QR do lote (lotes trazidos da app: a app reconhece-os ao ler)</label>
                     </div>
                     <div class="adr-hint">"Começar na etiqueta nº" serve para aproveitar uma folha autocolante já usada em parte (conta da esquerda para a direita, de cima para baixo).</div>
                     <div id="elv-info" class="elv-info"></div>
@@ -2364,24 +2378,74 @@
             const so1 = elvLinhas.length === 1;
             box.innerHTML = elvLinhas.map((l, i) => `<div class="elv-linha">
                 ${so1 ? '' : `<div class="elv-num">Etiqueta ${i + 1}<button type="button" class="elv-tira" onclick="elvTirar(${i})" title="Tirar esta linha" aria-label="Tirar esta linha">✕</button></div>`}
+                <div class="elv-busca">
+                    <button type="button" class="adr-btn elv-ler" onclick="elvLer(${i})" title="Ler o QR ou o código de barras de um lote">📷 Ler código</button>
+                    <div class="elv-proc"><input class="adr-in" data-i="${i}" data-proc="1" placeholder="ou procurar lote / artigo na app…" autocomplete="off" aria-label="Procurar lote na app"><div class="elv-sug" id="elv-sug-${i}"></div></div>
+                </div>
+                ${l.code ? `<div class="elv-da-app">✔ Da app: código <b>${esc(l.code)}</b><button type="button" onclick="elvDesligar(${i})" title="Deixar de usar o código da app">desligar</button></div>` : ''}
                 <label class="elv-l2"><span class="elv-t">Artigo / descrição <i>(opcional)</i></span><input class="adr-in" data-i="${i}" data-c="art" value="${esc(l.art)}" placeholder="ex.: Jersey 30/1 cru" autocomplete="off"></label>
                 <label>Lote<input class="adr-in elv-forte" data-i="${i}" data-c="lote" value="${esc(l.lote)}" placeholder="ex.: 24-1187" autocomplete="off"></label>
                 <label>Peso (kg)<input class="adr-in elv-forte" data-i="${i}" data-c="peso" value="${esc(l.peso)}" placeholder="ex.: 250,5" inputmode="decimal" autocomplete="off"></label>
+                <label>Nº de ${ELV_QTD.toLowerCase()}<input class="adr-in elv-forte" data-i="${i}" data-c="qtd" value="${esc(l.qtd)}" placeholder="ex.: 24" inputmode="numeric" autocomplete="off"></label>
                 <label>Cópias<input class="adr-in" type="number" min="1" max="${ELV_MAX}" data-i="${i}" data-c="n" value="${l.n}"></label>
                 <label class="elv-l2"><span class="elv-t">Nota <i>(opcional)</i></span><input class="adr-in" data-i="${i}" data-c="nota" value="${esc(l.nota)}" placeholder="ex.: Palete 3 · Cliente X" autocomplete="off"></label>
             </div>`).join('');
+            box.querySelectorAll('input[data-proc]').forEach(inp => {
+                inp.addEventListener('input', () => elvSugerir(Number(inp.dataset.i), inp.value));
+                inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = document.querySelector(`#elv-sug-${inp.dataset.i} button`); if (b) b.click(); } });
+                inp.addEventListener('blur', () => setTimeout(() => { const g = document.getElementById('elv-sug-' + inp.dataset.i); if (g) g.innerHTML = ''; }, 200));
+            });
             box.querySelectorAll('input[data-c]').forEach(inp => inp.addEventListener('input', () => {
                 const l = elvLinhas[Number(inp.dataset.i)]; if (!l) return;
                 l[inp.dataset.c] = inp.dataset.c === 'n' ? Math.max(0, Math.floor(Number(inp.value) || 0)) : inp.value;
+                if (inp.dataset.c === 'lote' && l.code && inp.value.trim() !== l.codeLote) { l.code = ''; l.codeLote = ''; elvLinhasRender(); const ni = document.querySelector(`#elv-linhas [data-i="${inp.dataset.i}"][data-c="lote"]`); if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); } }
                 clearTimeout(elvTimer); elvTimer = setTimeout(elvPrev, 300);
             }));
         }
         function elvJuntar() {
             const u = elvLinhas[elvLinhas.length - 1];
-            elvLinhas.push(Object.assign(elvNova(), { art: u ? u.art : '' }));   // o artigo costuma repetir-se
+            elvLinhas.push(Object.assign(elvNova(), u && !u.code ? { art: u.art } : {}));   // o artigo escrito à mão costuma repetir-se
             elvLinhasRender(); elvPrev();
             const ins = document.querySelectorAll('#elv-linhas [data-c="lote"]'); if (ins.length) ins[ins.length - 1].focus();
         }
+        // Dados vindos da app (leitura do QR / código de barras ou procura): descrição, lote e o código verdadeiro do lote
+        function elvAplicar(i, d) {
+            const l = elvLinhas[i]; if (!l || !d) return;
+            l.art = d.art || ''; l.lote = d.lote || ''; l.code = d.code || ''; l.codeLote = l.lote;
+            if (d.qtd != null && d.qtd !== '' && !String(l.qtd).trim()) l.qtd = String(d.qtd);
+            if (d.nota && !String(l.nota).trim()) l.nota = d.nota;
+            if (l.code) document.getElementById('elv-cod').checked = true;
+            elvLinhasRender(); elvPrev();
+            const p = document.querySelector(`#elv-linhas [data-i="${i}"][data-c="peso"]`); if (p && !p.value) p.focus();
+        }
+        function elvDesligar(i) { const l = elvLinhas[i]; if (!l) return; l.code = ''; l.codeLote = ''; elvLinhasRender(); elvPrev(); }
+        function elvLer(i) {
+            const h = code => {
+                const d = ELV_LER(code);
+                if (typeof d === 'string') return d;
+                setTimeout(() => { elvAplicar(i, d); showToast(`Lido: ${d.art ? d.art + ' · ' : ''}lote ${d.lote}`); }, 0);
+                return null;
+            };
+            h.adrLocal = true;   // não abre o menu da palete / do lote
+            openScanner(h).then(() => {
+                const st = document.getElementById('scanner-status');
+                if (st && !/Sem permissão|Não foi possível|indisponível|HTTPS/.test(st.textContent)) scanStatus('Leia o QR ou o código de barras do LOTE (ou da palete).');
+            });
+        }
+        let elvSugs = [];
+        function elvSugerir(i, q) {
+            const g = document.getElementById('elv-sug-' + i); if (!g) return;
+            q = String(q || '').trim();
+            elvSugs = q.length < 2 ? [] : ELV_PROCURA(q).slice(0, 8);
+            g.innerHTML = !q || q.length < 2 ? '' : elvSugs.length ? elvSugs.map((d, k) => `<button type="button" onmousedown="event.preventDefault()" onclick="elvEscolher(${i},${k})"><b>Lote ${esc(d.lote)}</b><span>${esc(d.art || '')}${d.sub ? ' · ' + esc(d.sub) : ''}</span></button>`).join('')
+                : '<div class="elv-sem">Nenhum lote encontrado.</div>';
+        }
+        function elvEscolher(i, k) {
+            const d = elvSugs[k]; if (!d) return;
+            const inp = document.querySelector(`#elv-linhas [data-i="${i}"][data-proc]`); if (inp) inp.value = '';
+            elvAplicar(i, d);
+        }
+        const elvNorm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         function elvTirar(i) { elvLinhas.splice(i, 1); if (!elvLinhas.length) elvLinhas.push(elvNova()); elvLinhasRender(); elvPrev(); }
         // "250,5" → "250,50 kg"; texto que não seja número fica como foi escrito
         function elvPeso(v) {
@@ -2396,7 +2460,7 @@
             for (const l of elvLinhas) {
                 const lote = String(l.lote || '').trim(), peso = elvPeso(l.peso);
                 if (!lote && !peso) continue;
-                for (let k = 0; k < Math.max(1, Number(l.n) || 0); k++) out.push({ art: String(l.art || '').trim(), lote, peso, nota: String(l.nota || '').trim() });
+                for (let k = 0; k < Math.max(1, Number(l.n) || 0); k++) out.push({ art: String(l.art || '').trim(), lote, peso, qtd: String(l.qtd || '').trim(), nota: String(l.nota || '').trim(), code: l.code || '' });
             }
             if (!out.length) return { erro: 'Escreva pelo menos o lote ou o peso.' };
             if (out.length > ELV_MAX) return { erro: `Isto dá ${out.length} etiquetas. Faça no máximo ${ELV_MAX} de cada vez.` };
@@ -2410,22 +2474,24 @@
             const cache = {};
             const etq = x => {
                 let cod = '';
-                if (codigos && x.lote) {
-                    if (!cache[x.lote]) {
+                const cc = x.code || x.lote;   // código da app (reconhecido ao ler) ou, à mão, o texto do lote
+                if (codigos && cc) {
+                    if (!cache[cc]) {
                         let qr = '', bar = '';
-                        try { qr = adrQrPng(x.lote); } catch (e) { }
-                        try { if (elvAscii(x.lote)) bar = adrBarrasSvg(x.lote); } catch (e) { }
-                        cache[x.lote] = { qr, bar };
+                        try { qr = adrQrPng(cc); } catch (e) { }
+                        try { if (elvAscii(cc)) bar = adrBarrasSvg(cc); } catch (e) { }
+                        cache[cc] = { qr, bar };
                     }
-                    const c = cache[x.lote];
-                    if (c.qr || c.bar) cod = `<div class="cod">${c.qr ? `<img class="qr" src="${c.qr}" alt="">` : ''}${c.bar ? `<div class="bc"><div class="bar">${c.bar}</div><div class="txt">${esc(x.lote)}</div></div>` : ''}</div>`;
+                    const c = cache[cc];
+                    if (c.qr || c.bar) cod = `<div class="cod">${c.qr ? `<img class="qr" src="${c.qr}" alt="">` : ''}${c.bar ? `<div class="bc"><div class="bar">${c.bar}</div><div class="txt">${esc(cc)}</div></div>` : ''}</div>`;
                 }
                 return `<div class="e"><div class="in">
                     <div class="hd"><span class="br"><img src="${logo}" alt="" onerror="this.remove()"><span>Oliveira &amp; Gonçalves</span></span><span>${esc(hoje)}</span></div>
                     ${x.art ? `<div class="art">${esc(x.art)}</div>` : ''}
-                    <div class="hero">
+                    <div class="hero${x.qtd ? ' h3' : ''}">
                         <div class="cx lt"><div class="k">Lote</div><div class="fx"><span class="v">${esc(x.lote || '—')}</span></div></div>
                         <div class="cx ps"><div class="k">Peso</div><div class="fx"><span class="v">${esc(x.peso || '—')}</span></div></div>
+                        ${x.qtd ? `<div class="cx qt"><div class="k">${esc(ELV_QTD)}</div><div class="fx"><span class="v">${esc(x.qtd)}</span></div></div>` : ''}
                     </div>
                     ${x.nota ? `<div class="nota">${esc(x.nota)}</div>` : ''}
                     ${cod}
@@ -2451,7 +2517,7 @@
                 .hd span:last-child{font-weight:500;font-size:10pt}
                 .br{display:inline-flex;align-items:center;gap:2.5mm}.br img{height:9mm;width:auto;max-width:40mm;object-fit:contain}
                 .art{font-size:22pt;font-weight:800;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;flex:none}
-                .hero{flex:1;min-height:0;display:grid;grid-template-columns:3fr 2fr;gap:3mm}
+                .hero{flex:1;min-height:0;display:grid;grid-template-columns:3fr 2fr;gap:3mm}.hero.h3{grid-template-columns:5fr 4fr 2fr}
                 .cx{display:flex;flex-direction:column;min-width:0;min-height:0}
                 .k{font-size:10pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1mm}
                 .fx{flex:1;min-height:0;border:0.8mm solid #000;border-radius:2.5mm;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 2mm}
@@ -2465,14 +2531,19 @@
                 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
             return `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>Etiquetas personalizadas</title><style>${css}</style></head><body>${folhas.join('')}</body></html>`;
         }
-        // Lote e peso o maior possível dentro da moldura (a mesma letra nas duas molduras da etiqueta)
+        // Lote e peso, cada um o maior possível dentro da sua moldura; o nº de cones/rolos nunca maior do que o peso
         function elvAjustar(doc) {
+            const caber = (v, max) => {
+                const b = v.parentElement;
+                let pt = max; v.style.fontSize = pt + 'pt';
+                while (pt > 14 && (v.offsetWidth > b.clientWidth - 8 || v.offsetHeight > b.clientHeight * 0.86)) { pt -= 3; v.style.fontSize = pt + 'pt'; }
+                return pt;
+            };
             doc.querySelectorAll('.in').forEach(e => {
-                const vs = [...e.querySelectorAll('.v')];
-                const naoCabe = () => vs.some(v => { const b = v.parentElement; return v.offsetWidth > b.clientWidth - 8 || v.offsetHeight > b.clientHeight * 0.86; });
-                let pt = 110;
-                vs.forEach(v => { v.style.fontSize = pt + 'pt'; });
-                while (pt > 14 && naoCabe()) { pt -= 4; vs.forEach(v => { v.style.fontSize = pt + 'pt'; }); }
+                const vl = e.querySelector('.lt .v'), vp = e.querySelector('.ps .v'), vq = e.querySelector('.qt .v');
+                if (vl) caber(vl, 120);
+                const pp = vp ? caber(vp, 120) : 120;
+                if (vq) caber(vq, pp);
             });
         }
         function elvEscrever(fr, html) {
@@ -2500,7 +2571,7 @@
                 btn.textContent = n === 1 ? 'Imprimir 1 etiqueta' : `Imprimir ${n} etiquetas`;
             }
             const codigos = document.getElementById('elv-cod').checked && typeof QRCode !== 'undefined' && typeof JsBarcode !== 'undefined';
-            const lista = r.erro ? [{ art: '', lote: '', peso: '', nota: '' }] : r.lista;
+            const lista = r.erro ? [{ art: '', lote: '', peso: '', qtd: '', nota: '', code: '' }] : r.lista;
             const larg = Math.max(200, fr.parentElement.clientWidth);
             const pxFolha = (F.fw + 8) * 96 / 25.4;
             fr.style.width = pxFolha + 'px';
@@ -2525,6 +2596,24 @@
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { const el = document.getElementById('elv-modal'); if (el && !el.classList.contains('hidden')) elvFechar(); } });
         window.addEventListener('resize', () => { const el = document.getElementById('elv-modal'); if (el && !el.classList.contains('hidden')) { clearTimeout(elvTimer); elvTimer = setTimeout(elvPrev, 200); } });
+
+        // Malhas: o que a etiqueta personalizada vai buscar à app (o lote é o SKU, que é também o código das etiquetas)
+        const ELV_QTD = 'Rolos';
+        function ELV_PROCURA(q) {
+            const ws = elvNorm(q).split(/\s+/).filter(Boolean), res = [];
+            for (const l of lotes) {
+                const txt = elvNorm(`${l.sku || ''} ${malhaNome(l)} ${l.lote_fio || ''} ${l.of_num || ''}`);
+                if (!l.sku || !ws.every(w => txt.includes(w))) continue;
+                res.push({ art: malhaNome(l), lote: l.sku, code: String(l.sku).trim().toUpperCase(), sub: `${l.rolos} rolos · ${formatKg(l.peso)}`,
+                    _o: (elvNorm(l.sku) === ws.join(' ') ? 0 : 10) + (Number(l.rolos) > 0 ? 0 : 2) + (l.archived ? 4 : 0) });
+            }
+            return res.sort((a, b) => a._o - b._o).slice(0, 8);
+        }
+        function ELV_LER(code) {
+            const l = lotes.find(x => String(x.sku || '').trim().toUpperCase() === code);
+            if (!l) return `Código "${code}" não encontrado.`;
+            return { art: malhaNome(l), lote: l.sku, code };
+        }
 
         // ===== v29: ANEXOS DOS MOVIMENTOS (PDF / fotos: invoice, packing list, CMR, guia, fatura…) =====
         // Os ficheiros ficam no Supabase Storage (bucket "anexos"), fora da base de dados; na tabela "anexos" fica só
