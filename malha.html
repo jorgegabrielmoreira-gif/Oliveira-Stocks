@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v28)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v29)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -946,7 +946,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v28</span>
+                <span class="app-ver" title="Versão da app">v29</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1994,7 +1994,7 @@
     </script>
 
     <script>
-        const APP_VERSION = 'v28';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v29';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -2071,7 +2071,7 @@
         function adrFechar(id) { document.getElementById(id).classList.add('hidden'); }
 
         // ----- Gerador de etiquetas -----
-        // Opções iguais às das localizações da app (LOC_OPCOES); nas Malhas faltam os campos da estante, por isso há valores de reserva
+        // Opções iguais às das localizações da app (LOC_OPCOES); valores de reserva caso falte algum campo
         const ADR_OPCOES_BASE = { arm: ['Armazém 1', 'Armazém 2'], fila: Array.from({ length: 50 }, (_, i) => 'Fila ' + (i + 1)),
             prat: Array.from({ length: 5 }, (_, i) => 'Prateleira ' + (i + 1)), esp: Array.from({ length: 26 }, (_, i) => 'Espaço ' + String.fromCharCode(65 + i)),
             alt: Array.from({ length: 4 }, (_, i) => 'Altura ' + (i + 1)), pos: Array.from({ length: 3 }, (_, i) => 'Posição ' + (i + 1)) };
@@ -3249,7 +3249,7 @@
                     peso_inicial: liquido, peso: liquido,
                     falhas: 0,
                     classificacao: 'Hold',
-                    localizacao: composeLoc(val('entrada-arm'), val('entrada-fila')) || '-',
+                    localizacao: getLocInputs('entrada') || '-',
                     observacoes: val('observacoes') || null,
                     created_at: agora.toISOString()
                 };
@@ -3315,29 +3315,77 @@
             return [l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, l.localizacao, fornecedorLote(l), (ultimoUtilizador(l, mapa) || {}).user, nomeUtilizador((ultimoUtilizador(l, mapa) || {}).user)];
         }
 
-        // ===== LOCALIZAÇÃO: armazém › fila =====
+        // ===== LOCALIZAÇÃO: armazém › fila › prateleira › espaço › altura › posição =====
         // Guardada no mesmo campo de texto (localizacao): "Armazém 1 › Fila 3". Valores antigos continuam a funcionar
         // ("Fila 3" = só fila; "Armazém A, Prat. 3" é separado se o 1.º bloco tiver "armaz"; "-" = sem localização).
         const LOC_SEP = ' › ';
         const normLoc = x => String(x ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+        // v29: endereçamento na estante igual ao dos Fios: Prateleira 1-5 › Espaço A-Z › Altura 1-4 › Posição 1-3 (opcional), guardado
+        // no mesmo texto depois da fila: "Armazém 1 › Fila 3 › Prateleira 1 › Espaço A › Altura 2 › Posição 1". Cada parte é reconhecida pela palavra.
+        const LOC_RACK = ['prat', 'esp', 'alt', 'pos'];
+        const LOC_KINDS = ['arm', 'fila', 'prat', 'esp', 'alt', 'pos'];
+        const LOC_PALAVRA = { prat: 'Prateleira', esp: 'Espaço', alt: 'Altura', pos: 'Posição' };
+        const LOC_VAZIO_VAL = { arm: '', fila: '', prat: '', esp: '', alt: '', pos: '' };
         function parseLoc(v) {
-            const t = String(v ?? '').trim().replace(/\s+/g, ' ');
-            if (!t || t === '-') return { arm: '', fila: '' };
-            const i = t.indexOf(LOC_SEP);
-            if (i >= 0) return { arm: t.slice(0, i).trim(), fila: t.slice(i + LOC_SEP.length).trim() };
-            const m = t.match(/^(.*?)\s*(?:,|\s-\s|\s\/\s|\s·\s)\s*(.+)$/);
-            if (m && /armaz/.test(normLoc(m[1]))) return { arm: m[1].trim(), fila: m[2].trim() };
-            if (/^armaz/.test(normLoc(t))) return { arm: t, fila: '' };
-            return { arm: '', fila: t };
+            const s = String(v ?? '').trim().replace(/\s+/g, ' ');
+            if (!s || s === '-') return Object.assign({}, LOC_VAZIO_VAL);
+            const out = Object.assign({}, LOC_VAZIO_VAL), un = [];
+            for (const p of s.split(LOC_SEP).map(x => x.trim()).filter(Boolean)) {
+                const n = normLoc(p);
+                if (/^prateleira\b/.test(n)) out.prat = p;
+                else if (/^espaco\b/.test(n)) out.esp = p;
+                else if (/^altura\b/.test(n)) out.alt = p;
+                else if (/^posicao\b/.test(n)) out.pos = p;
+                else un.push(p);
+            }
+            if (s.includes(LOC_SEP) || out.prat || out.esp || out.alt || out.pos) {
+                if (un.length >= 2) { out.arm = un[0]; out.fila = un.slice(1).join(LOC_SEP); }
+                else if (un.length === 1) { if (/armaz/.test(normLoc(un[0]))) out.arm = un[0]; else out.fila = un[0]; }
+                return out;
+            }
+            const m = s.match(/^(.*?)\s*(?:,|\s-\s|\s\/\s|\s·\s)\s*(.+)$/);
+            if (m && /armaz/.test(normLoc(m[1]))) return Object.assign(out, { arm: m[1].trim(), fila: m[2].trim() });
+            if (/^armaz/.test(normLoc(s))) return Object.assign(out, { arm: s });
+            return Object.assign(out, { fila: s });
         }
-        const composeLoc = (arm, fila) => [arm, fila].map(x => String(x || '').trim().replace(/\s+/g, ' ')).filter(Boolean).join(LOC_SEP);
+        const composeLoc = (arm, fila, prat, esp, alt, pos) => {
+            const c = x => String(x || '').trim().replace(/\s+/g, ' ');
+            const pre = (v, w) => { v = c(v); return v && !normLoc(v).startsWith(normLoc(w)) ? w + ' ' + v : v; };
+            return [c(arm), c(fila), pre(prat, 'Prateleira'), pre(esp, 'Espaço').replace(/^(Espaço )([a-z])$/, (m, p, l) => p + l.toUpperCase()), pre(alt, 'Altura'), pre(pos, 'Posição')].filter(Boolean).join(LOC_SEP);
+        };
         const locOf = l => parseLoc(l.localizacao);
-        const locDisplay = l => { const q = locOf(l); return composeLoc(q.arm, q.fila) || '-'; };
+        const locDisplay = l => { const q = locOf(l); return composeLoc(q.arm, q.fila, q.prat, q.esp, q.alt, q.pos) || '-'; };
+        // Liga a linha Prateleira / Espaço / Altura / Posição por baixo do armazém e fila (cria os campos na primeira vez)
+        function ensureRackBlock(prefix) {
+            if (document.getElementById(`${prefix}-prat-sel`)) return;
+            const a = document.getElementById(`${prefix}-arm-sel`), f = document.getElementById(`${prefix}-fila-sel`);
+            if (!a || !f) return;
+            let anc = f.parentElement;
+            while (anc && !anc.contains(a)) anc = anc.parentElement;
+            if (!anc) return;
+            const cls = 'w-full px-2 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none bg-white';
+            const div = document.createElement('div');
+            div.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2';
+            div.dataset.locRack = '1';
+            div.innerHTML = `<label class="col-span-full block text-xs font-medium text-slate-700 -mb-1">Endereço na prateleira <span class="text-slate-400 font-normal">(opcional)</span></label>` + LOC_RACK.map(k => `<div><select id="${prefix}-${k}-sel" onchange="onLocSel('${prefix}','${k}')" class="${cls}" title="${LOC_PALAVRA[k]}"></select><input type="text" id="${prefix}-${k}" autocomplete="off" placeholder="${LOC_PALAVRA[k]}…" class="hidden mt-2 ${cls}"></div>`).join('');
+            // formulário em que armazém e fila são células de uma grelha maior (editar lote): a linha entra na grelha, a toda a largura
+            if (anc.children.length > 2) { div.classList.add('col-span-full'); [...anc.children].find(c => c.contains(f)).insertAdjacentElement('afterend', div); }
+            else anc.insertAdjacentElement('afterend', div);
+        }
+        function getLocInputs(prefix) {
+            const g = k => document.getElementById(`${prefix}-${k}`)?.value;
+            return composeLoc(g('arm'), g('fila'), g('prat'), g('esp'), g('alt'), g('pos'));
+        }
         // Armazém: 1, 2 ou escrita livre. Fila: 1 a 50 ou escrita livre (outra posição). O <input> escondido guarda o valor final.
-        const LOC_OPCOES = { arm: ['Armazém 1', 'Armazém 2'], fila: Array.from({ length: 50 }, (_, i) => 'Fila ' + (i + 1)) };
-        const LOC_VAZIO = { arm: '— Armazém —', fila: '— Fila —' };
+        const LOC_OPCOES = { arm: ['Armazém 1', 'Armazém 2'], fila: Array.from({ length: 50 }, (_, i) => 'Fila ' + (i + 1)),
+            prat: Array.from({ length: 5 }, (_, i) => 'Prateleira ' + (i + 1)),
+            esp: Array.from({ length: 26 }, (_, i) => 'Espaço ' + String.fromCharCode(65 + i)),
+            alt: Array.from({ length: 4 }, (_, i) => 'Altura ' + (i + 1)),
+            pos: Array.from({ length: 3 }, (_, i) => 'Posição ' + (i + 1)) };
+        const LOC_VAZIO = { arm: '— Armazém —', fila: '— Fila —', prat: '— Prateleira —', esp: '— Espaço —', alt: '— Altura —', pos: '— Posição —' };
         function fillLocSelects(prefix) {
-            for (const kind of ['arm', 'fila']) {
+            ensureRackBlock(prefix);
+            for (const kind of LOC_KINDS) {
                 const sel = document.getElementById(`${prefix}-${kind}-sel`);
                 if (!sel || sel.dataset.ok) continue;
                 sel.innerHTML = `<option value="">${LOC_VAZIO[kind]}</option>` + LOC_OPCOES[kind].map(v => `<option value="${v}">${v}</option>`).join('') + '<option value="__outro__">✏️ Outro (escrever)…</option>';
@@ -3353,7 +3401,7 @@
         function setLocInputs(prefix, str) {
             fillLocSelects(prefix);
             const q = parseLoc(str);
-            for (const kind of ['arm', 'fila']) {
+            for (const kind of LOC_KINDS) {
                 const sel = document.getElementById(`${prefix}-${kind}-sel`), inp = document.getElementById(`${prefix}-${kind}`);
                 if (!sel || !inp) continue;
                 const v = q[kind];
@@ -3776,7 +3824,7 @@
                 tipo_malha: val('edit-lote-tipo'), cor: val('edit-lote-cor') || null,
                 fornecedor: val('edit-lote-fornecedor') || null,
                 rolos: parseInt(val('edit-lote-rolos'), 10), peso: round2(val('edit-lote-peso')),
-                localizacao: composeLoc(val('edit-lote-arm'), val('edit-lote-fila')) || '-',
+                localizacao: getLocInputs('edit-lote') || '-',
                 observacoes: val('edit-lote-obs') || null
             };
             btn.disabled = true;
@@ -4994,11 +5042,11 @@
         function exportStockFiltrado() {
             const { lista, mapa } = stockSelecao();
             if (!lista.length) { showToast('Não há stock para exportar.', 'error'); return; }
-            const head = ['Artigo', 'Cor', 'SKU', 'OF', 'Tear', 'NE Fio', 'Jogo', 'Lote Fio', 'Fornecedor', 'Rolos', 'Peso Líq. (kg)', 'Armazém', 'Fila', 'Criado em (data)', 'Criado em (hora)', 'Últ. utilizador'];
+            const head = ['Artigo', 'Cor', 'SKU', 'OF', 'Tear', 'NE Fio', 'Jogo', 'Lote Fio', 'Fornecedor', 'Rolos', 'Peso Líq. (kg)', 'Armazém', 'Fila', 'Prateleira', 'Espaço', 'Altura', 'Posição', 'Criado em (data)', 'Criado em (hora)', 'Últ. utilizador'];
             const lines = [head.map(csvCell).join(';')];
             for (const g of lista) for (const l of g.lotes) {
                 const q = locOf(l);
-                lines.push([l.tipo_malha, l.cor, l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, fornecedorLote(l), l.rolos, l.peso, q.arm, q.fila, fmtData(l.created_at), fmtHora(l.created_at), ((u => u ? nomeUtilizador(u) : '')((ultimoUtilizador(l, mapa) || {}).user))].map(csvCell).join(';'));
+                lines.push([l.tipo_malha, l.cor, l.sku, l.of_num, l.tear, l.ne_fio, l.jogo, l.lote_fio, fornecedorLote(l), l.rolos, l.peso, q.arm, q.fila, q.prat, q.esp, q.alt, q.pos, fmtData(l.created_at), fmtHora(l.created_at), ((u => u ? nomeUtilizador(u) : '')((ultimoUtilizador(l, mapa) || {}).user))].map(csvCell).join(';'));
             }
             downloadBlob('﻿' + lines.join('\n'), 'stock_malha_filtrado.csv', 'text/csv;charset=utf-8');
         }
