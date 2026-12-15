@@ -925,6 +925,24 @@
         .anx-mau{color:#e11d48;font-weight:600}
         .anx-bom{color:#047857;font-weight:600}
         #anx-enviar{align-self:flex-start}
+        /* leitor de documentos */
+        .anx-visor{position:fixed;inset:0;z-index:70;background:#1e2235;display:none;flex-direction:column}
+        .anx-visor.aberto{display:flex}
+        .anx-v-barra{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;background:#151934;color:#fff;flex-shrink:0}
+        .anx-v-nome{flex:1;min-width:0;display:flex;flex-direction:column}
+        .anx-v-nome b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .anx-v-nome span{font-size:.7rem;color:#a5adcf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .anx-v-bt{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;height:2.25rem;padding:0 .6rem;border-radius:.6rem;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;flex-shrink:0}
+        .anx-v-bt:hover{background:rgba(255,255,255,.18)}
+        .anx-v-desc span{font-size:.78rem}
+        .anx-v-zoom{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
+        .anx-v-zoom span{font-size:.75rem;min-width:2.6rem;text-align:center;color:#dfe3f1}
+        .anx-v-area{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+        .anx-v-pags{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:min-content}
+        .anx-v-pag{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);display:block}
+        .anx-v-img{display:block;max-width:100%;margin:0 auto;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+        .anx-v-msg{color:#dfe3f1;text-align:center;padding:3rem 1rem;font-size:.9rem;display:flex;flex-direction:column;align-items:center;gap:1rem}
+        @media (max-width:640px){.anx-v-desc span{display:none}.anx-v-zoom span{min-width:2.2rem}}
         @media (max-width:640px){.anx-item{flex-wrap:wrap}.anx-acoes{width:100%;justify-content:flex-end}}
     </style>
 </head>
@@ -2511,14 +2529,141 @@
             }
             anxRender(); anxRenderMovs();
         }
+        // v29: leitor de documentos dentro da app (PDF pelo PDF.js, que funciona também no Chrome do telemóvel; fotos como imagem)
+        const ANX_PDFJS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/'];
+        let anxPdfjsProm = null;
+        function anxPdfjs() {
+            if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+            if (anxPdfjsProm) return anxPdfjsProm;
+            anxPdfjsProm = new Promise((resolve, reject) => {
+                const tenta = i => {
+                    if (i >= ANX_PDFJS.length) { anxPdfjsProm = null; reject(new Error('Não foi possível carregar o leitor de PDF (sem internet?).')); return; }
+                    const sc = document.createElement('script');
+                    sc.src = ANX_PDFJS[i] + 'pdf.min.js';
+                    sc.onload = () => { if (!window.pdfjsLib) return tenta(i + 1); window.pdfjsLib.GlobalWorkerOptions.workerSrc = ANX_PDFJS[i] + 'pdf.worker.min.js'; resolve(window.pdfjsLib); };
+                    sc.onerror = () => { sc.remove(); tenta(i + 1); };
+                    document.head.appendChild(sc);
+                };
+                tenta(0);
+            });
+            return anxPdfjsProm;
+        }
+        const anxVisor = { pdf: null, zoom: 1, url: '', nome: '', ver: 0 };
+        function anxVisorEl() {
+            let el = document.getElementById('anx-visor');
+            if (el) return el;
+            el = document.createElement('div');
+            el.id = 'anx-visor';
+            el.className = 'anx-visor no-print';
+            el.innerHTML = `<div class="anx-v-barra">
+                    <button type="button" class="anx-v-bt" onclick="anxVisorFechar()" title="Fechar (Esc)" aria-label="Fechar">✕</button>
+                    <div class="anx-v-nome"><b id="anx-v-nome"></b><span id="anx-v-info"></span></div>
+                    <div class="anx-v-zoom" id="anx-v-zoom"><button type="button" class="anx-v-bt" onclick="anxVisorZoom(-1)" title="Diminuir" aria-label="Diminuir">−</button><span id="anx-v-pct">100%</span><button type="button" class="anx-v-bt" onclick="anxVisorZoom(1)" title="Aumentar" aria-label="Aumentar">+</button></div>
+                    <a class="anx-v-bt anx-v-desc" id="anx-v-desc" title="Descarregar" aria-label="Descarregar">⬇️<span> Descarregar</span></a>
+                </div>
+                <div class="anx-v-area" id="anx-v-area"></div>`;
+            document.body.appendChild(el);
+            let t = null;
+            window.addEventListener('resize', () => { if (!el.classList.contains('aberto') || !anxVisor.pdf) return; clearTimeout(t); t = setTimeout(anxVisorDesenhar, 250); });
+            return el;
+        }
         async function anxVer(id) {
             const a = anexos.find(x => String(x.id) === String(id));
             if (!a) return;
-            const w = window.open('', '_blank');   // abre já (antes da espera), para o telemóvel não bloquear a janela
-            const { data, error } = await db.storage.from(ANX_BUCKET).createSignedUrl(a.path, 600);
-            if (error || !data) { if (w) w.close(); showToast('Não foi possível abrir o documento: ' + ((error && error.message) || ''), 'error'); return; }
-            if (w) w.location.href = data.signedUrl; else window.location.href = data.signedUrl;
+            const el = anxVisorEl(), area = document.getElementById('anx-v-area');
+            const ver = ++anxVisor.ver;
+            anxVisorLimpar();
+            anxVisor.nome = a.nome;
+            document.getElementById('anx-v-nome').textContent = a.nome;
+            document.getElementById('anx-v-info').textContent = [a.tipo, anxTam(a.tamanho)].filter(Boolean).join(' · ');
+            document.getElementById('anx-v-zoom').style.display = 'none';
+            const desc = document.getElementById('anx-v-desc');
+            desc.removeAttribute('href');
+            area.innerHTML = '<div class="anx-v-msg">A abrir o documento…</div>';
+            if (!el.classList.contains('aberto')) { try { history.pushState({ anxVisor: 1 }, ''); } catch (e) { } }
+            el.classList.add('aberto');
+            document.body.style.overflow = 'hidden';
+            const { data: blob, error } = await db.storage.from(ANX_BUCKET).download(a.path);
+            if (ver !== anxVisor.ver) return;
+            if (error || !blob) { area.innerHTML = `<div class="anx-v-msg anx-mau">Não foi possível abrir o documento.${error && error.message ? '<br>' + esc(error.message) : ''}</div>`; return; }
+            anxVisor.url = URL.createObjectURL(blob);
+            desc.href = anxVisor.url;
+            desc.download = a.nome;
+            const ePdf = a.mime === 'application/pdf' || /\.pdf$/i.test(a.nome) || blob.type === 'application/pdf';
+            if (!ePdf) { area.innerHTML = `<img class="anx-v-img" src="${anxVisor.url}" alt="${esc(a.nome)}">`; return; }
+            try {
+                const pdfjsLib = await anxPdfjs();
+                const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+                if (ver !== anxVisor.ver) { pdf.destroy(); return; }
+                anxVisor.pdf = pdf; anxVisor.zoom = 1;
+                document.getElementById('anx-v-info').textContent = [a.tipo, pdf.numPages === 1 ? '1 página' : pdf.numPages + ' páginas', anxTam(a.tamanho)].filter(Boolean).join(' · ');
+                document.getElementById('anx-v-zoom').style.display = '';
+                await anxVisorDesenhar();
+            } catch (e) {
+                console.warn(e);
+                if (ver !== anxVisor.ver) return;
+                area.innerHTML = `<div class="anx-v-msg">Não foi possível mostrar o PDF aqui.<br><a class="anx-bt anx-bt-p" href="${anxVisor.url}" target="_blank" rel="noopener">Abrir no browser</a></div>`;
+            }
         }
+        // Páginas à largura do ecrã (× zoom), nítidas em ecrãs de alta densidade
+        async function anxVisorDesenhar() {
+            const pdf = anxVisor.pdf, area = document.getElementById('anx-v-area');
+            if (!pdf || !area) return;
+            const ver = anxVisor.ver, top = area.scrollTop / Math.max(1, area.scrollHeight);
+            document.getElementById('anx-v-pct').textContent = Math.round(anxVisor.zoom * 100) + '%';
+            const larg = Math.max(200, area.clientWidth - 24);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const frag = document.createElement('div');
+            frag.className = 'anx-v-pags';
+            const pags = [];
+            for (let n = 1; n <= pdf.numPages; n++) {
+                const pg = await pdf.getPage(n);
+                if (ver !== anxVisor.ver) return;
+                const v1 = pg.getViewport({ scale: 1 });
+                const vp = pg.getViewport({ scale: Math.min(larg / v1.width, 1.6) * anxVisor.zoom });
+                const cv = document.createElement('canvas');
+                cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr);
+                cv.style.width = Math.floor(vp.width) + 'px'; cv.style.height = Math.floor(vp.height) + 'px';
+                cv.className = 'anx-v-pag';
+                frag.appendChild(cv);
+                pags.push({ pg, vp, cv });
+            }
+            area.innerHTML = ''; area.appendChild(frag);
+            area.scrollTop = top * area.scrollHeight;
+            for (const { pg, vp, cv } of pags) {
+                if (ver !== anxVisor.ver || !cv.isConnected) return;
+                await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+            }
+        }
+        function anxVisorZoom(d) {
+            if (!anxVisor.pdf) return;
+            const passos = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+            let i = passos.findIndex(z => z >= anxVisor.zoom - 0.001);
+            i = Math.max(0, Math.min(passos.length - 1, (i < 0 ? 2 : i) + d));
+            if (passos[i] === anxVisor.zoom) return;
+            anxVisor.zoom = passos[i];
+            anxVisorDesenhar();
+        }
+        function anxVisorLimpar() {
+            if (anxVisor.pdf) { try { anxVisor.pdf.destroy(); } catch (e) { } anxVisor.pdf = null; }
+            if (anxVisor.url) { URL.revokeObjectURL(anxVisor.url); anxVisor.url = ''; }
+        }
+        function anxVisorFechar() {
+            const el = document.getElementById('anx-visor');
+            if (!el || !el.classList.contains('aberto')) return false;
+            anxVisor.ver++;
+            el.classList.remove('aberto');
+            document.getElementById('anx-v-area').innerHTML = '';
+            anxVisorLimpar();
+            document.body.style.overflow = '';
+            if (history.state && history.state.anxVisor) { try { history.back(); } catch (e) { } }
+            return true;
+        }
+        // botão "voltar" do telemóvel / do browser: fecha o leitor
+        window.addEventListener('popstate', () => {
+            const el = document.getElementById('anx-visor');
+            if (el && el.classList.contains('aberto')) { anxVisor.ver++; el.classList.remove('aberto'); document.getElementById('anx-v-area').innerHTML = ''; anxVisorLimpar(); document.body.style.overflow = ''; }
+        });
         async function anxRemover(id) {
             const a = anexos.find(x => String(x.id) === String(id));
             if (!a || anxMovAtual == null) return;
@@ -2553,7 +2698,7 @@
                 }
             }
         }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && anxMovAtual != null) anxFechar(); });
+        document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (anxVisorFechar()) return; if (anxMovAtual != null) anxFechar(); });
 
         const ANX_ORIGEM = 'fios';
         const ANX_MOVS = () => movements;
