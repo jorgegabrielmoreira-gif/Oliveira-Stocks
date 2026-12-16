@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (v29)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v30)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -934,6 +934,28 @@
         .anx-v-nome span{font-size:.7rem;color:#a5adcf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .anx-v-bt{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;height:2.25rem;padding:0 .6rem;border-radius:.6rem;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;flex-shrink:0}
         .anx-v-bt:hover{background:rgba(255,255,255,.18)}
+
+        /* ===== v30: cruz de fechar das janelas como no Windows (quadrado vermelho, cruz branca) ===== */
+        button.win-x.win-x { display:inline-flex; align-items:center; justify-content:center; width:34px; height:30px; min-width:34px; padding:0 !important;
+            margin:0; border:0 !important; border-radius:6px; background:#e81123 !important; color:#fff !important; cursor:pointer; flex-shrink:0; font-size:0; line-height:0; }
+        button.win-x.win-x:hover { background:#c50f1f !important; }
+        button.win-x.win-x:active { background:#a20d1a !important; }
+        button.win-x.win-x:focus-visible { outline:2px solid #1e1b4b; outline-offset:2px; }
+        button.win-x.win-x > svg { width:16px; height:16px; color:#fff; stroke:#fff; }
+        /* v30: botão "abrir documento" ao lado do 📎 nos Movimentos */
+        .anx-pdf{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:1px 2px;padding:0;border:1.5px solid #fbc9a8;border-radius:8px;background:#fff4ec;color:#ea580c;cursor:pointer;flex-shrink:0}
+        .anx-pdf:hover{background:#ea580c;color:#fff}
+        .anx-pdf > svg{width:15px;height:15px}
+        .anx-pdf.vazio{visibility:hidden;cursor:default}
+        .anx-v-nav{display:none;align-items:center;gap:.35rem;flex-shrink:0;font-size:.8rem;color:#c7cdf0}
+        .anx-v-nav.on{display:inline-flex}
+        /* v30: Movimentos (Fios, computador) — Tipo, Lote e Qtd só com a largura do conteúdo; o espaço que sobra vai para Produto, Entidade, Observações e Utilizador */
+        @media screen and (min-width: 768px) {
+            #movements-table th.mv-tipo, #movements-table td.mv-tipo { width: 1%; white-space: nowrap; text-align: center; padding-left: 10px; padding-right: 10px; }
+            #movements-table th.mv-lote, #movements-table td.mv-lote { width: 1%; white-space: nowrap; padding-right: 10px; }
+            #movements-table th.mv-qtd, #movements-table td.mv-qtd { width: 1%; white-space: nowrap; padding-left: 10px; }
+            #movements-table th.mv-user, #movements-table td.mv-user { min-width: 110px; }
+        }
         .anx-v-desc span{font-size:.78rem}
         .anx-v-zoom{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
         .anx-v-zoom span{font-size:.75rem;min-width:2.6rem;text-align:center;color:#dfe3f1}
@@ -1041,7 +1063,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v29</span>
+                <span class="app-ver" title="Versão da app">v30</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
@@ -1273,19 +1295,22 @@
                                 <button onclick="exportProductsFiltered()" title="Exporta a lista tal como está no ecrã (pesquisa e filtros), com uma linha por lote e localização" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
                                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span>Exportar CSV</span>
                                 </button>
-                                <button onclick="printProductsPDF()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
-                                    <i data-lucide="printer" class="w-4 h-4"></i> <span>Imprimir Tabela</span>
+                                <button onclick="printProductsPDF()" title="Imprimir tabela" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-2.5 py-1.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm no-print">
+                                    <i data-lucide="printer" class="w-4 h-4"></i> <span style="line-height:1.15;text-align:left">Imprimir<br>Tabela</span>
                                 </button>
                             </div>
                         </div>
                     </div>
                     <div class="opt-group og-search w-full" role="search" aria-label="Procurar produto ou lote">
                         <span class="opt-cap">Procurar artigo / lote</span>
+                    <div class="flex items-center gap-2 w-full">
                     <div class="relative w-full">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </span>
                         <input type="text" id="search-product" oninput="debouncedRenderProducts()" placeholder="Pesquisar produto, SKU, lote, fornecedor, código barras ou localização (fila)..." class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                    </div>
+                    <button onclick="limparPesquisaProdutos()" title="Apagar o texto da pesquisa" aria-label="Limpar pesquisa" class="h-9 shrink-0 px-2.5 text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-400 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap no-print"><i data-lucide="x-circle" class="w-4 h-4"></i><span>Limpar</span></button>
                     </div>
                     </div>
                     <div class="filter-row flex flex-wrap items-center gap-3">
@@ -1458,13 +1483,13 @@
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                 <th class="py-3 px-4">Data/Hora</th>
-                                <th class="py-3 px-4">Tipo</th>
+                                <th class="py-3 px-4 mv-tipo">Tipo</th>
                                 <th class="py-3 px-4">Produto</th>
-                                <th class="py-3 px-4">Lote</th>
-                                <th class="py-3 px-4 text-center">Qtd (kg)</th>
+                                <th class="py-3 px-4 mv-lote">Lote</th>
+                                <th class="py-3 px-4 text-center mv-qtd">Qtd (kg)</th>
                                 <th class="py-3 px-4">Entidade</th>
                                 <th class="py-3 px-4">Observações</th>
-                                <th class="py-3 px-4">Utilizador</th>
+                                <th class="py-3 px-4 mv-user">Utilizador</th>
                                 <th class="py-3 px-4 text-center no-print sticky-col-right bg-slate-100 shadow-md min-w-[120px]">Ações</th>
                             </tr>
                         </thead>
@@ -1564,7 +1589,7 @@
                     <h3 class="font-bold text-slate-900 text-base">Etiquetas</h3>
                     <p id="label-sheet-info" class="text-xs text-slate-500 mt-0.5">---</p>
                 </div>
-                <button onclick="closeLabelModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="closeLabelModal()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div><span class="block text-xs font-medium mb-1">Tamanho</span><div id="label-tam"></div></div>
             <div id="label-chips" class="flex flex-wrap gap-2"></div>
@@ -1597,7 +1622,7 @@
                     <h3 class="font-bold text-slate-900 text-base">Etiquetas</h3>
                     <p id="a5-info" class="text-xs text-slate-500 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closePaleteA5()" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closePaleteA5()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div>
                 <span class="block text-xs font-medium mb-1">Tamanho</span>
@@ -1634,7 +1659,7 @@
                     <h3 class="font-bold text-slate-900 text-base">Acertar lote</h3>
                     <p id="acerto-info" class="text-xs text-slate-500 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closeAcertoLote()" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeAcertoLote()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <p class="text-xs text-slate-600">Escreva os kg que existem <b>agora</b> no armazém. A app regista a diferença de cada linha como “Acerto de inventário”. Uma palete a 0 kg passa para as paletes já saídas.</p>
             <div id="acerto-aviso"></div>
@@ -1701,7 +1726,7 @@
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
             <div class="flex items-start justify-between gap-3">
                 <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sticky-note" class="w-4 h-4 text-amber-600"></i><span id="note-title"></span></h3>
-                <button type="button" onclick="closeProductNote()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Fechar"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeProductNote()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <p id="note-text" class="text-sm text-slate-700 whitespace-pre-wrap break-words bg-amber-50 border border-amber-100 rounded-xl p-3"></p>
             <div class="flex justify-end gap-2">
@@ -1727,7 +1752,7 @@
         <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full border border-slate-200 max-h-[92vh] flex flex-col my-auto">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-blue-50 shrink-0">
                 <h3 id="product-modal-title" class="font-bold text-blue-900 text-base">Novo Produto</h3>
-                <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="closeProductModal()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <form id="product-form" novalidate onsubmit="handleProductSubmit(event)" class="p-6 space-y-5 overflow-y-auto custom-scrollbar flex-1">
                 <input type="hidden" id="product-edit-id" value="">
@@ -1816,7 +1841,7 @@
         <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full border border-slate-200 max-h-[90vh] flex flex-col my-auto">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-blue-50 shrink-0">
                 <h3 id="entity-modal-title" class="font-bold text-blue-900 text-base">Nova Entidade</h3>
-                <button onclick="closeEntityModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="closeEntityModal()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <form id="entity-form" novalidate onsubmit="handleEntitySubmit(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
                 <input type="hidden" id="entity-edit-id" value="">
@@ -1903,7 +1928,7 @@
 
     <div id="adr-gen-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrGenFechar()">
         <div class="adr-box">
-            <div class="adr-head"><h3>📍 Etiquetas de localização</h3><button type="button" class="adr-x" onclick="adrGenFechar()" aria-label="Fechar">×</button></div>
+            <div class="adr-head"><h3>📍 Etiquetas de localização</h3><button type="button" class="adr-x win-x" onclick="adrGenFechar()" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
             <div class="adr-body">
                 <p style="margin:0 0 10px">Escolha o armazém e os campos que quer na etiqueta. Num campo com <b>de</b> e <b>até</b> sai uma etiqueta para cada valor; deixe vazio o que não se usa (ex.: só Armazém + Fila para as filas do chão).</p>
                 <div class="adr-grid">
@@ -1934,7 +1959,7 @@
 
     <div id="adr-menu-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-menu-modal')">
         <div class="adr-box" style="max-width:420px">
-            <div class="adr-head"><h3 id="adr-menu-title"></h3><button type="button" class="adr-x" onclick="adrFechar('adr-menu-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-head"><h3 id="adr-menu-title"></h3><button type="button" class="adr-x win-x" onclick="adrFechar('adr-menu-modal')" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
             <div class="adr-body">
                 <div id="adr-menu-sub" style="margin-bottom:10px"></div>
                 <div class="adr-card"><div class="k">Localização atual</div><div class="v" id="adr-menu-loc"></div></div>
@@ -1945,7 +1970,7 @@
 
     <div id="adr-aqui-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-aqui-modal')">
         <div class="adr-box">
-            <div class="adr-head"><h3 id="adr-aqui-title"></h3><button type="button" class="adr-x" onclick="adrFechar('adr-aqui-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-head"><h3 id="adr-aqui-title"></h3><button type="button" class="adr-x win-x" onclick="adrFechar('adr-aqui-modal')" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
             <div class="adr-body">
                 <div id="adr-aqui-tot" class="adr-card novo" style="margin-bottom:10px"></div>
                 <div id="adr-aqui-lista"></div>
@@ -1957,7 +1982,7 @@
     <!-- v28: POR ARRUMAR -->
     <div id="adr-por-modal" class="adr-bg hidden no-print" onclick="if(event.target===this)adrFechar('adr-por-modal')">
         <div class="adr-box">
-            <div class="adr-head"><h3>🧹 Por arrumar</h3><button type="button" class="adr-x" onclick="adrFechar('adr-por-modal')" aria-label="Fechar">×</button></div>
+            <div class="adr-head"><h3>🧹 Por arrumar</h3><button type="button" class="adr-x win-x" onclick="adrFechar('adr-por-modal')" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
             <div class="adr-body">
                 <div id="adr-por-tot"></div>
                 <div id="adr-por-tabs" class="adr-tabs"></div>
@@ -1973,7 +1998,7 @@
 
     <div id="adr-conf-modal" class="adr-bg hidden no-print">
         <div class="adr-box" style="max-width:440px">
-            <div class="adr-head"><h3>Confirmar localização</h3><button type="button" class="adr-x" onclick="adrConfRejeitar()" aria-label="Fechar">×</button></div>
+            <div class="adr-head"><h3>Confirmar localização</h3><button type="button" class="adr-x win-x" onclick="adrConfRejeitar()" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
             <div class="adr-body">
                 <div id="adr-conf-quem" style="font-weight:600;margin-bottom:10px"></div>
                 <div class="adr-card"><div class="k">Estava em</div><div class="v" id="adr-conf-de"></div></div>
@@ -1992,7 +2017,7 @@
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full border border-slate-200 max-h-[95vh] flex flex-col my-auto overflow-hidden">
             <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-indigo-50 shrink-0">
                 <h3 class="font-bold text-indigo-900 text-base flex items-center"><i data-lucide="scan-barcode" class="w-5 h-5 mr-2"></i><span id="scanner-title" data-orig="Ler código do produto">Ler código do produto</span></h3>
-                <button type="button" onclick="closeScanner()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Fechar"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeScanner()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="p-4 space-y-3 overflow-y-auto">
                 <div id="scanner-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[220px]"></div>
@@ -2010,7 +2035,7 @@
         <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full border border-slate-200 max-h-[90vh] flex flex-col my-auto">
             <div id="movement-modal-header" class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50 shrink-0">
                 <h3 id="movement-modal-title" class="font-bold text-emerald-900 text-base">Registar Movimento</h3>
-                <button onclick="closeMovementModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="closeMovementModal()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <form id="movement-form" novalidate onsubmit="handleMovementSubmit(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
                 <input type="hidden" id="movement-edit-id" value="">
@@ -2099,7 +2124,7 @@
         <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full border border-slate-200 max-h-[90vh] flex flex-col my-auto">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50 shrink-0">
                 <h3 class="font-bold text-amber-900 text-base">Importar fornecedores dos lotes (Excel)</h3>
-                <button onclick="closeImportSupModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="closeImportSupModal()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1 text-sm">
                 <p class="text-xs text-slate-600">O ficheiro precisa das colunas <strong>Artigo</strong>, <strong>Lote</strong> e <strong>Fornecedor</strong>. Cada linha é ligada ao lote do produto com o mesmo nome e o mesmo lote. Nada é gravado antes de confirmar.</p>
@@ -2118,7 +2143,7 @@
         <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full border border-slate-200 max-h-[90vh] flex flex-col my-auto">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-rose-50 shrink-0">
                 <h3 class="font-bold text-rose-900 text-base">Restaurar backup</h3>
-                <button type="button" onclick="closeRestoreModal()" aria-label="Fechar" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeRestoreModal()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1 text-sm">
                 <p class="text-xs text-slate-600">Escolha um ficheiro de backup (.json): o <strong>backup_AAAA-MM-DD.json</strong> diário do repositório de backups, ou um exportado nesta aplicação. O restauro <strong>substitui todos os dados atuais</strong> (produtos, lotes, entidades e movimentos) pelos do ficheiro. Antes de restaurar, a app descarrega um backup do estado atual.</p>
@@ -2140,7 +2165,7 @@
         <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-6 py-4 flex items-center justify-between bg-blue-50 shrink-0">
                 <h3 class="font-bold text-blue-900 text-base">Editar Lote</h3>
-                <button type="button" onclick="closeLotModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeLotModal()" aria-label="Fechar" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <form id="lot-form" novalidate onsubmit="handleLotSubmit(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
                 <input type="hidden" id="lot-edit-id" value="">
@@ -2210,7 +2235,7 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        const APP_VERSION = 'v29';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v30';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -2438,7 +2463,7 @@
             el.style.zIndex = '55';   // por baixo do leitor da câmara (z-60)
             el.addEventListener('click', e => { if (e.target === el) elvFechar(); });
             el.innerHTML = `<div class="adr-box elv-box" role="dialog" aria-modal="true" aria-labelledby="elv-titulo">
-                <div class="adr-head"><h3 id="elv-titulo">🏷️ Etiquetas personalizadas</h3><button type="button" class="adr-x" onclick="elvFechar()" aria-label="Fechar">×</button></div>
+                <div class="adr-head"><h3 id="elv-titulo">🏷️ Etiquetas personalizadas</h3><button type="button" class="adr-x win-x" onclick="elvFechar()" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                 <div class="adr-body">
                     <p style="margin:0 0 10px">Leia o QR / código de barras de um lote (ou procure-o) para trazer a descrição e o lote da app, ou escreva tudo à mão. O peso e o nº de ${ELV_QTD.toLowerCase()} escrevem-se à mão. Cada linha dá uma etiqueta, ou mais se aumentar as <b>cópias</b>.</p>
                     <div id="elv-linhas"></div>
@@ -2773,6 +2798,27 @@
             const n = anxDoMov(m.id).length;
             return `<button onclick="anxAbrir('${esc(m.id)}')" title="${n ? n + (n === 1 ? ' documento anexado' : ' documentos anexados') : 'Anexar documentos (PDF / foto)'}" aria-label="Anexos" class="anx-btn${n ? ' tem' : ''}"><i data-lucide="paperclip" class="w-4 h-4"></i>${n ? `<span class="anx-n">${n}</span>` : ''}</button>`;
         }
+        // v30: botão ao lado do 📎 que abre logo o documento (com vários, abre o 1.º e passa-se aos outros com ‹ ›)
+        function anxVerBtn(m) {
+            const docs = anxDoMov(m.id);
+            if (!docs.length) return '<span class="anx-pdf vazio" aria-hidden="true"></span>';
+            const t = docs.length === 1 ? 'Abrir ' + docs[0].nome : 'Abrir documentos (' + docs.length + ')';
+            return `<button onclick="anxVerMov('${esc(m.id)}')" title="${esc(t)}" aria-label="Abrir documento" class="anx-pdf"><i data-lucide="file-text" class="w-4 h-4"></i></button>`;
+        }
+        function anxVerMov(id) {
+            const docs = anxDoMov(id);
+            if (!docs.length) { anxAbrir(id); return; }
+            const pdf = docs.findIndex(a => a.mime === 'application/pdf' || /\.pdf$/i.test(a.nome || ''));
+            const lista = docs.map(a => String(a.id));
+            if (pdf > 0) lista.unshift(lista.splice(pdf, 1)[0]);   // PDF primeiro
+            anxVer(lista[0], lista);
+        }
+        function anxVisorOutro(d) {
+            const l = anxVisor.lista || [];
+            if (l.length < 2) return;
+            const i = (l.indexOf(String(anxVisor.id)) + d + l.length) % l.length;
+            anxVer(l[i], l);
+        }
         function anxModal() {
             let el = document.getElementById('anx-modal');
             if (el) return el;
@@ -2780,7 +2826,7 @@
             el.id = 'anx-modal';
             el.className = 'anx-fundo no-print';
             el.innerHTML = `<div class="anx-caixa" role="dialog" aria-modal="true" aria-labelledby="anx-titulo">
-                <div class="anx-topo"><div><h3 id="anx-titulo">📎 Documentos do movimento</h3><p id="anx-mov"></p></div><button type="button" class="anx-x" onclick="anxFechar()" aria-label="Fechar">✕</button></div>
+                <div class="anx-topo"><div><h3 id="anx-titulo">📎 Documentos do movimento</h3><p id="anx-mov"></p></div><button type="button" class="anx-x win-x" onclick="anxFechar()" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                 <div class="anx-corpo">
                     <div id="anx-aviso"></div>
                     <div id="anx-lista"></div>
@@ -2912,10 +2958,11 @@
             el.id = 'anx-visor';
             el.className = 'anx-visor no-print';
             el.innerHTML = `<div class="anx-v-barra">
-                    <button type="button" class="anx-v-bt" onclick="anxVisorFechar()" title="Fechar (Esc)" aria-label="Fechar">✕</button>
-                    <div class="anx-v-nome"><b id="anx-v-nome"></b><span id="anx-v-info"></span></div>
-                    <div class="anx-v-zoom" id="anx-v-zoom"><button type="button" class="anx-v-bt" onclick="anxVisorZoom(-1)" title="Diminuir" aria-label="Diminuir">−</button><span id="anx-v-pct">100%</span><button type="button" class="anx-v-bt" onclick="anxVisorZoom(1)" title="Aumentar" aria-label="Aumentar">+</button></div>
                     <a class="anx-v-bt anx-v-desc" id="anx-v-desc" title="Descarregar" aria-label="Descarregar">⬇️<span> Descarregar</span></a>
+                    <div class="anx-v-nome"><b id="anx-v-nome"></b><span id="anx-v-info"></span></div>
+                    <div class="anx-v-nav" id="anx-v-nav"><button type="button" class="anx-v-bt" onclick="anxVisorOutro(-1)" title="Documento anterior" aria-label="Documento anterior">‹</button><span id="anx-v-pos"></span><button type="button" class="anx-v-bt" onclick="anxVisorOutro(1)" title="Documento seguinte" aria-label="Documento seguinte">›</button></div>
+                    <div class="anx-v-zoom" id="anx-v-zoom"><button type="button" class="anx-v-bt" onclick="anxVisorZoom(-1)" title="Diminuir" aria-label="Diminuir">−</button><span id="anx-v-pct">100%</span><button type="button" class="anx-v-bt" onclick="anxVisorZoom(1)" title="Aumentar" aria-label="Aumentar">+</button></div>
+                <button type="button" class="anx-v-bt win-x" onclick="anxVisorFechar()" title="Fechar (Esc)" aria-label="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
                 <div class="anx-v-area" id="anx-v-area"></div>`;
             document.body.appendChild(el);
@@ -2923,10 +2970,15 @@
             window.addEventListener('resize', () => { if (!el.classList.contains('aberto') || !anxVisor.pdf) return; clearTimeout(t); t = setTimeout(anxVisorDesenhar, 250); });
             return el;
         }
-        async function anxVer(id) {
+        async function anxVer(id, lista) {
             const a = anexos.find(x => String(x.id) === String(id));
             if (!a) return;
             const el = anxVisorEl(), area = document.getElementById('anx-v-area');
+            anxVisor.id = String(id);
+            anxVisor.lista = (lista && lista.length) ? lista.map(String) : [String(id)];
+            const nl = anxVisor.lista.length, nav = document.getElementById('anx-v-nav');
+            nav.classList.toggle('on', nl > 1);
+            document.getElementById('anx-v-pos').textContent = nl > 1 ? (anxVisor.lista.indexOf(String(id)) + 1) + ' / ' + nl : '';
             const ver = ++anxVisor.ver;
             anxVisorLimpar();
             anxVisor.nome = a.nome;
@@ -4411,6 +4463,14 @@
             }
         }
 
+        // v30: botão "Limpar" ao lado da pesquisa dos Produtos
+        function limparPesquisaProdutos() {
+            const el = document.getElementById('search-product');
+            if (!el) return;
+            el.value = '';
+            renderProductsTable();
+            el.focus();
+        }
         async function deleteMovement(id) {
             const tipoSis = movSistemaTipo(movements.find(m => String(m.id) === String(id)));
             if (tipoSis === 'divisao') return anularDivisao(id);
@@ -5465,25 +5525,26 @@
             tbody.innerHTML = shownMovements.map((m, i) => `
                 <tr class="${i % 2 ? 'zebra' : ''} mov-row ${m.type === 'entrada' ? 'mov-in' : 'mov-out'} hover:bg-slate-50/80 transition">
                     <td class="py-3 px-4 text-slate-500 text-xs" data-label="Data">${formatDateTime(m.date)}</td>
-                    <td class="py-3 px-4" data-label="Tipo">
+                    <td class="py-3 px-4 mv-tipo" data-label="Tipo">
                         <span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-semibold ${m.type === 'entrada' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
                             <i data-lucide="${m.type === 'entrada' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-3 h-3"></i>
                             <span>${m.type === 'entrada' ? 'Entrada' : 'Saída'}</span>
                         </span>
                     </td>
                     <td class="py-3 px-4 font-medium text-slate-900" data-m="title">${productNameLink(m)}</td>
-                    <td class="py-3 px-4 font-mono text-xs font-semibold text-blue-700" data-label="Lote"><div>${loteLink(m)}${m.palete ? `<div class="font-sans text-[10px] font-medium text-slate-500">Palete ${esc(m.palete)}${movCones(m) != null ? ' · ' + conesTxt(movCones(m)) : ''}</div>` : ''}</div></td>
-                    <td class="py-3 px-4 text-center font-bold ${m.type === 'entrada' ? 'text-emerald-600' : 'text-rose-600'}" data-label="Qtd">
+                    <td class="py-3 px-4 font-mono text-xs font-semibold text-blue-700 mv-lote" data-label="Lote"><div>${loteLink(m)}${m.palete ? `<div class="font-sans text-[10px] font-medium text-slate-500">Palete ${esc(m.palete)}${movCones(m) != null ? ' · ' + conesTxt(movCones(m)) : ''}</div>` : ''}</div></td>
+                    <td class="py-3 px-4 text-center font-bold mv-qtd ${m.type === 'entrada' ? 'text-emerald-600' : 'text-rose-600'}" data-label="Qtd">
                         <div>${m.type === 'entrada' ? '+' : '-'}${formatKg(m.qty)}${totalHtml(m)}</div>
                     </td>
                     <td class="py-3 px-4 text-slate-700 text-xs font-medium" data-label="Entidade">${esc(m.entity_name || '-')}</td>
                     <td class="py-3 px-4 text-slate-500 text-xs" data-label="Observações" ${String(m.notes || '').trim() ? '' : 'data-m="off"'}>${esc(m.notes || '-')}</td>
-                    <td class="py-3 px-4 text-xs" data-label="Utilizador" ${m.created_by || m.updated_by ? '' : 'data-m="off"'}><div>${userCell(m)}</div></td>
+                    <td class="py-3 px-4 text-xs mv-user" data-label="Utilizador" ${m.created_by || m.updated_by ? '' : 'data-m="off"'}><div>${userCell(m)}</div></td>
                     <td class="py-3 px-4 text-center no-print sticky-col-right bg-white shadow-xs border-l border-slate-100" data-m="actions">
                         <div class="flex items-center justify-center space-x-1">
                             ${m.product_id ? historyBtn(`toggleMovHistory('${esc(m.id)}')`, openMovHistory.has(String(m.id)), 'Ver histórico deste lote') : ''}
                             <button onclick="abrirCalcMov('${esc(m.id)}')" title="Calculadora" aria-label="Calculadora" class="p-1.5 text-slate-400 hover:text-indigo-600 transition"><i data-lucide="calculator" class="w-4 h-4"></i></button>
                             ${anxBtn(m)}
+                            ${anxVerBtn(m)}
                             ${movSistemaTipo(m)
                                 ? `<span title="${esc(MOV_SISTEMA_EDITAR[movSistemaTipo(m)])}" aria-label="Movimento criado pela aplicação: não se edita" class="inline-flex p-1.5 text-slate-300 cursor-help"><i data-lucide="lock" class="w-4 h-4"></i></span>`
                                 : `<button onclick="openMovementModal('${esc(m.type)}', '${esc(m.id)}')" title="Editar Movimento" class="p-1.5 text-slate-400 hover:text-blue-600 transition"><i data-lucide="edit-3" class="w-4 h-4"></i></button>`}
@@ -7898,7 +7959,7 @@
                     <h3 id="calc-title" class="font-bold text-slate-900 text-sm">Calculadora</h3>
                     <p id="calc-sub" class="text-[11px] text-slate-500 break-words"></p>
                 </div>
-                <button type="button" onclick="calcFechar()" aria-label="Fechar calculadora" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1">&times;</button>
+                <button type="button" onclick="calcFechar()" aria-label="Fechar calculadora" title="Fechar" class="win-x"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div id="calc-chips" class="flex flex-wrap gap-1.5"></div>
             <div class="bg-slate-100 rounded-xl px-3 py-2 text-right">
