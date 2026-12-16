@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (v30)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v31)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -949,6 +949,53 @@
         .anx-pdf.vazio{visibility:hidden;cursor:default}
         .anx-v-nav{display:none;align-items:center;gap:.35rem;flex-shrink:0;font-size:.8rem;color:#c7cdf0}
         .anx-v-nav.on{display:inline-flex}
+
+        /* ===== v31: janela de confirmação antes de gravar ===== */
+        #cg-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 18, 40, .62); }
+        #cg-modal.hidden { display: none; }
+        #cg-modal .cg-caixa { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35); outline: none; }
+        #cg-modal .cg-topo { padding: 14px 20px; color: #fff; }
+        #cg-modal .cg-titulo { font-size: 22px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.15; }
+        #cg-modal .cg-sub { font-size: 13px; font-weight: 500; opacity: .92; margin-top: 2px; }
+        #cg-modal .cg-sub:empty { display: none; }
+        #cg-modal .cg-corpo { padding: 14px 20px 6px; overflow-y: auto; color: #1e293b; }
+        #cg-modal .cg-qtd { font-size: 34px; font-weight: 800; text-align: center; line-height: 1.1; margin: 2px 0 2px; font-variant-numeric: tabular-nums; }
+        #cg-modal .cg-qtd-nota { text-align: center; font-size: 13px; color: #475569; margin-bottom: 4px; }
+        #cg-modal .cg-stock { margin: 10px 0 4px; padding: 10px 12px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; text-align: center; }
+        #cg-modal .cg-stock-rot { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+        #cg-modal .cg-stock-val { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 18px; font-weight: 700; color: #334155; font-variant-numeric: tabular-nums; }
+        #cg-modal .cg-stock-val b { color: #94a3b8; }
+        #cg-modal .cg-stock-dep { color: #0f172a; font-size: 20px; }
+        #cg-modal .cg-linhas { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; margin: 12px 0 6px; font-size: 14px; }
+        #cg-modal .cg-linhas dt { color: #64748b; font-weight: 600; }
+        #cg-modal .cg-linhas dd { margin: 0; font-weight: 600; color: #0f172a; overflow-wrap: anywhere; }
+        #cg-modal .cg-mud-tit { margin-top: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+        #cg-modal .cg-mud { width: auto; min-width: 60%; border-collapse: collapse; margin: 4px 0 6px; font-size: 13.5px; }
+        #cg-modal .cg-mud th { text-align: left; font-weight: 600; color: #64748b; padding: 5px 16px 5px 0; vertical-align: top; white-space: nowrap; }
+        #cg-modal .cg-mud td { padding: 5px 4px; vertical-align: top; overflow-wrap: anywhere; }
+        #cg-modal .cg-mud tr + tr th, #cg-modal .cg-mud tr + tr td { border-top: 1px solid #eef0f6; }
+        #cg-modal .cg-antes { color: #94a3b8; text-decoration: line-through; }
+        #cg-modal .cg-seta { color: #94a3b8; width: 1%; }
+        #cg-modal .cg-depois { color: #0f172a; font-weight: 700; }
+        #cg-modal .cg-nada, #cg-modal .cg-texto { font-size: 14px; color: #334155; margin: 10px 0 6px; }
+        #cg-modal .cg-avisos { margin: 12px 0 6px; padding: 10px 12px; background: #fef9c3; border: 2px solid #facc15; border-radius: 12px; }
+        #cg-modal .cg-aviso { font-size: 13.5px; font-weight: 600; color: #713f12; }
+        #cg-modal .cg-aviso + .cg-aviso { margin-top: 6px; }
+        #cg-modal .cg-aviso-p { font-size: 12px; color: #854d0e; margin-top: 6px; }
+        #cg-modal .cg-botoes { display: flex; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid #eef0f6; }
+        #cg-modal .cg-bt { flex: 1; min-height: 48px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 700; color: #fff; cursor: pointer; }
+        #cg-modal .cg-nao { background: #dc2626; }
+        #cg-modal .cg-nao:hover { background: #b91c1c; }
+        #cg-modal .cg-sim { background: #16a34a; }
+        #cg-modal .cg-sim:hover { background: #15803d; }
+        #cg-modal .cg-bt:focus-visible { outline: 3px solid #1e1b4b; outline-offset: 2px; }
+        @media (max-width: 520px) {
+            #cg-modal { align-items: flex-end; padding: 0; }
+            #cg-modal .cg-caixa { max-width: none; max-height: 92vh; border-radius: 18px 18px 0 0; }
+            #cg-modal .cg-qtd { font-size: 30px; }
+            #cg-modal .cg-botoes { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+            #cg-modal .cg-bt { min-height: 54px; font-size: 17px; }
+        }
         /* v30: Movimentos (Fios, computador) — Tipo, Lote e Qtd só com a largura do conteúdo; o espaço que sobra vai para Produto, Entidade, Observações e Utilizador */
         @media screen and (min-width: 768px) {
             #movements-table th.mv-tipo, #movements-table td.mv-tipo { width: 1%; white-space: nowrap; text-align: center; padding-left: 10px; padding-right: 10px; }
@@ -1063,7 +1110,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v30</span>
+                <span class="app-ver" title="Versão da app">v31</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
@@ -2235,7 +2282,7 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        const APP_VERSION = 'v30';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v31';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -3952,6 +3999,34 @@
             if (Number.isNaN(lerCones(document.getElementById('lot-sempalete-cones').value))) { setFieldError('lot-sempalete-cones', 'Indique um número inteiro de cones.'); return; }
             if (!(qty >= 0)) { setFieldError('lot-qty', 'Indique uma quantidade válida.'); return; }
             if (!dest && document.getElementById('lot-move-search').value.trim()) { setFieldError('lot-move-product', 'Pesquisou um produto de destino mas não o escolheu na lista. Escolha-o, ou apague a pesquisa para manter o lote neste produto.'); return; }
+            {   // v31: confirmação (só quando alguma coisa muda)
+                const mud = [];
+                if (code !== lot.lote) mud.push(['Código do lote', lot.lote, code]);
+                const qtyMuda = Math.abs(qty - Number(lot.qty)) > 0.0005;
+                if (qtyMuda) mud.push(['Stock (kg)', formatKg(lot.qty), formatKg(qty)]);
+                const loc0 = getLocInputs('lot');
+                if (loc0 !== (lot.location || '')) mud.push(['Localização', lot.location || '', loc0]);
+                const sup0 = document.getElementById('lot-supplier').value;
+                if (sup0 !== lotSupplier(lot)) mud.push(['Fornecedor', lotSupplier(lot) || '', sup0 || '(sem fornecedor)']);
+                const notas0 = document.getElementById('lot-notes').value.trim();
+                if (notas0 !== String(lot.notes || '').trim()) mud.push(['Notas', lot.notes || '', notas0]);
+                if (dest) { const pd = products.find(x => String(x.id) === String(dest)), po = products.find(x => String(x.id) === String(lot.product_id)); mud.push(['Artigo', po ? po.name : '', pd ? pd.name : dest]); }
+                const nomePal0 = document.getElementById('lot-sempalete-nome').value.trim();
+                if (nomePal0 && !document.getElementById('lot-sempalete-wrap').classList.contains('hidden')) mud.push(['Palete nova', '', nomePal0]);
+                if (mud.length) {
+                    const avisos = [];
+                    const antes = Number(lot.qty) || 0;
+                    if (qtyMuda && antes > 0.005 && Math.abs(qty - antes) > antes * 0.5) avisos.push(`O stock do lote muda ${Math.round(Math.abs(qty - antes) / antes * 100)}%.`);
+                    if (qtyMuda && antes > 0.005 && qty >= antes * 9.5) avisos.push('O novo stock é cerca de ' + Math.round(qty / antes) + '× o atual. A vírgula está no sítio certo?');
+                    if (code !== lot.lote) { const par = lots.filter(l => l.id !== lot.id && String(l.product_id) === String(lot.product_id) && (cgParecido(l.lote, code) || String(l.lote).toLowerCase() === code.toLowerCase())).slice(0, 3).map(l => l.lote); if (par.length) avisos.push(`Este artigo já tem ${par.length > 1 ? 'os lotes' : 'o lote'} ${par.join(', ')} — muito parecido com ${code}.`); }
+                    const ok = await confirmarGravacao({
+                        tipo: qtyMuda ? 'acerto' : 'alterar', titulo: 'Alterar lote', subtitulo: `Lote ${lot.lote}`,
+                        stock: qtyMuda ? { rotulo: 'Stock do lote', antes: formatKg(antes), depois: formatKg(qty) } : null,
+                        mudancas: mud, avisos
+                    });
+                    if (!ok) return;
+                }
+            }
 
             const btn = document.getElementById('lot-submit-btn');
             btn.disabled = true;
@@ -4188,6 +4263,39 @@
             const productData = { sku, barcode, name, category, min, cost, price, location, notes };
 
             const oldProduct = id ? products.find(p => p.id === id) : null;
+            {   // v31: confirmação
+                const avisos = [];
+                const nomeN = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+                const outros = products.filter(p => !id || String(p.id) !== String(id));
+                if (!id || (oldProduct && oldProduct.name !== name)) {
+                    const igual = outros.find(p => String(p.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === nomeN);
+                    const par = igual ? [] : outros.filter(p => cgParecido(String(p.name || '').replace(/\s+/g, ' '), String(name || '').replace(/\s+/g, ' '))).slice(0, 2);
+                    if (igual) avisos.push(`Já existe um artigo com esta descrição: ${igual.sku || ''} · ${igual.name}${igual.archived ? ' (arquivado)' : ''}.`);
+                    else if (par.length) avisos.push(`Há ${par.length > 1 ? 'artigos' : 'um artigo'} com descrição muito parecida: ${par.map(p => (p.sku || '') + ' · ' + p.name).join('; ')}.`);
+                }
+                const mudouPreco = (k, v) => !oldProduct || Math.abs((Number(oldProduct[k]) || 0) - v) > 0.0001;
+                if (mudouPreco('cost', cost)) avisos.push(cgAvisoQtd(cost, outros.map(p => Number(p.cost) || 0), v => v.toFixed(2).replace('.', ',') + ' €/kg', 'O preço de custo é'));
+                if (mudouPreco('price', price)) avisos.push(cgAvisoQtd(price, outros.map(p => Number(p.price) || 0), v => v.toFixed(2).replace('.', ',') + ' €/kg', 'O preço de venda é'));
+                if (price > 0 && cost > 0 && price < cost && (mudouPreco('cost', cost) || mudouPreco('price', price))) avisos.push('O preço de venda é mais baixo do que o de custo.');
+                const eur = v => (Number(v) || 0).toFixed(2).replace('.', ',') + ' €';
+                let o;
+                if (!id) o = {
+                    tipo: 'novo', titulo: 'Novo artigo', subtitulo: 'Confira os dados antes de criar',
+                    linhas: [['SKU', sku], ['Cód. barras', barcode], ['Categoria', category], ['Descrição', name], ['Stock mínimo', formatKg(min)], ['Preço custo/kg', eur(cost)], ['Preço venda/kg', eur(price)], ['Localização', location], ['Observações', notes]],
+                    avisos, okTxt: 'Confirmar e criar'
+                };
+                else if (oldProduct) {
+                    const mud = [];
+                    const dif = (k, a, b) => { if (String(a ?? '').trim() !== String(b ?? '').trim()) mud.push([k, a, b]); };
+                    dif('SKU', oldProduct.sku, sku); dif('Cód. barras', oldProduct.barcode, barcode); dif('Categoria', oldProduct.category, category); dif('Descrição', oldProduct.name, name);
+                    if (Math.abs((Number(oldProduct.min) || 0) - min) > 0.0005) mud.push(['Stock mínimo', formatKg(oldProduct.min || 0), formatKg(min)]);
+                    if (mudouPreco('cost', cost)) mud.push(['Preço custo/kg', eur(oldProduct.cost), eur(cost)]);
+                    if (mudouPreco('price', price)) mud.push(['Preço venda/kg', eur(oldProduct.price), eur(price)]);
+                    dif('Localização', oldProduct.location, location); dif('Observações', oldProduct.notes, notes);
+                    if (mud.length) o = { tipo: 'alterar', titulo: 'Alterar artigo', subtitulo: `${oldProduct.sku || ''} · ${oldProduct.name}`, mudancas: mud, avisos };
+                }
+                if (o && !(await confirmarGravacao(o))) return;
+            }
             if (id) {
                 const { error } = await db.from('products').update(productData).eq('id', id);
                 if (error) { showProductError(error, 'Erro a atualizar produto'); return; }
@@ -4423,6 +4531,59 @@
                     }
                 }
             }
+            // v31: confirmação com o resumo do que vai ser gravado
+            {
+                const lotC = lots.find(l => String(l.product_id) === String(product_id) && String(l.lote || '').trim().toLowerCase() === loteKey);
+                const antesLote = lotC ? (Number(lotC.qty) || 0) : 0;
+                const sinal = type === 'entrada' ? 1 : -1;
+                const tot = Math.round((editId ? qty : rows.reduce((t, r) => t + (Number(r.qty) || 0), 0)) * 1000) / 1000;
+                const old = editId ? movements.find(x => String(x.id) === String(editId)) : null;
+                const mesmoLote = old && String(old.product_id) === String(product_id) && String(old.lote || '').trim().toLowerCase() === loteKey;
+                const depoisLote = Math.round((antesLote - (mesmoLote ? cgEfeito(old) : 0) + sinal * tot) * 1000) / 1000;
+                const avisos = [];
+                if (depoisLote < -0.005) avisos.push(`Fica negativo: o lote só tem ${formatKg(antesLote)}.`);
+                else if (sinal < 0 && depoisLote > 0.005 && antesLote > 0 && depoisLote < antesLote * 0.05) avisos.push(`O lote fica só com ${formatKg(depoisLote)}.`);
+                avisos.push(cgAvisoQtd(tot, cgHabituais(product_id, type), formatKg, type === 'entrada' ? 'Esta entrada é' : 'Esta saída é'));
+                if (!editId && !lotExisted) {
+                    const par = lots.filter(l => String(l.product_id) === String(product_id) && cgParecido(l.lote, lote)).slice(0, 3).map(l => l.lote);
+                    if (par.length) avisos.push(`O lote ${lote} é novo, mas este artigo já tem ${par.length > 1 ? 'os lotes' : 'o lote'} ${par.join(', ')} — muito parecido. Não será o mesmo?`);
+                }
+                const pals = rows.filter(r => r.palete).map(r => `${r.palete} (${formatKg(r.qty)})`);
+                const o = {
+                    tipo: editId ? 'alterar' : (devolucaoAberta ? 'devolucao' : type),
+                    titulo: editId ? 'Alterar movimento' : (devolucaoAberta ? 'Devolução' : (type === 'entrada' ? 'Entrada' : 'Saída')),
+                    subtitulo: (!editId && !lotExisted) ? `Cria o lote novo ${lote}` : '',
+                    qtd: (sinal > 0 ? '+' : '−') + formatKg(tot),
+                    stock: { rotulo: `Stock do lote ${lote}`, antes: lotC ? formatKg(antesLote) : 'lote novo (0,00 kg)', depois: formatKg(depoisLote) },
+                    linhas: [
+                        ['Artigo', targetProduct.name],
+                        ['Lote', lote + (!lotExisted ? ' (novo)' : '')],
+                        ['Palete', pals.length ? pals.join(', ') : ''],
+                        ['Cones', (palete && cones != null) ? conesTxt(cones) : ''],
+                        [type === 'entrada' ? (devolucaoAberta ? 'Devolvido por' : 'Fornecedor / origem') : 'Cliente / destino', entity_name],
+                        ['Data', cgDataTxt(date)],
+                        ['Localização do lote', lotLocalNovo],
+                        ['Observações', notes]
+                    ],
+                    avisos
+                };
+                if (editId && old) {
+                    o.qtdNota = `antes: ${(old.type === 'entrada' ? '+' : '−') + formatKg(old.qty)}`;
+                    const mud = [];
+                    const dif = (k, a, b) => { if (String(a ?? '').trim() !== String(b ?? '').trim()) mud.push([k, a, b]); };
+                    dif('Tipo', old.type === 'entrada' ? 'Entrada' : 'Saída', type === 'entrada' ? 'Entrada' : 'Saída');
+                    dif('Artigo', old.product_name, targetProduct.name);
+                    dif('Lote', old.lote, lote);
+                    if (Math.abs((Number(old.qty) || 0) - qty) > 0.0005) mud.push(['Quantidade', formatKg(old.qty), formatKg(qty)]);
+                    dif('Entidade', old.entity_name, entity_name);
+                    dif('Palete', old.palete, palete);
+                    dif('Observações', old.notes, notes);
+                    { const d0 = new Date(old.date), d1 = new Date(date); if (!isNaN(d0) && !isNaN(d1) && Math.abs(d0 - d1) >= 60000) mud.push(['Data', cgDataTxt(old.date), cgDataTxt(date)]); }
+                    o.mudancas = mud;
+                    if (!mesmoLote && old) o.stock.rotulo = `Stock do lote ${lote} (o lote ${old.lote} perde ${cgSinal(cgEfeito(old))})`;
+                }
+                if (!(await confirmarGravacao(o))) { btn.disabled = false; return; }
+            }
             const { data: savedRows, error } = editId
                 ? await db.from('movements').update(row).eq('id', editId).select()
                 : await db.from('movements').insert(rows).select();
@@ -4463,6 +4624,119 @@
             }
         }
 
+        // ===== v31: janela de confirmação antes de gravar (Fios e Malhas) =====
+        // confirmarGravacao({ tipo, titulo, subtitulo, linhas:[[rótulo, valor]], qtd, qtdNota, stock:{rotulo, antes, depois}, mudancas:[[rótulo, antes, depois]], avisos:[], okTxt })
+        // devolve uma Promise: true = gravar, false = cancelar (volta ao formulário com tudo preenchido)
+        const CG_CORES = { entrada: '#059669', saida: '#e11d48', devolucao: '#ea580c', acerto: '#ea580c', alterar: '#ea580c', novo: '#4f46e5', apagar: '#e11d48' };
+        let cgAberta = null;
+        function cgEl() {
+            let el = document.getElementById('cg-modal');
+            if (el) return el;
+            el = document.createElement('div');
+            el.id = 'cg-modal';
+            el.className = 'hidden';
+            el.setAttribute('role', 'dialog');
+            el.setAttribute('aria-modal', 'true');
+            el.setAttribute('aria-labelledby', 'cg-titulo');
+            el.innerHTML = `<div class="cg-caixa" tabindex="-1">
+                <div class="cg-topo" id="cg-topo"><div class="cg-titulo" id="cg-titulo"></div><div class="cg-sub" id="cg-sub"></div></div>
+                <div class="cg-corpo" id="cg-corpo"></div>
+                <div class="cg-botoes">
+                    <button type="button" class="cg-bt cg-nao" id="cg-nao">✖&nbsp; Cancelar</button>
+                    <button type="button" class="cg-bt cg-sim" id="cg-sim">✔&nbsp; Confirmar e gravar</button>
+                </div>
+            </div>`;
+            document.body.appendChild(el);
+            el.querySelector('#cg-nao').addEventListener('click', () => cgFechar(false));
+            el.querySelector('#cg-sim').addEventListener('click', () => cgFechar(true));
+            // Enquanto a janela está aberta, as teclas são só dela (o Esc não fecha o formulário por baixo)
+            window.addEventListener('keydown', e => {
+                if (!cgAberta) return;
+                if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cgFechar(false); }
+                else if (e.key === 'Enter') {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    if (document.activeElement && document.activeElement.id === 'cg-nao') { cgFechar(false); return; }
+                    if (Date.now() - cgAberta.t0 >= 500) cgFechar(true);   // Enter dado à pressa não grava
+                } else if (e.key !== 'Tab') e.stopImmediatePropagation();
+            }, true);
+            return el;
+        }
+        function cgFechar(ok) {
+            if (!cgAberta) return;
+            const r = cgAberta.resolve;
+            cgAberta = null;
+            document.getElementById('cg-modal').classList.add('hidden');
+            r(!!ok);
+        }
+        function confirmarGravacao(o) {
+            o = o || {};
+            const el = cgEl();
+            if (cgAberta) cgFechar(false);
+            const cor = CG_CORES[o.tipo] || '#4f46e5';
+            const e = s => esc(s == null ? '' : String(s));
+            el.querySelector('#cg-topo').style.background = cor;
+            el.querySelector('#cg-titulo').textContent = o.titulo || 'Confirmar';
+            el.querySelector('#cg-sub').textContent = o.subtitulo || '';
+            let h = '';
+            if (o.qtd) h += `<div class="cg-qtd" style="color:${cor}">${e(o.qtd)}</div>${o.qtdNota ? `<div class="cg-qtd-nota">${e(o.qtdNota)}</div>` : ''}`;
+            if (o.stock) h += `<div class="cg-stock"><div class="cg-stock-rot">${e(o.stock.rotulo || 'Stock')}</div><div class="cg-stock-val"><span>${e(o.stock.antes)}</span><b>→</b><span class="cg-stock-dep">${e(o.stock.depois)}</span></div></div>`;
+            const linhas = (o.linhas || []).filter(x => x && x[1] != null && String(x[1]).trim() !== '');
+            if (linhas.length) h += `<dl class="cg-linhas">${linhas.map(([k, v]) => `<dt>${e(k)}</dt><dd>${e(v)}</dd>`).join('')}</dl>`;
+            const mud = (o.mudancas || []).filter(Boolean);
+            if (mud.length) h += `<div class="cg-mud-tit">O que muda</div><table class="cg-mud">${mud.map(([k, a, d]) => `<tr><th>${e(k)}</th><td class="cg-antes">${e(a === '' || a == null ? '—' : a)}</td><td class="cg-seta">→</td><td class="cg-depois">${e(d === '' || d == null ? '—' : d)}</td></tr>`).join('')}</table>`;
+            if (o.tipo !== 'apagar' && o.semMudancas) h += `<p class="cg-nada">${e(o.semMudancas)}</p>`;
+            const av = (o.avisos || []).filter(Boolean);
+            if (av.length) h += `<div class="cg-avisos">${av.map(a => `<div class="cg-aviso">⚠️ ${e(a)}</div>`).join('')}<div class="cg-aviso-p">Confira antes de gravar.</div></div>`;
+            if (o.texto) h += `<p class="cg-texto">${e(o.texto)}</p>`;
+            el.querySelector('#cg-corpo').innerHTML = h;
+            el.querySelector('#cg-sim').innerHTML = '✔&nbsp; ' + e(o.okTxt || 'Confirmar e gravar');
+            el.classList.remove('hidden');
+            el.querySelector('.cg-corpo').scrollTop = 0;
+            return new Promise(resolve => {
+                cgAberta = { resolve, t0: Date.now() };
+                (av.length ? el.querySelector('#cg-nao') : el.querySelector('.cg-caixa')).focus();
+            });
+        }
+        // Parecidos: diferença de 1 letra/algarismo, ou um contém o outro com 1–2 caracteres a mais/menos
+        function cgParecido(a, b) {
+            a = String(a || '').trim().toLowerCase(); b = String(b || '').trim().toLowerCase();
+            if (!a || !b || a === b) return false;
+            if (Math.abs(a.length - b.length) > 2) return false;
+            if (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))) return true;
+            if (Math.abs(a.length - b.length) > 1) return false;
+            let i = 0, j = 0, dif = 0;
+            while (i < a.length && j < b.length) {
+                if (a[i] === b[j]) { i++; j++; continue; }
+                if (++dif > 1) return false;
+                if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+            }
+            return dif + (a.length - i) + (b.length - j) <= 1;
+        }
+        function cgMediana(v) {
+            const a = v.filter(x => x > 0).sort((x, y) => x - y);
+            if (!a.length) return 0;
+            const m = Math.floor(a.length / 2);
+            return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+        }
+        // Quantidade fora do normal face aos valores habituais (pelo menos 3 valores para comparar)
+        function cgAvisoQtd(qtd, habituais, unidade, oque) {
+            if (!(qtd > 0) || habituais.filter(x => x > 0).length < 3) return '';
+            const med = cgMediana(habituais);
+            if (!(med > 0)) return '';
+            const f = qtd / med;
+            if (f >= 3) return `${oque} ${f >= 9.5 ? 'cerca de ' + Math.round(f) + '×' : Math.round(f * 10) / 10 + '×'} maior do que o habitual (normalmente ${unidade(med)}).${f >= 9.5 ? ' A vírgula está no sítio certo?' : ''}`;
+            if (f <= 0.105) return `${oque} cerca de ${Math.round(1 / f)}× menor do que o habitual (normalmente ${unidade(med)}). A vírgula está no sítio certo?`;
+            return '';
+        }
+
+        // v31: dados para a confirmação dos movimentos dos Fios
+        const cgEfeito = m => (m.type === 'entrada' ? 1 : -1) * (Number(m.qty) || 0);
+        const cgSinal = v => (v > 0 ? '+' : v < 0 ? '−' : '') + formatKg(Math.abs(v));
+        function cgHabituais(product_id, type) {
+            return movements.filter(m => String(m.product_id) === String(product_id) && m.type === type && !isAcerto(m) && !movSistemaTipo(m)).slice(0, 300).map(m => Number(m.qty) || 0);
+        }
+        function cgDataTxt(d) { try { return d ? formatDateTime(d) : ''; } catch (e) { return String(d || ''); } }
+
         // v30: botão "Limpar" ao lado da pesquisa dos Produtos
         function limparPesquisaProdutos() {
             const el = document.getElementById('search-product');
@@ -4475,7 +4749,21 @@
             const tipoSis = movSistemaTipo(movements.find(m => String(m.id) === String(id)));
             if (tipoSis === 'divisao') return anularDivisao(id);
             if (tipoSis === 'identificacao') { showToast('Este movimento identifica uma palete a partir de stock que já existia. Para o desfazer, use “Eliminar palete (engano)” na lista de paletes do lote.', 'error'); return; }
-            if (!confirm('Tem a certeza de que deseja eliminar este movimento? O stock do produto será corrigido automaticamente.')) return;
+            {
+                const m = movements.find(x => String(x.id) === String(id));
+                const lotC = m && lots.find(l => String(l.product_id) === String(m.product_id) && String(l.lote || '').trim().toLowerCase() === String(m.lote || '').trim().toLowerCase());
+                const antesLote = lotC ? (Number(lotC.qty) || 0) : null;
+                const depoisLote = antesLote == null ? null : Math.round((antesLote - cgEfeito(m)) * 1000) / 1000;
+                const ok = await confirmarGravacao(!m ? { tipo: 'apagar', titulo: 'Apagar movimento', texto: 'O stock do produto será corrigido automaticamente.', okTxt: 'Sim, apagar' } : {
+                    tipo: 'apagar', titulo: 'Apagar movimento', subtitulo: `${m.type === 'entrada' ? 'Entrada' : 'Saída'} de ${cgDataTxt(m.date)} · o stock é corrigido automaticamente`,
+                    qtd: (m.type === 'entrada' ? '+' : '−') + formatKg(m.qty), qtdNota: 'este movimento deixa de contar',
+                    stock: antesLote == null ? null : { rotulo: `Stock do lote ${m.lote}`, antes: formatKg(antesLote), depois: formatKg(depoisLote) },
+                    linhas: [['Artigo', m.product_name], ['Lote', m.lote], ['Palete', m.palete], ['Entidade', m.entity_name], ['Observações', m.notes]],
+                    avisos: [depoisLote != null && depoisLote < -0.005 ? 'O lote ficaria negativo: a base de dados pode recusar.' : ''],
+                    okTxt: 'Sim, apagar'
+                });
+                if (!ok) return;
+            }
 
             const { error } = await db.from('movements').delete().eq('id', id);
             if (error) { showToast(friendlyDbError(error), 'error'); return; }
@@ -6842,6 +7130,23 @@
             });
             if (!rows.length) { closeAcertoLote(); showToast('Nada a acertar.'); return; }
             rows.sort((a, b) => (a.type === 'entrada' ? 0 : 1) - (b.type === 'entrada' ? 0 : 1));   // entradas primeiro: o stock nunca fica negativo pelo caminho
+            {   // v31: confirmação
+                const antes = Number(l.qty) || 0;
+                const depois = Math.round(vals.reduce((t, x) => t + x.real, 0) * 1000) / 1000;
+                const dif = Math.round((depois - antes) * 1000) / 1000;
+                const avisos = [];
+                if (antes > 0.005 && Math.abs(dif) > antes * 0.5) avisos.push(`O stock do lote muda ${Math.round(Math.abs(dif) / antes * 100)}% (${cgSinal(dif)}).`);
+                vals.forEach(x => { if (x.mostra > 0.005 && x.real >= x.mostra * 9.5) avisos.push(`${x.label}: ${formatKg(x.real)} é cerca de ${Math.round(x.real / x.mostra)}× o que está na app. A vírgula está no sítio certo?`); });
+                const ok = await confirmarGravacao({
+                    tipo: 'acerto', titulo: 'Acerto do lote', subtitulo: `${p ? p.name + ' · ' : ''}lote ${l.lote}`,
+                    qtd: Math.abs(dif) > 0.0005 ? cgSinal(dif) : 'Stock igual', qtdNota: Math.abs(dif) > 0.0005 ? 'diferença no stock do lote' : 'só muda a repartição pelas paletes',
+                    stock: { rotulo: `Stock do lote ${l.lote}`, antes: formatKg(antes), depois: formatKg(depois) },
+                    mudancas: vals.filter(x => Math.abs(x.real - x.mostra) > 0.0005).map(x => [x.label, formatKg(x.mostra), formatKg(x.real)]),
+                    linhas: [['Movimentos', `${rows.length} movimento(s) de acerto`]],
+                    avisos
+                });
+                if (!ok) return;
+            }
             const btn = document.getElementById('acerto-btn'); btn.disabled = true;
             const { data, error } = await db.from('movements').insert(rows).select();
             btn.disabled = false;
@@ -7538,6 +7843,22 @@
                 const saidas = doPal.filter(m => m.type !== 'entrada').reduce((t, m) => t + (movCones(m) || 0), 0);
                 conesPrimeira = conesNovo + saidas - outrasEnt;
                 if (conesPrimeira < 0) { setFieldError('pal-cones', 'Este número não bate com os cones já registados nas entradas e saídas desta palete.'); return; }
+            }
+            if (mudaPeso) {   // v31: mudar o peso da palete mexe no stock → confirmação
+                const antesL = Number(lot.qty) || 0, depoisL = Math.round((antesL + difPeso) * 1000) / 1000;
+                const mud = [['Peso da palete', formatKg(pal.saldo), formatKg(pesoNovo)]];
+                if (mudaLocal) mud.push(['Localização', atual, nova]);
+                if (mudaCones) mud.push(['Cones', pal.cones != null ? conesTxt(pal.cones) : '', conesNovo != null ? conesTxt(conesNovo) : '']);
+                const avisos = [];
+                if (pal.saldo > 0.005 && (pesoNovo >= pal.saldo * 9.5 || pesoNovo <= pal.saldo * 0.105)) avisos.push(`O peso novo é muito diferente do atual (${formatKg(pal.saldo)}). A vírgula está no sítio certo?`);
+                else if (pal.saldo > 0.005 && Math.abs(difPeso) > pal.saldo * 0.5) avisos.push(`O peso da palete muda ${Math.round(Math.abs(difPeso) / pal.saldo * 100)}%.`);
+                const ok = await confirmarGravacao({
+                    tipo: 'acerto', titulo: 'Acerto de peso', subtitulo: `Palete ${pal.name} · lote ${lot.lote}`,
+                    qtd: cgSinal(difPeso), qtdNota: 'registado como acerto de inventário',
+                    stock: { rotulo: `Stock do lote ${lot.lote}`, antes: formatKg(antesL), depois: formatKg(depoisL) },
+                    mudancas: mud, avisos
+                });
+                if (!ok) return;
             }
             const btn = document.getElementById('pal-loc-save'); btn.disabled = true;
             let data = [], error = null, res;
