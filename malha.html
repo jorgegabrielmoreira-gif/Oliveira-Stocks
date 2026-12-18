@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v31)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v32)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -964,6 +964,11 @@
         .anx-v-nav{display:none;align-items:center;gap:.35rem;flex-shrink:0;font-size:.8rem;color:#c7cdf0}
         .anx-v-nav.on{display:inline-flex}
 
+        /* v32: Movimentos (computador) — Utilizador sempre com o nome inteiro, sem ficar tapado pela coluna Ações */
+        @media screen and (min-width: 768px) {
+            table.mov-tbl th.mv-user, table.mov-tbl td.mv-user { width: 1%; white-space: nowrap; }
+            table.mov-tbl td.mv-peso { white-space: nowrap; }   /* "+400,00 kg" numa só linha */
+        }
         /* ===== v31: janela de confirmação antes de gravar ===== */
         #cg-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 18, 40, .62); }
         #cg-modal.hidden { display: none; }
@@ -1114,7 +1119,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v31</span>
+                <span class="app-ver" title="Versão da app">v32</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1505,8 +1510,8 @@
                                 <th class="py-3 px-4">Tear</th>
                                 <th class="py-3 px-4">Entidade</th>
                                 <th class="py-3 px-4 text-center">Rolos</th>
-                                <th class="py-3 px-4 text-center">Peso Líq. (kg)</th>
-                                <th class="py-3 px-4">Utilizador</th>
+                                <th class="py-3 px-4 text-center mv-peso">Peso Líq. (kg)</th>
+                                <th class="py-3 px-4 mv-user">Utilizador</th>
                                 <th class="py-3 px-4 text-center no-print sticky-col-right bg-slate-100 shadow-md min-w-[90px]">Ações</th>
                             </tr>
                         </thead>
@@ -2166,7 +2171,7 @@
     </script>
 
     <script>
-        const APP_VERSION = 'v31';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v32';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -5344,8 +5349,8 @@
                     <td class="py-3 px-4 font-medium" data-label="Tear">${esc(m.tear || '-')}</td>
                     <td class="py-3 px-4 text-xs text-slate-600" data-label="Entidade"><div>${esc(m.entity_name || '-')}${obsHtml(m)}</div></td>
                     <td class="py-3 px-4 text-center font-bold" data-label="Rolos">${m.rolos}</td>
-                    <td class="py-3 px-4 text-center font-bold ${movPositivo(m) ? 'text-emerald-600' : 'text-rose-600'}" data-label="Peso líq.">${movPositivo(m) ? '+' : '-'}${esc(formatKg(m.peso))}</td>
-                    <td class="py-3 px-4 text-xs" data-label="Utilizador">${userCell(m)}</td>
+                    <td class="py-3 px-4 text-center font-bold mv-peso ${movPositivo(m) ? 'text-emerald-600' : 'text-rose-600'}" data-label="Peso líq.">${movPositivo(m) ? '+' : '-'}${esc(formatKg(m.peso))}</td>
+                    <td class="py-3 px-4 text-xs mv-user" data-label="Utilizador">${userCell(m)}</td>
                     <td data-m="actions" class="py-3 px-4 text-center no-print sticky-col-right bg-white shadow-xs border-l border-slate-100">
                         <div class="flex items-center justify-center space-x-1">
                             <button onclick="abrirCalcMov('${esc(m.id)}')" title="Calculadora" aria-label="Calculadora" class="p-1.5 text-slate-400 hover:text-indigo-600 transition"><i data-lucide="calculator" class="w-4 h-4"></i></button>

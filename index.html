@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (v31)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v32)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -1001,7 +1001,11 @@
             #movements-table th.mv-tipo, #movements-table td.mv-tipo { width: 1%; white-space: nowrap; text-align: center; padding-left: 10px; padding-right: 10px; }
             #movements-table th.mv-lote, #movements-table td.mv-lote { width: 1%; white-space: nowrap; padding-right: 10px; }
             #movements-table th.mv-qtd, #movements-table td.mv-qtd { width: 1%; white-space: nowrap; padding-left: 10px; }
-            #movements-table th.mv-user, #movements-table td.mv-user { min-width: 110px; }
+            /* v32: Utilizador sempre com o nome inteiro (o min-width não funciona em células de tabela; a coluna Ações fixa à direita tapava o nome) */
+            #movements-table th.mv-user, #movements-table td.mv-user { width: 1%; white-space: nowrap; }
+            /* v32: menos espaço lateral nas células, para a tabela caber sem ir para baixo da coluna Ações */
+            #movements-table > thead > tr > th, #movements-table > tbody > tr.mov-row > td { padding-left: 10px; padding-right: 10px; }
+            #movements-table td.mv-obs { overflow-wrap: anywhere; }
         }
         .anx-v-desc span{font-size:.78rem}
         .anx-v-zoom{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
@@ -1110,7 +1114,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v31</span>
+                <span class="app-ver" title="Versão da app">v32</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
@@ -2282,7 +2286,7 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        const APP_VERSION = 'v31';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v32';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -5825,7 +5829,7 @@
                         <div>${m.type === 'entrada' ? '+' : '-'}${formatKg(m.qty)}${totalHtml(m)}</div>
                     </td>
                     <td class="py-3 px-4 text-slate-700 text-xs font-medium" data-label="Entidade">${esc(m.entity_name || '-')}</td>
-                    <td class="py-3 px-4 text-slate-500 text-xs" data-label="Observações" ${String(m.notes || '').trim() ? '' : 'data-m="off"'}>${esc(m.notes || '-')}</td>
+                    <td class="py-3 px-4 text-slate-500 text-xs mv-obs" data-label="Observações" ${String(m.notes || '').trim() ? '' : 'data-m="off"'}>${esc(m.notes || '-')}</td>
                     <td class="py-3 px-4 text-xs mv-user" data-label="Utilizador" ${m.created_by || m.updated_by ? '' : 'data-m="off"'}><div>${userCell(m)}</div></td>
                     <td class="py-3 px-4 text-center no-print sticky-col-right bg-white shadow-xs border-l border-slate-100" data-m="actions">
                         <div class="flex items-center justify-center space-x-1">
