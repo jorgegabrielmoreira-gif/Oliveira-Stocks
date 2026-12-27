@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Stock (v32)</title>
+    <title>Oliveira & Gonçalves - Gestão de Stock (v34)</title>
     <!-- Ícone do separador (favicon): o mesmo logótipo do cabeçalho -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -1018,6 +1018,64 @@
         @media (max-width:640px){.anx-v-desc span{display:none}.anx-v-zoom span{min-width:2.2rem}}
         @media (max-width:640px){.anx-item{flex-wrap:wrap}.anx-acoes{width:100%;justify-content:flex-end}}
     </style>
+    <style id="cons-estilos">
+        /* v33: janelas de consulta (lote / produto / artigo) por cima do ecrã onde se está */
+        .cons-bg { position: fixed; inset: 0; z-index: 45; background: rgba(15,18,40,.55); display: flex; align-items: center; justify-content: center; padding: 20px; touch-action: none; }
+        .cons-bg + .cons-bg { background: rgba(15,18,40,.32); }
+        .cons-cx { position: relative; width: 100%; max-width: 1060px; max-height: calc(100vh - 72px); display: flex; flex-direction: column; background: #fff; border: 2px solid #4f46e5; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 45px rgba(15,18,40,.35); outline: none; touch-action: auto; }
+        .cons-topo { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; background: #eef2ff; border-bottom: 1px solid #c7d2fe; flex-shrink: 0; }
+        .cons-tit { flex: 1; min-width: 0; }
+        .cons-rot { font-size: 11px; font-weight: 700; color: #4f46e5; }
+        .cons-tit h3 { margin: 0; font-size: 18px; font-weight: 800; color: #1e1b4b; line-height: 1.25; overflow-wrap: anywhere; }
+        .cons-sub { font-size: 13px; font-weight: 600; color: #475569; overflow-wrap: anywhere; }
+        .cons-todas { flex-shrink: 0; min-height: 30px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: #3730a3; background: #fff; border: 1.5px solid #a5b4fc; border-radius: 6px; cursor: pointer; }
+        .cons-todas:hover { background: #e0e7ff; }
+        .cons-corpo { padding: 14px 18px 18px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .cons-ac { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .cons-bt { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: #3730a3; background: #fff; border: 1.5px solid #c7d2fe; border-radius: 10px; cursor: pointer; }
+        .cons-bt:hover { background: #eef2ff; }
+        .cons-bt svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .cons-bt.ent { color: #fff; background: #059669; border-color: #059669; }
+        .cons-bt.ent:hover { background: #047857; }
+        .cons-bt.sai { color: #fff; background: #e11d48; border-color: #e11d48; }
+        .cons-bt.sai:hover { background: #be123c; }
+        .cons-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; margin: 0 0 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .cons-dados dt { font-size: 11px; font-weight: 600; color: #64748b; }
+        .cons-dados dd { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: #0f172a; overflow-wrap: anywhere; }
+        .cons-sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 6px; }
+        .cons-sec h4 { margin: 0; font-size: 14px; font-weight: 800; color: #1e1b4b; }
+        .cons-lig { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; vertical-align: baseline; color: #1d4ed8; text-align: left; cursor: pointer; }
+        .cons-lig:hover { text-decoration: underline; text-underline-offset: 2px; }
+        .ent-lig { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+        /* sublinhado discreto: mostra que o nome abre uma janela */
+        .ent-lig, .prod-link { text-decoration: underline dotted #94a3b8 1px; text-underline-offset: 3px; }
+        .ent-lig:hover, .prod-link:hover { color: #1d4ed8; text-decoration: underline solid currentColor 1px; }
+        .cons-doc { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+        .cons-sec .cons-lig { font-size: 12px; }
+        .cons-rol { overflow-x: auto; }
+        .cons-tb { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        .cons-tb th { padding: 5px 8px; font-size: 11px; font-weight: 600; color: #64748b; white-space: nowrap; }
+        .cons-tb td { padding: 8px; border-top: 1px solid #e2e8f0; color: #334155; vertical-align: baseline; }
+        .cons-tb .n { text-align: right; white-space: nowrap; font-weight: 700; color: #0f172a; }
+        .cons-tb tr.esg td { color: #94a3b8; }
+        .cons-mais { text-align: center !important; padding: 12px 8px !important; }
+        .cons-hist { table-layout: fixed; }
+        .cons-hist > tbody > tr > td { padding: 0 !important; border: 0 !important; background: #fff !important; }
+        .cons-tb td:first-child { white-space: nowrap; }
+        .cons-hist .max-w-5xl { max-width: none; }
+        .cons-vazio { padding: 10px 0; font-size: 13px; color: #64748b; }
+        .cons-nota { margin: 0 0 14px; padding: 8px 12px; font-size: 13px; color: #713f12; background: #fefce8; border: 1px solid #fde68a; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        @media (max-width: 767px) {
+            .cons-bg { padding: 0; align-items: stretch; }
+            .cons-cx { max-width: none; max-height: none; height: 100%; border: 0; border-radius: 0; transform: none !important; }
+            .cons-topo { padding: 10px 10px 10px 14px; }
+            .cons-topo .win-x.win-x { width: 44px; height: 40px; }
+            .cons-todas { min-height: 40px; }
+            .cons-corpo { flex: 1; padding: 12px 14px calc(20px + env(safe-area-inset-bottom)); }
+            .cons-bt { min-height: 42px; }
+            .cons-dados { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
     <style id="elv-estilos">
         /* v29: etiquetas personalizadas */
         .elv-box { max-width: 640px; }
@@ -1114,7 +1172,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v32</span>
+                <span class="app-ver" title="Versão da app">v34</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Armazém</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Gestão do armazém de fios e malhas (Cloud)</p>
@@ -2286,7 +2344,7 @@
 
     <!-- SCRIPT PRINCIPAL -->
     <script>
-        const APP_VERSION = 'v32';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v34';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -4799,7 +4857,7 @@
         }
 
         document.addEventListener('keydown', ev => {
-            if (ev.key === 'Escape') ['label-modal','product-modal','entity-modal','movement-modal','lot-modal','restore-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+            if (ev.key === 'Escape') ['label-modal','a5-modal','note-modal','product-modal','entity-modal','movement-modal','lot-modal','restore-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
         });
 
         function refreshAll() {
@@ -4890,6 +4948,7 @@
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStickyLayout); else initStickyLayout();
         function switchTab(tabId) {
+            consFecharAte(0);   // v33: ao mudar de separador, fecham-se as janelas de consulta
             scheduleStickyLayout();
             if (tabId === 'movimentos') { renderMovementsTable(); atualizarMovimentosRecentes(); }
             ['dashboard', 'produtos', 'entidades', 'movimentos', 'alertas', 'relatorios'].forEach(t => {
@@ -4917,7 +4976,7 @@
                     <td class="py-2.5 px-3 text-slate-500">${formatDateTime(m.date)}</td>
                     <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${m.type === 'entrada' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${m.type === 'entrada' ? 'Entrada' : 'Saída'}</span></td>
                     <td class="py-2.5 px-3 font-medium text-slate-800">${productNameLink(m)}</td>
-                    <td class="py-2.5 px-3 text-slate-600 font-medium">${esc(m.entity_name || '-')}</td>
+                    <td class="py-2.5 px-3 text-slate-600 font-medium">${entLink(m.entity_name)}</td>
                     <td class="py-2.5 px-3 text-right font-semibold ${m.type === 'entrada' ? 'text-emerald-600' : 'text-rose-600'}">${m.type === 'entrada' ? '+' : '-'}${formatKg(m.qty)}</td>
                 </tr>
             `).join('') || `<tr><td colspan="5" class="text-center py-4 text-slate-400">Nenhum movimento.</td></tr>`;
@@ -5417,11 +5476,11 @@
             if (!a.length) return b.slice();
             return a.concat(b).sort(ix.asc);
         }
-        function renderLotHistory(l) {
+        function renderLotHistory(l, naJanela) {
             const list = lotMovements(l);
             let saldo = 0, entrado = 0, saido = 0, interno = 0;
             const entradas = [];
-            const rows = list.map(m => {
+            const linhas = list.map(m => {
                 const q = Number(m.qty) || 0, isIn = m.type === 'entrada';
                 saldo += isIn ? q : -q;
                 if (movInterno(m)) interno += isIn ? q : -q;
@@ -5432,11 +5491,12 @@
                     <td class="py-1.5 px-2 text-xs font-medium text-slate-700">${esc(m.palete || '')}${m.palete && m.palete_local ? `<div class="text-[10px] font-semibold text-slate-900">${locDuasLinhas(m.palete_local)}</div>` : ''}${movCones(m) != null ? `<div class="text-[10px] font-normal text-slate-500">${conesTxt(movCones(m))}</div>` : ''}</td>
                     <td class="py-1.5 px-2 text-right text-xs font-semibold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">${isIn ? '+' : '-'}${formatKg(q)}</td>
                     <td class="py-1.5 px-2 text-right text-xs font-bold text-slate-800">${formatKg(saldo - interno)}</td>
-                    <td class="py-1.5 px-2 text-xs text-slate-600">${esc(m.entity_name || '-')}</td>
+                    <td class="py-1.5 px-2 text-xs text-slate-600">${entLink(m.entity_name)}</td>
                     <td class="py-1.5 px-2 text-xs text-slate-600">${esc(m.notes || '')}</td>
-                    <td class="py-1.5 px-2 text-center no-print"><button type="button" onclick="abrirCalcMov('${esc(m.id)}')" title="Calculadora" aria-label="Calculadora" class="text-slate-400 hover:text-indigo-600 p-1"><i data-lucide="calculator" class="w-4 h-4"></i></button></td>
+                    <td class="py-1.5 px-2 text-center no-print whitespace-nowrap"><button type="button" onclick="abrirCalcMov('${esc(m.id)}')" title="Calculadora" aria-label="Calculadora" class="text-slate-400 hover:text-indigo-600 p-1"><i data-lucide="calculator" class="w-4 h-4"></i></button>${naJanela ? `<span class="cons-doc">${anxBtn(m)}${anxVerBtn(m)}</span>` : ''}</td>
                 </tr>`;
-            }).join('');
+            });
+            const rows = naJanela ? consLinhas(linhas) : linhas.join('');   // v33: na janela, os mais recentes primeiro
             const diff = Math.abs(saldo - Number(l.qty));
             const warn = list.length && diff > 0.005
                 ? `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">O saldo dos movimentos (${formatKg(saldo)}) difere do stock do lote (${formatKg(l.qty)}). Pode haver ajustes ou movimentos antigos não registados.</p>` : '';
@@ -5479,7 +5539,7 @@
                 <div class="text-xs font-semibold text-slate-600 mb-1">Movimentos do lote ${esc(l.lote)}</div>
                 ${resumo}
                 ${palTable}
-                ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400"><th class="py-1 px-2 font-semibold">Data</th><th class="py-1 px-2 font-semibold">Tipo</th><th class="py-1 px-2 font-semibold">Palete</th><th class="py-1 px-2 font-semibold text-right">Peso</th><th class="py-1 px-2 font-semibold text-right">Saldo</th><th class="py-1 px-2 font-semibold">Entidade</th><th class="py-1 px-2 font-semibold">Notas</th><th class="py-1 px-2 font-semibold text-center no-print">Ações</th></tr></thead><tbody>${rows}</tbody></table></div>`
+                ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400"><th class="py-1 px-2 font-semibold">${naJanela ? 'Data ↓' : 'Data'}</th><th class="py-1 px-2 font-semibold">Tipo</th><th class="py-1 px-2 font-semibold">Palete</th><th class="py-1 px-2 font-semibold text-right">Peso</th><th class="py-1 px-2 font-semibold text-right">Saldo</th><th class="py-1 px-2 font-semibold">Entidade</th><th class="py-1 px-2 font-semibold">Notas</th><th class="py-1 px-2 font-semibold text-center no-print">Ações</th></tr></thead><tbody>${rows}</tbody></table></div>`
                     : '<p class="text-xs text-slate-400 py-1">Sem movimentos registados para este lote.</p>'}
                 ${warn}${loading}
             </td></tr>`;
@@ -5562,6 +5622,7 @@
         }
 
         function renderProductsTable() {
+            consAtualizar();
             const { query, catFilter, F, stateF, showArch, showZero, filtered, listed } = getProductsSelection();
             const isZero = p => Number(p.qty) <= 0;
             document.getElementById('show-archived-wrap')?.classList.toggle('hidden', archiveSupported === false);
@@ -5628,6 +5689,7 @@
         }
 
         function renderEntitiesTable() {
+            consAtualizar();
             const query = (document.getElementById('search-entity')?.value || '').toLowerCase();
             const filtered = sortedEntities()
                 .filter(e => (e.name && e.name.toLowerCase().includes(query)) || (e.nif && e.nif.toLowerCase().includes(query)));
@@ -5772,6 +5834,7 @@
 
         // v26: se o desenho da tabela falhar, mostra o erro na própria tabela (antes ficava em branco, sem aviso)
         function renderMovementsTable() {
+            consAtualizar();
             try { renderMovementsTableInner(); }
             catch (e) {
                 console.error('Erro a mostrar os movimentos:', e);
@@ -5828,7 +5891,7 @@
                     <td class="py-3 px-4 text-center font-bold mv-qtd ${m.type === 'entrada' ? 'text-emerald-600' : 'text-rose-600'}" data-label="Qtd">
                         <div>${m.type === 'entrada' ? '+' : '-'}${formatKg(m.qty)}${totalHtml(m)}</div>
                     </td>
-                    <td class="py-3 px-4 text-slate-700 text-xs font-medium" data-label="Entidade">${esc(m.entity_name || '-')}</td>
+                    <td class="py-3 px-4 text-slate-700 text-xs font-medium" data-label="Entidade">${entLink(m.entity_name)}</td>
                     <td class="py-3 px-4 text-slate-500 text-xs mv-obs" data-label="Observações" ${String(m.notes || '').trim() ? '' : 'data-m="off"'}>${esc(m.notes || '-')}</td>
                     <td class="py-3 px-4 text-xs mv-user" data-label="Utilizador" ${m.created_by || m.updated_by ? '' : 'data-m="off"'}><div>${userCell(m)}</div></td>
                     <td class="py-3 px-4 text-center no-print sticky-col-right bg-white shadow-xs border-l border-slate-100" data-m="actions">
@@ -6893,11 +6956,11 @@
             return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${isIn ? 'Entrada' : 'Saída'}</span>`;
         }
         // mode 'product': histórico de um produto (todos os lotes) com saldo; mode 'entity': movimentos de uma entidade
-        function renderHistoryPanel({ mode, title, list, colspan, product, lot, hlId, extraTop, entKey }) {
+        function renderHistoryPanel({ mode, title, titleHtml, list, colspan, product, lot, hlId, extraTop, entKey, recentes }) {
             list = list.slice().sort(movAsc);
             let saldo = 0, entrado = 0, saido = 0, interno = 0;
             const th = (t, c) => `<th class="py-1 px-2 font-semibold ${c || ''}">${t}</th>`;
-            const rows = list.map(m => {
+            const linhas = list.map(m => {
                 const q = Number(m.qty) || 0, isIn = m.type === 'entrada';
                 saldo += isIn ? q : -q;
                 if (movInterno(m)) interno += isIn ? q : -q;
@@ -6907,12 +6970,13 @@
                 const lote = `<td class="py-1.5 px-2 font-mono text-xs font-semibold text-blue-700">${loteLink(m)}</td><td class="py-1.5 px-2 text-xs font-medium text-slate-700">${esc(m.palete || '')}</td>`;
                 const notas = `<td class="py-1.5 px-2 text-xs text-slate-600">${esc(m.notes || '')}</td>`;
                 return mode === 'product'
-                    ? `<tr class="border-t border-slate-200/70 ${hl}"><td class="py-1.5 px-2 text-xs text-slate-500 whitespace-nowrap">${historyDateCell(m)}</td><td class="py-1.5 px-2">${historyTypeCell(m)}</td>${lote}${peso}<td class="py-1.5 px-2 text-right text-xs font-bold text-slate-800">${formatKg(saldo - interno)}</td><td class="py-1.5 px-2 text-xs text-slate-600">${esc(m.entity_name || '-')}</td>${notas}</tr>`
+                    ? `<tr class="border-t border-slate-200/70 ${hl}"><td class="py-1.5 px-2 text-xs text-slate-500 whitespace-nowrap">${historyDateCell(m)}</td><td class="py-1.5 px-2">${historyTypeCell(m)}</td>${lote}${peso}<td class="py-1.5 px-2 text-right text-xs font-bold text-slate-800">${formatKg(saldo - interno)}</td><td class="py-1.5 px-2 text-xs text-slate-600">${entLink(m.entity_name)}</td>${notas}</tr>`
                     : `<tr class="border-t border-slate-200/70 ${hl}"><td class="py-1.5 px-2 text-xs text-slate-500 whitespace-nowrap">${historyDateCell(m)}</td><td class="py-1.5 px-2">${historyTypeCell(m)}</td><td class="py-1.5 px-2 text-xs font-medium text-slate-800">${productNameLink(m)}</td>${lote}${peso}${notas}</tr>`;
-            }).join('');
+            });
+            const rows = recentes ? consLinhas(linhas) : linhas.join('');   // v33: nas janelas, os mais recentes primeiro (o saldo de cada linha não muda)
             const head = mode === 'product'
-                ? th('Data') + th('Tipo') + th('Lote') + th('Palete') + th('Peso', 'text-right') + th('Saldo', 'text-right') + th('Entidade') + th('Notas')
-                : th('Data') + th('Tipo') + th('Produto') + th('Lote') + th('Palete') + th('Peso', 'text-right') + th('Notas');
+                ? th(recentes ? 'Data ↓' : 'Data') + th('Tipo') + th('Lote') + th('Palete') + th('Peso', 'text-right') + th('Saldo', 'text-right') + th('Entidade') + th('Notas')
+                : th(recentes ? 'Data ↓' : 'Data') + th('Tipo') + th('Produto') + th('Lote') + th('Palete') + th('Peso', 'text-right') + th('Notas');
             const resumo = list.length
                 ? `<p class="text-[11px] text-slate-500 mb-1">${list.length} movimento(s) &nbsp;|&nbsp; Entrado ${formatKg(entrado)} · Saído ${formatKg(saido)}${mode === 'product' ? ` · <strong>Saldo ${formatKg(saldo)}</strong>` : ''}</p>` : '';
             const warn = lot ? (mode === 'product' && list.length && Math.abs(saldo - Number(lot.qty)) > 0.005
@@ -6922,7 +6986,7 @@
             const loading = !movementsFull ? '<p class="text-[11px] text-slate-400 mt-1">A carregar o histórico completo…</p>' : '';
             return `<tr class="bg-white no-print"><td colspan="${colspan}" class="px-4 py-3 border-t border-slate-200">
                 <div class="max-w-5xl">
-                    <div class="text-xs font-semibold text-slate-600 mb-1">${esc(title)}</div>
+                    ${title || titleHtml ? `<div class="text-xs font-semibold text-slate-600 mb-1">${titleHtml || esc(title)}</div>` : ''}
                     ${extraTop || ''}
                     ${resumo}
                     ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${head}</tr></thead><tbody>${rows}</tbody>${mode === 'entity' ? entityTotaisFoot(list) : ''}</table></div>`
@@ -6953,7 +7017,7 @@
         function productHistoryPanel(productId, colspan, hlId) {
             const p = products.find(x => String(x.id) === String(productId));
             const list = movements.filter(m => String(m.product_id) === String(productId));
-            return renderHistoryPanel({ mode: 'product', title: `Histórico de ${p ? p.name : (list[0] && list[0].product_name) || 'produto'}`, list, colspan, product: p, hlId });
+            return renderHistoryPanel({ mode: 'product', titleHtml: `Histórico de ${p ? consLigProduto(p.id, p.name) : esc((list[0] && list[0].product_name) || 'produto')}`, list, colspan, product: p, hlId });
         }
         // v26: histórico aberto a partir de um movimento: só os movimentos desse lote
         function lotHistoryPanel(m, colspan, hlId) {
@@ -6962,7 +7026,7 @@
             const list = lot ? lotMovements(lot)
                 : movements.filter(x => String(x.product_id) === String(m.product_id) && String(x.lote || '').trim().toLowerCase() === lote);
             const p = products.find(x => String(x.id) === String(m.product_id));
-            return renderHistoryPanel({ mode: 'product', title: `Histórico do lote ${m.lote || '-'} · ${p ? p.name : (m.product_name || 'produto')}`, list, colspan, product: p, lot, hlId });
+            return renderHistoryPanel({ mode: 'product', titleHtml: `Histórico do lote ${loteLink(m)} · ${p ? consLigProduto(p.id, p.name) : esc(m.product_name || 'produto')}`, list, colspan, product: p, lot, hlId });
         }
         // v26: histórico da entidade com período e totais no fim
         const entHistPeriodo = new Map();   // id da entidade -> { de, ate }
@@ -6971,14 +7035,19 @@
             const h = new Date(), y = h.getFullYear(), mo = h.getMonth();
             if (tipo === 'mes') return { de: isoDia(new Date(y, mo, 1)), ate: isoDia(h) };
             if (tipo === 'mesant') return { de: isoDia(new Date(y, mo - 1, 1)), ate: isoDia(new Date(y, mo, 0)) };
+            if (tipo === 'doze') return { de: isoDia(new Date(y - 1, mo, h.getDate())), ate: isoDia(h) };
             if (tipo === 'ano') return { de: isoDia(new Date(y, 0, 1)), ate: isoDia(h) };
             return { de: '', ate: '' };
         }
+        let entHistTimer = 0;
         function setEntHistPeriodo(id, campo, valor) {
+            clearTimeout(entHistTimer);
+            if (campo !== 'rapido' && valor && valor < '2000') return;   // ano ainda a ser escrito
             id = String(id);
             const cur = entHistPeriodo.get(id) || { de: '', ate: '' };
             entHistPeriodo.set(id, campo === 'rapido' ? periodoRapido(valor) : { ...cur, [campo]: valor || '' });
-            renderEntitiesTable();
+            // data escrita à mão: espera que se acabe de escrever antes de redesenhar
+            if (campo === 'rapido') renderEntitiesTable(); else entHistTimer = setTimeout(renderEntitiesTable, 800);
         }
         function entityHistoryPanel(e, colspan) {
             const name = String(e.name || '').trim().toLowerCase();
@@ -6991,9 +7060,9 @@
                     <span class="font-semibold">Período:</span>
                     <label class="inline-flex items-center gap-1">de <input type="date" value="${esc(per.de)}" onchange="setEntHistPeriodo('${id}','de',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
                     <label class="inline-flex items-center gap-1">até <input type="date" value="${esc(per.ate)}" onchange="setEntHistPeriodo('${id}','ate',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
-                    ${btn('Este mês', 'mes')}${btn('Mês passado', 'mesant')}${btn('Este ano', 'ano')}${btn('Tudo', 'tudo')}
+                    ${btn('Este mês', 'mes')}${btn('Mês passado', 'mesant')}${String(e.id).startsWith('jan:') ? btn('Últimos 12 meses', 'doze') : ''}${btn('Este ano', 'ano')}${btn('Tudo', 'tudo')}
                 </div>`;
-            return renderHistoryPanel({ mode: 'entity', title: `Movimentos de ${e.name}`, list, colspan, extraTop: periodo, entKey: per });
+            return renderHistoryPanel({ mode: 'entity', title: `Movimentos de ${e.name}`, list, colspan, extraTop: periodo, entKey: per, recentes: String(e.id).startsWith('jan:') });
         }
 
         // ===== Paletes de um lote: saldo por palete (entradas − saídas) =====
@@ -7901,23 +7970,16 @@
             refreshAll();
             if (mudaPeso && confirm(`O peso da palete ${pal.name} mudou. Imprimir uma etiqueta A5 nova?`)) openPaleteA5(lot.id, pal.name);
         }
-        function goToMovementLot(id) {
-            const m = movements.find(x => String(x.id) === String(id));
-            const p = m && products.find(x => String(x.id) === String(m.product_id));
-            if (!p) return;
-            const l = findLotOf(m);
-            if (l) mostrarLoteLido(p, l); else goToProduct(p.id);
-        }
         function loteLink(m) {
             if (!m.lote) return '-';
             const p = products.some(x => String(x.id) === String(m.product_id));
             if (!p) return esc(m.lote);
-            return `<button type="button" onclick="goToMovementLot('${esc(m.id)}')" title="Abrir este lote na lista de produtos" class="font-mono text-left hover:text-blue-900 hover:underline underline-offset-2 transition">${esc(m.lote)}</button>`;
+            return `<button type="button" onclick="consAbrirLoteMov('${esc(m.id)}')" title="Abrir este lote numa janela" class="font-mono text-left hover:text-blue-900 hover:underline underline-offset-2 transition">${esc(m.lote)}</button>`;
         }
         function productNameLink(m, cls) {
             const name = esc(m.product_name);
             if (!m.product_id || !products.some(p => String(p.id) === String(m.product_id))) return name;
-            return `<button type="button" onclick="goToProduct('${esc(m.product_id)}')" title="Ver na lista de produtos" class="prod-link text-left ${cls || ''} hover:text-blue-600 hover:underline underline-offset-2 transition">${name}</button>`;
+            return `<button type="button" onclick="consAbrir('produto','${esc(m.product_id)}')" title="Abrir este produto numa janela" class="prod-link text-left ${cls || ''} hover:text-blue-600 hover:underline underline-offset-2 transition">${name}</button>`;
         }
         // Estados que precisam de ver os esgotados: ativa "Mostrar esgotados"
         function onEstadoFilterChange() {
@@ -7961,7 +8023,7 @@
                     <span class="font-mono text-xs font-semibold text-rose-700">${esc(p.sku)}</span>
                     <h4 class="font-bold text-slate-900 mt-1">${esc(p.name)}</h4>
                     <div class="mt-2 text-xs text-slate-600">Atual: <strong class="text-rose-700">${formatKg(p.qty)}</strong> | Mínimo: ${formatKg(p.min)}</div>
-                    <button onclick="goToProduct('${esc(p.id)}')" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-white border border-rose-200 rounded-lg hover:bg-rose-100 transition no-print">
+                    <button onclick="consAbrir('produto','${esc(p.id)}')" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-white border border-rose-200 rounded-lg hover:bg-rose-100 transition no-print">
                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Ver / editar produto
                     </button>
                 </div>
@@ -8534,6 +8596,218 @@
             const c = l ? [{ rotulo: 'Stock do lote', texto: calcKg(l.qty), valor: Number(l.qty) || 0 }] : p ? [{ rotulo: 'Stock', texto: calcKg(p.qty), valor: Number(p.qty) || 0 }] : [];
             calcAbrir({ titulo: 'Calculadora', sub: p ? (p.name || '') + (l ? ` · lote ${l.lote}` : '') : '', chips: c, disponivel: saida && l ? Number(l.qty) : null, usarTexto: 'Usar na quantidade', usar: v => calcPorEm('movement-qty', v), criar: saida ? null : v => { calcPorEm('movement-qty', v); document.getElementById('movement-palete').focus(); } });
         }
+
+        // ===== v33: JANELAS DE CONSULTA (código comum aos Fios e às Malhas) =====
+        // Abrem por cima do ecrã onde se está; ao fechar, tudo por baixo está como ficou (pesquisa, posição, históricos abertos).
+        // consAbrir(tipo, id): o desenho de cada tipo está em CONS_TIPOS (próprio de cada página) e devolve { rot, tit, sub, html }.
+        // Abrir algo que já está aberto mais abaixo volta a essa janela, em vez de empilhar outra igual.
+        var consPilha = [], consVoltar = false, consTimer = 0, consRaf = 0, consDesde = 0, consOp = {};
+        const CONS_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        const consNivel = () => (history.state && history.state.cons) || 0;
+        function consAbrir(tipo, id) {
+            id = String(id);
+            const ja = consPilha.findIndex(j => j.tipo === tipo && j.id === id);
+            if (ja >= 0) { consFecharAte(ja + 1); return; }
+            const n = consPilha.length, el = document.createElement('div');
+            el.className = 'cons-bg no-print';
+            el.innerHTML = `<div class="cons-cx" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cons-t${n}">
+                <div class="cons-topo"><div class="cons-tit"><div class="cons-rot"></div><h3 id="cons-t${n}"></h3><div class="cons-sub"></div></div>
+                ${n ? `<button type="button" class="cons-todas" onclick="consFecharAte(0)">Fechar todas (${n + 1})</button>` : ''}
+                <button type="button" class="win-x" onclick="consFechar()" title="Fechar (Esc)" aria-label="Fechar">${CONS_X}</button></div>
+                <div class="cons-corpo"></div></div>`;
+            const cx = el.firstElementChild, d = Math.min(n, 4) * 16;
+            if (d) cx.style.transform = `translate(${d}px, ${d}px)`;
+            // duplo clique: o 2.º clique já apanharia um botão da janela que acabou de aparecer (ou o fundo, e fechava-a)
+            el.addEventListener('click', e => { if (e.detail && performance.now() - consDesde < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+            // clique fora fecha, mas só se começou fora (selecionar texto e largar fora não fecha)
+            let fora = false;
+            el.addEventListener('pointerdown', e => { fora = e.target === el; });
+            el.addEventListener('click', e => { if (e.target === el && fora) consFechar(); });
+            // a roda do rato não mexe na lista que está por baixo
+            el.addEventListener('wheel', e => { const c = el.querySelector('.cons-corpo'); if (!c.contains(e.target) || c.scrollHeight <= c.clientHeight) { if (!e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.preventDefault(); } }, { passive: false });
+            // menu "…" de uma palete: dá-lhe espaço, para não ficar cortado pela tabela
+            el.addEventListener('toggle', e => {
+                const x = e.target, t = x.classList.contains('relative') && x.closest('.overflow-x-auto'); if (!t) return;
+                t.style.paddingBottom = '';
+                const m = x.open && x.querySelector('div'); if (!m) return;
+                const f = m.getBoundingClientRect().bottom - t.getBoundingClientRect().bottom;
+                if (f > 0) t.style.paddingBottom = Math.ceil(f + 8) + 'px';
+            }, true);
+            const j = { tipo, id, el, op: {}, html: null, foco: document.activeElement };
+            consPilha.push(j);
+            document.body.appendChild(el);
+            consDesde = performance.now();
+            consDesenhar(j);
+            cx.focus({ preventScroll: true });
+            if (!consVoltar) { try { history.pushState({ cons: consPilha.length }, ''); } catch (e) { } }
+        }
+        function consDesenhar(j) {
+            let r = null;
+            consOp = j.op;
+            try { r = CONS_TIPOS[j.tipo](j.id, j.op); }
+            catch (e) { console.error('Erro na janela de consulta:', e); r = { rot: '', tit: 'Não foi possível mostrar', sub: '', html: `<p class="cons-vazio">${esc((e && e.message) || String(e))}</p>` }; }
+            if (!r) r = { rot: '', tit: 'Já não existe', sub: '', html: '<p class="cons-vazio">Este registo foi apagado ou unido a outro.</p>' };
+            const tudo = r.rot + '\u0000' + r.tit + '\u0000' + r.sub + '\u0000' + r.html;
+            if (tudo === j.html) return;   // nada mudou: não mexe (mantém menus abertos e a posição)
+            j.html = tudo;
+            const q = s => j.el.querySelector(s), c = q('.cons-corpo'), top = c.scrollTop;
+            const abertos = [...c.querySelectorAll('details')].map(x => x.open && !x.classList.contains('relative'));
+            q('.cons-rot').textContent = r.rot; q('.cons-tit h3').textContent = r.tit; q('.cons-sub').innerHTML = r.sub;
+            c.innerHTML = r.html;
+            c.querySelectorAll('details').forEach((x, i) => { if (abertos[i] && !x.classList.contains('relative')) x.open = true; });
+            c.scrollTop = top;
+            scheduleIcons();
+        }
+        // Depois de gravar ou de chegarem dados novos: atualiza as janelas abertas
+        function consAtualizar() {
+            if (!consPilha || !consPilha.length || consRaf) return;
+            consRaf = requestAnimationFrame(() => { consRaf = 0; consPilha.forEach(consDesenhar); });
+        }
+        // Históricos nas janelas: mais recentes primeiro; só 200 linhas de cada vez (com milhares, os computadores antigos ficavam presos).
+        // Os totais e o saldo são sempre calculados com todos os movimentos.
+        const CONS_MAX = 200;
+        function consLinhas(linhas) {
+            const l = linhas.slice().reverse(), n = l.length;
+            if (consOp.tudo || n <= CONS_MAX) return l.join('');
+            return l.slice(0, CONS_MAX).join('') + `<tr><td colspan="20" class="cons-mais"><button type="button" class="cons-bt" onclick="consOpcao('tudo')">Mostrar todos (${CONS_MAX} de ${n})</button></td></tr>`;
+        }
+        function consOpcao(nome) { const j = consPilha[consPilha.length - 1]; if (j) { j.op[nome] = !j.op[nome]; consDesenhar(j); } }
+        function consTirar(n) {
+            let j = null;
+            while (consPilha.length > n) { j = consPilha.pop(); j.el.remove(); }
+            if (!j) return;
+            consDesde = performance.now();
+            if (j.foco && j.foco.isConnected) j.foco.focus({ preventScroll: true });
+            else if (consPilha.length) consPilha[consPilha.length - 1].el.firstElementChild.focus({ preventScroll: true });
+        }
+        function consFechar() { consFecharAte(consPilha.length - 1); }
+        function consFecharAte(n) {
+            if (!consPilha || n < 0 || consPilha.length <= n) return;
+            consTirar(n);
+            if (!consVoltar) consAcertar();
+        }
+        // Acerta o histórico do browser com as janelas abertas, para o botão "voltar" do telemóvel fechar uma de cada vez
+        function consAcertar() {
+            const d = consNivel(), n = consPilha.length;
+            try {
+                if (d > n) {
+                    consVoltar = true;
+                    clearTimeout(consTimer); consTimer = setTimeout(() => { consVoltar = false; }, 600);
+                    history.go(n - d);
+                } else for (let i = d + 1; i <= n; i++) history.pushState({ cons: i }, '');
+            } catch (e) { consVoltar = false; }
+        }
+        // O formulário / leitor que está aberto por cima das janelas de consulta (null = nenhum)
+        function consFrente() {
+            const z = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
+            return [...document.querySelectorAll('.fixed.inset-0, .adr-bg, .anx-fundo, .anx-visor, #cg-modal')]
+                .filter(m => getComputedStyle(m).display !== 'none').reduce((a, b) => (!a || z(b) >= z(a) ? b : a), null);
+        }
+        window.addEventListener('popstate', () => {
+            if (consVoltar) { consVoltar = false; clearTimeout(consTimer); consAcertar(); return; }
+            const f = consPilha.length > consNivel() && consFrente();
+            if (f) {   // há um formulário por cima: o "voltar" fecha o formulário e a janela fica
+                consAcertar();
+                const x = f.querySelector('#cg-nao, .win-x'); if (x) x.click(); else f.classList.add('hidden');
+                return;
+            }
+            consTirar(consNivel());
+        });
+        if (consNivel()) { try { history.replaceState(null, ''); } catch (e) { } }   // página recarregada com janelas abertas
+        // Esc fecha só a janela da frente; se houver um formulário aberto por cima, o Esc é dele
+        window.addEventListener('keydown', e => {
+            if (!consPilha.length) return;
+            if (consFrente()) return;
+            if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); consFechar(); }
+            else if (e.key === 'Tab') {   // o Tab não sai para a lista de trás
+                const cx = consPilha[consPilha.length - 1].el.firstElementChild;
+                const f = [...cx.querySelectorAll('button, input, select, summary, a[href]')].filter(x => x.offsetParent !== null && !x.disabled);
+                if (!f.length) return;
+                const a = document.activeElement, p = f[0], u = f[f.length - 1];
+                if (!cx.contains(a)) { e.preventDefault(); p.focus(); }
+                else if (e.shiftKey && (a === p || a === cx)) { e.preventDefault(); u.focus(); }
+                else if (!e.shiftKey && a === u) { e.preventDefault(); p.focus(); }
+            }
+        }, true);
+        // Nome de uma entidade: abre a janela dela (só se existir na lista de entidades)
+        let consEntRef = null, consEntN = -1, consEntMapa = null;
+        function consEntidade(nome) {
+            if (consEntRef !== entities || consEntN !== entities.length) {
+                consEntRef = entities; consEntN = entities.length;
+                consEntMapa = new Map(entities.map(e => [String(e.name || '').trim().toLowerCase(), e]));
+            }
+            return consEntMapa.get(String(nome || '').trim().toLowerCase());
+        }
+        function entLink(nome, texto) {
+            const e = String(nome || '').trim() && consEntidade(nome), t = esc(texto || nome || '-');
+            return e ? `<button type="button" class="ent-lig" onclick="consAbrirEntidade('${esc(e.id)}')" title="Abrir a janela desta entidade">${t}</button>` : t;
+        }
+        // O período escolhido na janela é só dela (não mexe no do separador Entidades)
+        function consAbrirEntidade(id) { if (!consPilha.some(j => j.tipo === 'entidade' && j.id === String(id))) entHistPeriodo.set('jan:' + id, periodoRapido('doze')); consAbrir('entidade', id); }
+        function consEntidadeHtml(e, historico) {
+            return `<div class="cons-ac">${consBt(`openEntityModal('${esc(e.id)}')`, 'edit-3', 'Editar entidade')}</div>`
+                + consDados([['Tipo', esc(e.type || '-')], ['NIF', esc(e.nif || '-')], ['Telefone', esc(e.phone || '-')], ['Email', e.email ? `<a class="cons-lig" href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : '-'], e.address && ['Morada', esc(e.address)]])
+                + `<table class="w-full cons-hist"><tbody>${historico}</tbody></table>`;
+        }
+        const consBt = (fn, icone, txt, cls) => `<button type="button" class="cons-bt ${cls || ''}" onclick="${fn}"><i data-lucide="${icone}"></i>${txt}</button>`;
+        const consDados = l => '<dl class="cons-dados">' + l.filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>';
+        const consNota = t => String(t || '').trim() ? `<div class="cons-nota"><strong>Observações:</strong> ${esc(String(t).trim())}</div>` : '';
+        // --- Fios: o que cada janela mostra ---
+        const consLigProduto = (id, nome) => `<button type="button" class="cons-lig" onclick="consAbrir('produto','${esc(id)}')" title="Abrir a janela do produto">${esc(nome)}</button>`;
+        // um só pedido por janela (quando chega, renderMovementsTable chama consAtualizar)
+        function consHistorico(op) { if (movementsFull || op.pedido) return; op.pedido = true; ensureAllMovements(); }
+        function consAbrirLoteMov(id) {
+            const m = movements.find(x => String(x.id) === String(id));
+            if (!m) return;
+            const l = findLotOf(m);
+            consAbrir(l ? 'lote' : 'produto', l ? l.id : m.product_id);
+        }
+        function consVerLote(id) { const l = lots.find(x => String(x.id) === String(id)), p = l && products.find(x => String(x.id) === String(l.product_id)); if (p) mostrarLoteLido(p, l); }
+        const CONS_TIPOS = {
+            entidade(id, op) {
+                const e = entities.find(x => String(x.id) === id);
+                if (!e) return null;
+                consHistorico(op);
+                return { rot: 'Entidade', tit: e.name || '-', sub: '', html: consEntidadeHtml(e, entityHistoryPanel({ ...e, id: 'jan:' + e.id }, 1)) };
+            },
+            lote(id, op) {
+                const l = lots.find(x => String(x.id) === id), p = l && products.find(x => String(x.id) === String(l.product_id));
+                if (!p) return null;
+                consHistorico(op);
+                const a = `'${esc(p.id)}', '${esc(l.id)}'`, arq = p.archived || l.archived;
+                return { rot: l.archived ? 'Lote (arquivado)' : 'Lote', tit: l.lote || '-', sub: consLigProduto(p.id, p.name || p.sku || 'Produto'),
+                    html: '<div class="cons-ac">'
+                        + (arq ? '' : consBt(`openMovementForLot('entrada', ${a})`, 'arrow-down-left', 'Entrada', 'ent'))
+                        + (l.qty > 0 ? consBt(`openMovementForLot('saida', ${a})`, 'arrow-up-right', 'Saída', 'sai') : '')
+                        + consBt(`openLotModal('${esc(l.id)}')`, 'edit-3', 'Editar lote')
+                        + consBt(`openLabelModal(${a})`, 'qr-code', 'Etiqueta')
+                        + consBt(`abrirCalcLote(${a})`, 'calculator', 'Calculadora')
+                        + consBt(`consVerLote('${esc(l.id)}')`, 'external-link', 'Ver na lista de produtos') + '</div>'
+                        + consDados([['Stock do lote', formatKg(l.qty)], ['Localização', lotLocCell(p, l, { active: false })], ['Fornecedor', entLink(lotSupplier(l))], ['Criado em', formatDate(l.created_at)]])
+                        + consNota(l.notes) + `<table class="w-full cons-hist"><tbody>${renderLotHistory(l, true)}</tbody></table>` };
+            },
+            produto(id, op) {
+                const p = products.find(x => String(x.id) === id);
+                if (!p) return null;
+                consHistorico(op);
+                const todos = (lotsByProduct[p.id] || []), com = todos.filter(l => l.qty > 0 && !l.archived), resto = todos.length - com.length;
+                const lista = op.todos ? com.concat(todos.filter(l => !com.includes(l))) : com;
+                const linhas = lista.map(l => `<tr class="${l.qty > 0 ? '' : 'esg'}"><td><button type="button" class="cons-lig font-mono" onclick="consAbrir('lote','${esc(l.id)}')" title="Abrir a janela do lote">${esc(l.lote)}</button>${l.archived ? ' (arquivado)' : ''}</td><td class="n">${formatKg(l.qty)}</td><td>${lotLocCell(p, l, { active: false })}</td><td>${esc(lotSupplier(l) || '-')}</td><td>${formatDate(l.created_at)}</td></tr>`).join('');
+                const list = movements.filter(m => String(m.product_id) === id);
+                return { rot: p.archived ? 'Produto (arquivado)' : 'Produto', tit: p.name || '-', sub: esc([p.sku, p.category].filter(Boolean).join(' · ')),
+                    html: '<div class="cons-ac">'
+                        + (p.archived ? '' : consBt(`openNewLotEntry('${esc(p.id)}')`, 'package-plus', 'Entrada de lote novo', 'ent'))
+                        + consBt(`openProductModal('${esc(p.id)}')`, 'edit-3', 'Editar produto')
+                        + consBt(`openLabelModal('${esc(p.id)}')`, 'qr-code', 'Etiqueta')
+                        + consBt(`abrirCalcProduto('${esc(p.id)}')`, 'calculator', 'Calculadora')
+                        + consBt(`goToProduct('${esc(p.id)}')`, 'external-link', 'Ver na lista de produtos') + '</div>'
+                        + consDados([['Stock total', formatKg(p.qty)], ['Stock mínimo', formatKg(p.min)], ['Custo/kg', formatEuro(p.cost)], ['Venda/kg', formatEuro(p.price)]])
+                        + consNota(p.notes)
+                        + `<div class="cons-sec"><h4>Lotes com stock (${com.length})</h4>${resto ? `<button type="button" class="cons-lig" onclick="consOpcao('todos')">${op.todos ? 'Só com stock' : `Mostrar esgotados e arquivados (${resto})`}</button>` : ''}</div>`
+                        + (linhas ? `<div class="cons-rol"><table class="cons-tb"><thead><tr><th>Lote</th><th class="text-right">Stock</th><th>Localização</th><th>Fornecedor</th><th>Criado</th></tr></thead><tbody>${linhas}</tbody></table></div>` : '<p class="cons-vazio">Nenhum lote com stock.</p>')
+                        + `<div class="cons-sec"><h4>Histórico de movimentos</h4></div><table class="w-full cons-hist"><tbody>${renderHistoryPanel({ mode: 'product', title: '', list, colspan: 1, product: p, recentes: true })}</tbody></table>` };
+            }
+        };
     </script>
 </body>
 </html>

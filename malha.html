@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v32)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v34)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -1026,6 +1026,64 @@
         @media (max-width:640px){.anx-v-desc span{display:none}.anx-v-zoom span{min-width:2.2rem}}
         @media (max-width:640px){.anx-item{flex-wrap:wrap}.anx-acoes{width:100%;justify-content:flex-end}}
     </style>
+    <style id="cons-estilos">
+        /* v33: janelas de consulta (lote / produto / artigo) por cima do ecrã onde se está */
+        .cons-bg { position: fixed; inset: 0; z-index: 45; background: rgba(15,18,40,.55); display: flex; align-items: center; justify-content: center; padding: 20px; touch-action: none; }
+        .cons-bg + .cons-bg { background: rgba(15,18,40,.32); }
+        .cons-cx { position: relative; width: 100%; max-width: 1060px; max-height: calc(100vh - 72px); display: flex; flex-direction: column; background: #fff; border: 2px solid #4f46e5; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 45px rgba(15,18,40,.35); outline: none; touch-action: auto; }
+        .cons-topo { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; background: #eef2ff; border-bottom: 1px solid #c7d2fe; flex-shrink: 0; }
+        .cons-tit { flex: 1; min-width: 0; }
+        .cons-rot { font-size: 11px; font-weight: 700; color: #4f46e5; }
+        .cons-tit h3 { margin: 0; font-size: 18px; font-weight: 800; color: #1e1b4b; line-height: 1.25; overflow-wrap: anywhere; }
+        .cons-sub { font-size: 13px; font-weight: 600; color: #475569; overflow-wrap: anywhere; }
+        .cons-todas { flex-shrink: 0; min-height: 30px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: #3730a3; background: #fff; border: 1.5px solid #a5b4fc; border-radius: 6px; cursor: pointer; }
+        .cons-todas:hover { background: #e0e7ff; }
+        .cons-corpo { padding: 14px 18px 18px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .cons-ac { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .cons-bt { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: #3730a3; background: #fff; border: 1.5px solid #c7d2fe; border-radius: 10px; cursor: pointer; }
+        .cons-bt:hover { background: #eef2ff; }
+        .cons-bt svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .cons-bt.ent { color: #fff; background: #059669; border-color: #059669; }
+        .cons-bt.ent:hover { background: #047857; }
+        .cons-bt.sai { color: #fff; background: #e11d48; border-color: #e11d48; }
+        .cons-bt.sai:hover { background: #be123c; }
+        .cons-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; margin: 0 0 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .cons-dados dt { font-size: 11px; font-weight: 600; color: #64748b; }
+        .cons-dados dd { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: #0f172a; overflow-wrap: anywhere; }
+        .cons-sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 6px; }
+        .cons-sec h4 { margin: 0; font-size: 14px; font-weight: 800; color: #1e1b4b; }
+        .cons-lig { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; vertical-align: baseline; color: #1d4ed8; text-align: left; cursor: pointer; }
+        .cons-lig:hover { text-decoration: underline; text-underline-offset: 2px; }
+        .ent-lig { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+        /* sublinhado discreto: mostra que o nome abre uma janela */
+        .ent-lig, .prod-link { text-decoration: underline dotted #94a3b8 1px; text-underline-offset: 3px; }
+        .ent-lig:hover, .prod-link:hover { color: #1d4ed8; text-decoration: underline solid currentColor 1px; }
+        .cons-doc { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+        .cons-sec .cons-lig { font-size: 12px; }
+        .cons-rol { overflow-x: auto; }
+        .cons-tb { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        .cons-tb th { padding: 5px 8px; font-size: 11px; font-weight: 600; color: #64748b; white-space: nowrap; }
+        .cons-tb td { padding: 8px; border-top: 1px solid #e2e8f0; color: #334155; vertical-align: baseline; }
+        .cons-tb .n { text-align: right; white-space: nowrap; font-weight: 700; color: #0f172a; }
+        .cons-tb tr.esg td { color: #94a3b8; }
+        .cons-mais { text-align: center !important; padding: 12px 8px !important; }
+        .cons-hist { table-layout: fixed; }
+        .cons-hist > tbody > tr > td { padding: 0 !important; border: 0 !important; background: #fff !important; }
+        .cons-tb td:first-child { white-space: nowrap; }
+        .cons-hist .max-w-5xl { max-width: none; }
+        .cons-vazio { padding: 10px 0; font-size: 13px; color: #64748b; }
+        .cons-nota { margin: 0 0 14px; padding: 8px 12px; font-size: 13px; color: #713f12; background: #fefce8; border: 1px solid #fde68a; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        @media (max-width: 767px) {
+            .cons-bg { padding: 0; align-items: stretch; }
+            .cons-cx { max-width: none; max-height: none; height: 100%; border: 0; border-radius: 0; transform: none !important; }
+            .cons-topo { padding: 10px 10px 10px 14px; }
+            .cons-topo .win-x.win-x { width: 44px; height: 40px; }
+            .cons-todas { min-height: 40px; }
+            .cons-corpo { flex: 1; padding: 12px 14px calc(20px + env(safe-area-inset-bottom)); }
+            .cons-bt { min-height: 42px; }
+            .cons-dados { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
     <style id="elv-estilos">
         /* v29: etiquetas personalizadas */
         .elv-box { max-width: 640px; }
@@ -1119,7 +1177,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v32</span>
+                <span class="app-ver" title="Versão da app">v34</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -2171,7 +2229,7 @@
     </script>
 
     <script>
-        const APP_VERSION = 'v32';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v34';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -3414,10 +3472,15 @@
         }
         function friendlyDbError(error) {
             const msg = (error && error.message) || '';
+            if (error && (error.code === 'PGRST202' || (error.code === '42883' && /malha_gravar/.test(msg)))) return 'Nada foi gravado: falta preparar a base de dados (executar malha_gravacao_v34.sql no Supabase).';
             if (error && (error.code === '42P01' || error.code === 'PGRST205' || msg.includes('schema cache')))
                 return 'Faltam as tabelas "malha" e "malha_movimentos" no Supabase (executar malha.sql).';
             if (error && (error.code === 'PGRST204' || error.code === '42703' || /'?(cor|observacoes)'?/.test(msg)) && /cor|observacoes/.test(msg))
                 return 'Faltam as colunas "cor" e "observacoes" na tabela malha (executar malha_cor_observacoes.sql no Supabase).';
+            if (error && error.code === 'REDE') return 'Sem ligação: não foi possível confirmar se ficou gravado. Quando a internet voltar, carregue outra vez no mesmo botão, sem fechar esta janela. Não fica registado duas vezes.';
+            if (error && error.code === 'MLH02') return 'Este movimento foi alterado ou apagado por outra pessoa. Nada foi gravado; os dados foram atualizados.';
+            if (error && error.code === 'MLH03') return 'Stock insuficiente para esta operação. Nada foi gravado.';
+            if (error && error.code === '23514' && /type/.test(msg)) return 'Nada foi gravado: a base de dados não aceita ajustes (executar malha_ajustes.sql no Supabase).';
             if (error && error.code === '23514') return 'Stock insuficiente para esta operação.';
             if (error && error.code === 'STALE') return 'Este lote foi alterado por outro utilizador entretanto. Os dados foram atualizados: confirma e tenta de novo.';
             return 'Erro: ' + (msg || 'operação falhou.');
@@ -3488,30 +3551,56 @@
         let currentUserEmail = '';
         // Grava o utilizador; se as colunas ainda não existirem no Supabase, grava sem elas (não bloqueia o trabalho)
         function avisoObsFalta() { showToast('A nota não ficou gravada: falta a coluna "observacoes" nos movimentos de malha (executar malha_mov_observacoes.sql no Supabase).', 'error'); }
-        async function insertMov(rows) {
-            const withUser = rows.map(r => ({ ...r, created_by: currentUserEmail || null }));
-            let res = await db.from('malha_movimentos').insert(withUser);
-            // A coluna das observações ainda não existe: grava o movimento sem a nota e avisa (não bloqueia o trabalho)
-            if (res.error && /observacoes/.test(res.error.message || '') && rows.some(r => 'observacoes' in r)) {
-                avisoObsFalta();
-                return insertMov(rows.map(({ observacoes, ...r }) => r));
+        // v34: GRAVAR STOCK E MOVIMENTO NUMA SÓ OPERAÇÃO
+        // Tudo o que mexe em stock passa pela função malha_gravar da base de dados (malha_gravacao_v34.sql): ou fica tudo gravado, ou nada.
+        // Cada gravação leva um código (op). Se a internet falhar, o pedido é repetido com o MESMO código e a base de dados
+        // reconhece-o: a mesma saída nunca fica registada duas vezes, mesmo que só se tenha perdido a resposta.
+        // assinatura = o que identifica o que o utilizador está a gravar; serve para carregar outra vez no botão depois de uma falha de rede.
+        let gravPendente = null;   // { assinatura, op } da última gravação que ficou sem resposta
+        const novoOp = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+        // sem código da base de dados = não se sabe se gravou (sem rede, tempo esgotado, servidor a reiniciar); 20 e 23 são os códigos do browser para pedido interrompido
+        const falhaRede = e => !!e && /^(20|23)?$/.test(String(e.code ?? ''));
+        async function gravarMalha(p, assinatura) {
+            const op = gravPendente && assinatura && gravPendente.assinatura === assinatura ? gravPendente.op : novoOp();
+            const esperas = [0, 800, 2500];
+            let error = null;
+            for (const ms of esperas) {
+                if (ms) { showToast('Ligação fraca: a tentar de novo…', 'error'); await new Promise(r => setTimeout(r, ms)); }
+                let res;
+                try {
+                    let q = db.rpc('malha_gravar', { p: { ...p, op } });
+                    if (q.abortSignal && typeof AbortSignal !== 'undefined' && AbortSignal.timeout) q = q.abortSignal(AbortSignal.timeout(15000));
+                    res = await q;
+                } catch (e) { res = { data: null, error: e }; }
+                error = res.error;
+                if (!error) {
+                    gravPendente = null;
+                    if (res.data && res.data.sem_observacoes) avisoObsFalta();
+                    return { data: res.data || {}, error: null };
+                }
+                if (!falhaRede(error)) break;
             }
-            if (res.error && /created_by|updated_by/.test(res.error.message || '')) res = await db.from('malha_movimentos').insert(rows);
-            return res;
+            if (falhaRede(error)) {
+                gravPendente = assinatura ? { assinatura, op } : null;
+                error = { code: 'REDE', message: 'sem ligação' };
+            } else {
+                gravPendente = null;
+                if (error.code === 'MLH01') error = { code: 'STALE', message: error.message };
+            }
+            return { data: null, error };
         }
-        // guard = {rolos, peso} que o utilizador viu: se outra pessoa mexeu entretanto no lote, não grava (evita perder saídas)
-        async function updateLote(id, patch, guard) {
-            const atual = lotes.find(x => String(x.id) === String(id));
-            if (atual && atual.archived && Number(patch.rolos) > 0 && patch.archived === undefined) patch = { ...patch, archived: false };   // voltou a ter stock: deixa de estar arquivado
-            const run = body => {
-                let q = db.from('malha').update(body).eq('id', id);
-                if (guard) q = q.eq('rolos', guard.rolos).eq('peso', guard.peso).select('id');
-                return q;
-            };
-            let res = await run({ ...patch, updated_by: currentUserEmail || null, updated_at: new Date().toISOString() });
-            if (res.error && /updated_by|updated_at/.test(res.error.message || '')) res = await run(patch);
-            if (!res.error && guard && !(res.data && res.data.length)) return { error: { code: 'STALE', message: 'lote alterado por outro utilizador' } };
-            return res;
+        // Campos do lote a gravar: quem alterou e quando; se voltou a ter stock, deixa de estar arquivado
+        function patchLote(l, patch) {
+            const r = { ...patch, updated_by: currentUserEmail || null, updated_at: new Date().toISOString() };
+            if (l && l.archived && Number(patch.rolos) > 0) r.archived = false;
+            return r;
+        }
+        const guardaDe = x => ({ rolos: x.rolos, peso: x.peso });   // o que o utilizador viu: se mudou entretanto, não grava
+        // Alterações ao lote que não mexem no stock (ex.: localização)
+        async function updateLote(id, patch) {
+            const run = body => db.from('malha').update(body).eq('id', id);
+            const res = await run({ ...patch, updated_by: currentUserEmail || null, updated_at: new Date().toISOString() });
+            return res.error && /updated_by|updated_at/.test(res.error.message || '') ? run(patch) : res;
         }
         // + / - de um movimento (os ajustes guardam o sentido no nome da entidade)
         const movPositivo = m => m.type === 'entrada' || (m.type === 'ajuste' && String(m.entity_name || '').includes('(+)'));
@@ -3710,6 +3799,8 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStickyLayout); else initStickyLayout();
 
         function switchTab(tabId) {
+            gravPendente = null;
+            consFecharAte(0);   // v33: ao mudar de separador, fecham-se as janelas de consulta
             scheduleStickyLayout();
             TABS.forEach(t => {
                 document.getElementById(`content-${t}`).classList.toggle('hidden', t !== tabId);
@@ -3755,8 +3846,8 @@
                 <tr class="hover:bg-slate-50/50">
                     <td class="py-2.5 px-3">${dataHoraHtml(m.date)}</td>
                     <td class="py-2.5 px-3">${tipoBadge(tipoMov(m))}</td>
-                    <td class="py-2.5 px-3 font-mono font-medium text-slate-800">${esc(m.sku)}</td>
-                    <td class="py-2.5 px-3 text-slate-600 font-medium">${esc(m.entity_name || '-')}</td>
+                    <td class="py-2.5 px-3 font-mono font-medium text-slate-800">${movLink(m, 'lote', m.sku || '-')}</td>
+                    <td class="py-2.5 px-3 text-slate-600 font-medium">${movEntLink(m)}</td>
                     <td class="py-2.5 px-3 text-right font-bold">${m.rolos}</td>
                     <td class="py-2.5 px-3 text-right font-bold ${movPositivo(m) ? 'text-emerald-600' : 'text-rose-600'}">${movPositivo(m) ? '+' : '-'}${formatKg(m.peso)}</td>
                     <td class="py-2.5 px-3 text-xs">${userCell(m)}</td>
@@ -4082,7 +4173,8 @@
             const agora = dataEscolhida();      // data e hora escolhidas
             const dia = diaSku(new Date());     // o código continua sequencial por dia de registo
 
-            let lote = null, error = null;
+            let lote = null, error = null, repetido = false;
+            const assinatura = ['novo', val('ofNum'), val('tearNum'), loteFio, tipoMalha, rolos, liquido].join('|');
             for (let i = 0; i < 4; i++) {   // se o SKU colidir (outro utilizador), recarrega e gera o seguinte
                 if (i > 0) await loadData();
                 const row = {
@@ -4105,24 +4197,21 @@
                     observacoes: val('observacoes') || null,
                     created_at: agora.toISOString()
                 };
-                ({ data: lote, error } = await db.from('malha').insert([row]).select().single());
+                const res = await gravarMalha({
+                    acao: 'novo_lote', lote: row,
+                    mov: {
+                        sku: row.sku, of_num: row.of_num, tear: row.tear, created_by: currentUserEmail || null,
+                        type: 'entrada', entity_name: row.fornecedor, rolos, peso: liquido, date: row.created_at
+                    }
+                }, assinatura);
+                error = res.error;
+                if (!error) { lote = res.data.lote; repetido = !!res.data.repetido; }
                 if (!error || error.code !== '23505') break;
             }
             if (error) { btn.disabled = false; showToast(friendlyDbError(error), 'error'); return; }
 
-            const { error: mErr } = await insertMov([{
-                malha_id: lote.id, sku: lote.sku, of_num: lote.of_num, tear: lote.tear,
-                type: 'entrada', entity_name: lote.fornecedor, rolos, peso: liquido, date: agora.toISOString()
-            }]);
-            if (mErr) {
-                await db.from('malha').delete().eq('id', lote.id);   // desfaz o lote se o movimento falhar
-                btn.disabled = false;
-                showToast(friendlyDbError(mErr), 'error');
-                return;
-            }
-
             btn.disabled = false;
-            showToast('Lote registado com sucesso!');
+            showToast(repetido ? 'O lote já tinha ficado registado na tentativa anterior.' : 'Lote registado com sucesso!');
             form.reset();
             setDataEntradaHoje();
             setLocInputs('entrada', '');
@@ -4327,6 +4416,7 @@
         }
 
         function renderStock() {
+            consAtualizar();
             const q = (document.getElementById('search-stock')?.value || '').toLowerCase();
             const fl = fillStockFilters();
             const arqOk = archiveSupported();
@@ -4431,7 +4521,7 @@
                             <tbody>${rows.map(loteRow).join('')}</tbody>
                         </table>
                     </div>
-                    ${rows.filter(l => openLoteHist.has(String(l.id))).map(loteHistHtml).join('')}
+                    ${rows.filter(l => openLoteHist.has(String(l.id))).map(l => loteHistHtml(l)).join('')}
                 </td></tr>`;
             };
 
@@ -4478,32 +4568,33 @@
         const movAsc = (a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.created_at || '').localeCompare(String(b.created_at || ''));
         const obsHtml = m => String(m.observacoes || '').trim() ? `<div class="text-[10px] font-normal text-slate-500 whitespace-pre-wrap break-words">${esc(String(m.observacoes).trim())}</div>` : '';
         const histTh = (t, c) => `<th class="py-1 px-2 font-semibold ${c || ''}">${t}</th>`;
-        function loteHistHtml(l) {
+        function loteHistHtml(l, naJanela) {
             const list = movimentos.filter(m => String(m.malha_id) === String(l.id)).sort(movAsc);
             let saldo = 0, entrado = 0, saido = 0;
-            const rows = list.map(m => {
+            const linhas = list.map(m => {
                 const pos = movPositivo(m), p = Number(m.peso) || 0;
                 saldo = round2(saldo + (pos ? p : -p));
                 if (pos) entrado += p; else saido += p;
                 return `<tr class="border-t border-slate-200/70">
                     <td class="py-1.5 px-2 text-xs text-slate-500 whitespace-nowrap">${esc(formatDateTime(m.date))}</td>
                     <td class="py-1.5 px-2">${tipoBadge(tipoMov(m))}</td>
-                    <td class="py-1.5 px-2 text-xs text-slate-600">${esc(m.entity_name || '-')}${obsHtml(m)}</td>
+                    <td class="py-1.5 px-2 text-xs text-slate-600">${movEntLink(m)}${obsHtml(m)}</td>
                     <td class="py-1.5 px-2 text-right text-xs font-semibold text-slate-700 whitespace-nowrap">${pos ? '+' : '-'}${esc(m.rolos)}</td>
                     <td class="py-1.5 px-2 text-right text-xs font-semibold whitespace-nowrap ${pos ? 'text-emerald-600' : 'text-rose-600'}">${pos ? '+' : '-'}${esc(formatKg(p))}</td>
                     <td class="py-1.5 px-2 text-right text-xs font-bold text-slate-800 whitespace-nowrap">${esc(formatKg(saldo))}</td>
-                    <td class="py-1.5 px-2 text-xs">${userCell(m)}</td>
+                    <td class="py-1.5 px-2 text-xs">${userCell(m)}</td>${naJanela ? `<td class="py-1.5 px-2 text-center whitespace-nowrap"><span class="cons-doc">${anxBtn(m)}${anxVerBtn(m)}</span></td>` : ''}
                 </tr>`;
-            }).join('');
+            });
+            const rows = naJanela ? consLinhas(linhas) : linhas.join('');   // v33: nas janelas, os mais recentes primeiro
             const warn = list.length && Math.abs(saldo - l.peso) > 0.01
                 ? `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">O saldo dos movimentos (${esc(formatKg(saldo))}) difere do stock do lote (${esc(formatKg(l.peso))}). Acontece quando um ajuste mexeu nos rolos e no peso em sentidos diferentes, ou em lotes anteriores ao registo dos ajustes.</p>` : '';
             return `<div class="mt-3 bg-white border border-slate-200 rounded-xl p-3 no-print">
                 <div class="flex items-center justify-between gap-3 mb-1">
                     <div class="text-xs font-semibold text-slate-600">Movimentos do lote <span class="font-mono text-blue-700">${esc(l.sku || '')}</span></div>
-                    <button type="button" onclick="toggleLoteHist('${esc(l.id)}')" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Fechar</button>
+                    ${naJanela ? '' : `<button type="button" onclick="toggleLoteHist('${esc(l.id)}')" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Fechar</button>`}
                 </div>
                 ${list.length ? `<p class="text-[11px] text-slate-500 mb-1">${list.length} movimento(s) &nbsp;|&nbsp; Entrado ${esc(formatKg(entrado))} · Saído ${esc(formatKg(saido))} · <strong>Saldo ${esc(formatKg(saldo))}</strong> · agora ${esc(l.rolos)} rolos</p>
-                <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${histTh('Data') + histTh('Tipo') + histTh('Entidade') + histTh('Rolos', 'text-right') + histTh('Peso', 'text-right') + histTh('Saldo', 'text-right') + histTh('Utilizador')}</tr></thead><tbody>${rows}</tbody></table></div>`
+                <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${histTh(naJanela ? 'Data ↓' : 'Data') + histTh('Tipo') + histTh('Entidade') + histTh('Rolos', 'text-right') + histTh('Peso', 'text-right') + histTh('Saldo', 'text-right') + histTh('Utilizador') + (naJanela ? histTh('Documentos', 'text-center') : '')}</tr></thead><tbody>${rows}</tbody></table></div>`
                     : '<p class="text-xs text-slate-400 py-1">Sem movimentos registados para este lote.</p>'}
                 ${warn}
             </div>`;
@@ -4517,14 +4608,19 @@
             const h = new Date(), y = h.getFullYear(), mo = h.getMonth();
             if (tipo === 'mes') return { de: isoDia(new Date(y, mo, 1)), ate: isoDia(h) };
             if (tipo === 'mesant') return { de: isoDia(new Date(y, mo - 1, 1)), ate: isoDia(new Date(y, mo, 0)) };
+            if (tipo === 'doze') return { de: isoDia(new Date(y - 1, mo, h.getDate())), ate: isoDia(h) };
             if (tipo === 'ano') return { de: isoDia(new Date(y, 0, 1)), ate: isoDia(h) };
             return { de: '', ate: '' };
         }
+        let entHistTimer = 0;
         function setEntHistPeriodo(id, campo, valor) {
+            clearTimeout(entHistTimer);
+            if (campo !== 'rapido' && valor && valor < '2000') return;   // ano ainda a ser escrito
             id = String(id);
             const cur = entHistPeriodo.get(id) || { de: '', ate: '' };
             entHistPeriodo.set(id, campo === 'rapido' ? periodoRapido(valor) : { ...cur, [campo]: valor || '' });
-            renderEntities();
+            // data escrita à mão: espera que se acabe de escrever antes de redesenhar
+            if (campo === 'rapido') renderEntities(); else entHistTimer = setTimeout(renderEntities, 800);
         }
         const totBloco = (cls, titulo, valor, extra) => `<div class="min-w-[170px] rounded-lg border px-3 py-2 ${cls}"><div class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${esc(titulo)}</div><div class="text-sm font-bold mt-0.5">${esc(valor)}</div><div class="text-[11px] mt-0.5">${esc(extra)}</div></div>`;
         function entHistHtml(e) {
@@ -4540,9 +4636,9 @@
                     <span class="font-semibold">Período:</span>
                     <label class="inline-flex items-center gap-1">de <input type="date" value="${esc(per.de)}" onchange="setEntHistPeriodo('${id}','de',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
                     <label class="inline-flex items-center gap-1">até <input type="date" value="${esc(per.ate)}" onchange="setEntHistPeriodo('${id}','ate',this.value)" class="h-7 px-2 text-[11px] border border-slate-200 rounded-lg"></label>
-                    ${btn('Este mês', 'mes')}${btn('Mês passado', 'mesant')}${btn('Este ano', 'ano')}${btn('Tudo', 'tudo')}
+                    ${btn('Este mês', 'mes')}${btn('Mês passado', 'mesant')}${String(e.id).startsWith('jan:') ? btn('Últimos 12 meses', 'doze') : ''}${btn('Este ano', 'ano')}${btn('Tudo', 'tudo')}
                 </div>`;
-            const rows = list.map(m => {
+            const linhas = list.map(m => {
                 const pos = movPositivo(m), p = Number(m.peso) || 0, r = Number(m.rolos) || 0;
                 if (pos) { entrado += p; rolIn += r; nIn++; } else { saido += p; rolOut += r; nOut++; }
                 return `<tr class="border-t border-slate-200/70">
@@ -4553,13 +4649,14 @@
                     <td class="py-1.5 px-2 text-right text-xs font-semibold text-slate-700">${esc(m.rolos)}</td>
                     <td class="py-1.5 px-2 text-right text-xs font-semibold whitespace-nowrap ${pos ? 'text-emerald-600' : 'text-rose-600'}">${pos ? '+' : '-'}${esc(formatKg(p))}</td>
                 </tr>`;
-            }).join('');
+            });
+            const rows = String(e.id).startsWith('jan:') ? consLinhas(linhas) : linhas.join('');   // v33: nas janelas, os mais recentes primeiro
             return `<tr class="bg-white no-print"><td colspan="7" class="px-4 py-3 border-t border-slate-200">
                 <div class="max-w-5xl">
                     <div class="text-xs font-semibold text-slate-600 mb-1">Movimentos de malha de ${esc(e.name)}</div>
                     ${periodo}
                     ${list.length ? `<p class="text-[11px] text-slate-500 mb-1">${list.length} movimento(s) &nbsp;|&nbsp; Entrado ${esc(formatKg(entrado))} · Saído ${esc(formatKg(saido))}</p>
-                    <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${histTh('Data') + histTh('Tipo') + histTh('Artigo') + histTh('Lote') + histTh('Rolos', 'text-right') + histTh('Peso', 'text-right')}</tr></thead><tbody>${rows}</tbody>
+                    <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] text-slate-400">${histTh(String(e.id).startsWith('jan:') ? 'Data ↓' : 'Data') + histTh('Tipo') + histTh('Artigo') + histTh('Lote') + histTh('Rolos', 'text-right') + histTh('Peso', 'text-right')}</tr></thead><tbody>${rows}</tbody>
                     <tfoot class="border-t-2 border-slate-300 bg-slate-50"><tr><td colspan="6" class="px-2 py-3 text-slate-700">
                         <div class="text-[11px] font-semibold text-slate-600 mb-2">Totais do período</div>
                         <div class="flex flex-wrap gap-4">
@@ -4593,11 +4690,7 @@
         // Apaga os lotes; os movimentos desses lotes saem com eles (se a BD não os apagar sozinha, apaga-os primeiro)
         async function apagarLotes(ids) {
             const movsDosLotes = movimentos.filter(x => ids.includes(x.malha_id)).map(x => x.id);   // v29: para os anexos
-            let { error } = await db.from('malha').delete().in('id', ids);
-            if (error && String(error.code) === '23503') {
-                ({ error } = await db.from('malha_movimentos').delete().in('malha_id', ids));
-                if (!error) ({ error } = await db.from('malha').delete().in('id', ids));
-            }
+            const { error } = await gravarMalha({ acao: 'apagar_lotes', lotes: ids }, 'apagar-lotes|' + ids.join(','));
             if (!error) anxMovsApagados(movsDosLotes);
             return error;
         }
@@ -4637,12 +4730,13 @@
             if (!skipOferta && !(l.rolos > 0) && !l.archived && archiveSupported()) { openDelLoteModal(l); return; }
             if (!confirm(`Eliminar COMPLETAMENTE o lote ${l.sku || ''}?\n\n${malhaNome(l)}\n${stock}\n${descMov(nMov)} (também serão apagados).\n\nEsta ação não pode ser desfeita.`)) return;
             const error = await apagarLotes([l.id]);
-            if (error) { showToast(friendlyDbError(error), 'error'); return; }
+            if (error) { showToast(error.code === 'REDE' ? MSG_REDE_APAGAR : friendlyDbError(error), 'error'); return; }
             await depoisDeEliminar([l.id], `Lote ${l.sku || ''} eliminado.`);
         }
 
 
         function openEditLoteModal(id) {
+            gravPendente = null;
             const l = lotes.find(x => String(x.id) === String(id));
             if (!l) return;
             const values = {
@@ -4706,24 +4800,19 @@
             }
             btn.disabled = true;
             const antes = lotes.find(x => String(x.id) === String(id));
-            const { error } = await updateLote(id, patch, antes ? { rolos: antes.rolos, peso: antes.peso } : undefined);
-            if (error) { btn.disabled = false; showToast(friendlyDbError(error), 'error'); if (error.code === 'STALE') { closeEditLoteModal(); await loadData(); refreshAll(); } return; }
-            // alteração de rolos/peso deixa rasto no histórico como "ajuste"
-            let ajusteFalhou = false;
-            if (antes) {
-                const dR = patch.rolos - antes.rolos, dP = round2(patch.peso - antes.peso);
-                if (dR !== 0 || Math.abs(dP) > 0.004) {
-                    const pos = dP > 0.004 || (Math.abs(dP) <= 0.004 && dR > 0);
-                    const { error: aErr } = await insertMov([{
-                        malha_id: antes.id, sku: antes.sku, of_num: antes.of_num, tear: antes.tear,
-                        type: 'ajuste', entity_name: `Ajuste manual (${pos ? '+' : '-'})`, rolos: Math.abs(dR), peso: Math.abs(dP), date: new Date().toISOString()
-                    }]);
-                    if (aErr) { ajusteFalhou = true; console.error(aErr); }
-                }
-            }
+            if (!antes) { btn.disabled = false; showToast('Este lote já não existe.', 'error'); return; }
+            // alteração de rolos/peso deixa rasto no histórico como "ajuste" (gravado na mesma operação)
+            const dR = patch.rolos - antes.rolos, dP = round2(patch.peso - antes.peso);
+            const pos = dP > 0.004 || (Math.abs(dP) <= 0.004 && dR > 0);
+            const ajuste = dR !== 0 || Math.abs(dP) > 0.004 ? {
+                sku: antes.sku, of_num: antes.of_num, tear: antes.tear, created_by: currentUserEmail || null,
+                type: 'ajuste', entity_name: `Ajuste manual (${pos ? '+' : '-'})`, rolos: Math.abs(dR), peso: Math.abs(dP), date: new Date().toISOString()
+            } : null;
+            const { error } = await gravarMalha({ acao: 'lote', lote_id: antes.id, guarda: guardaDe(antes), lote: patchLote(antes, patch), mov: ajuste },
+                ['editar-lote', id, JSON.stringify(patch)].join('|'));
             btn.disabled = false;
-            if (ajusteFalhou) showToast('Lote atualizado, mas o ajuste não ficou registado nos movimentos (executar malha_ajustes.sql no Supabase).', 'error');
-            else showToast('Lote atualizado com sucesso!');
+            if (error) { showToast(friendlyDbError(error), 'error'); if (error.code === 'STALE') { closeEditLoteModal(); await loadData(); refreshAll(); } return; }
+            showToast('Lote atualizado com sucesso!');
             closeEditLoteModal();
             await loadData();
             refreshAll();
@@ -5129,6 +5218,7 @@
         const tipoMov = m => ehEntradaExtra(m) ? 'entrada' : m.type;
         function filterEntidadesEntradaLote(keep, typing) { fillEntitySelect('el-origem', 'el-search', null, keep, typing); }
         function openEntradaLoteModal(id) {
+            gravPendente = null;
             const l = lotes.find(x => String(x.id) === String(id));
             if (!l) return;
             document.getElementById('entrada-lote-form').reset();
@@ -5169,24 +5259,24 @@
             const patch = { rolos: novosRolos, peso: novoPeso };
             if (novosRolos > (l.rolos_inicial || 0)) patch.rolos_inicial = novosRolos;   // o "/ total" nunca fica abaixo do que existe
             if (novoPeso > (l.peso_inicial || 0)) patch.peso_inicial = novoPeso;
-            let { error } = await updateLote(l.id, patch, { rolos: l.rolos, peso: l.peso });
-            if (!error) {
-                ({ error } = await insertMov([{
-                    malha_id: l.id, sku: l.sku, of_num: l.of_num, tear: l.tear,
+            const { data, error } = await gravarMalha({
+                acao: 'lote', lote_id: l.id, guarda: guardaDe(l), lote: patchLote(l, patch),
+                mov: {
+                    sku: l.sku, of_num: l.of_num, tear: l.tear, created_by: currentUserEmail || null,
                     type: 'ajuste', entity_name: origem ? `Entrada (+) · ${origem}` : 'Entrada (+)', rolos, peso, date: dataEscolhida('el-data').toISOString(),
                     ...(obsEntrada ? { observacoes: obsEntrada } : {})
-                }]));
-                if (error) await updateLote(l.id, { rolos: l.rolos, peso: l.peso });   // desfaz
-            }
+                }
+            }, ['entrada-lote', l.id, rolos, peso, origem].join('|'));
             btn.disabled = false;
-            if (error) { showToast(error.code === 'STALE' ? 'O lote foi alterado por outro utilizador. Dados recarregados.' : friendlyDbError(error), 'error'); await loadData(); refreshAll(); return; }
-            showToast(`Entrada registada: +${rolos} rolos · +${formatKg(peso)}.`);
+            if (error) { showToast(friendlyDbError(error), 'error'); if (error.code !== 'REDE') { await loadData(); refreshAll(); } return; }
+            showToast(data.repetido ? 'A entrada já tinha ficado registada na tentativa anterior.' : `Entrada registada: +${rolos} rolos · +${formatKg(peso)}.`);
             await loadData();
             refreshAll();
             closeEntradaLoteModal();
         }
 
         function openSaidaModal(id) {
+            gravPendente = null;
             const l = lotes.find(x => x.id === id);
             if (!l) return;
             document.getElementById('saida-form').reset();
@@ -5251,18 +5341,17 @@
             }
             const btn = document.getElementById('saida-btn');
             btn.disabled = true;
-            let { error } = await updateLote(l.id, { rolos: novosRolos, peso: novoPeso }, { rolos: l.rolos, peso: l.peso });
-            if (!error) {
-                ({ error } = await insertMov([{
-                    malha_id: l.id, sku: l.sku, of_num: l.of_num, tear: l.tear,
+            const { data, error } = await gravarMalha({
+                acao: 'lote', lote_id: l.id, guarda: guardaDe(l), lote: patchLote(l, { rolos: novosRolos, peso: novoPeso }),
+                mov: {
+                    sku: l.sku, of_num: l.of_num, tear: l.tear, created_by: currentUserEmail || null,
                     type: 'saida', entity_name: entidade, rolos, peso, date: dataEscolhida('saida-data').toISOString(),
                     ...(obsSaida ? { observacoes: obsSaida } : {})
-                }]));
-                if (error) await updateLote(l.id, { rolos: l.rolos, peso: l.peso });   // desfaz
-            }
+                }
+            }, ['saida', l.id, rolos, peso, entidade].join('|'));
             btn.disabled = false;
-            if (error) { showToast(friendlyDbError(error), 'error'); await loadData(); refreshAll(); return; }
-            showToast(restoNoRolo ? `Saída registada. Ficaram ${formatKg(novoPeso)} em stock num rolo.` : 'Saída registada com sucesso!');
+            if (error) { showToast(friendlyDbError(error), 'error'); if (error.code !== 'REDE') { await loadData(); refreshAll(); } return; }
+            showToast(data.repetido ? 'A saída já tinha ficado registada na tentativa anterior.' : restoNoRolo ? `Saída registada. Ficaram ${formatKg(novoPeso)} em stock num rolo.` : 'Saída registada com sucesso!');
             await loadData();
             refreshAll();
             closeSaidaModal();
@@ -5270,17 +5359,23 @@
 
         // ===== MOVIMENTOS =====
         // lote do fio do lote de malha a que o movimento pertence
+        // v33: índice lote → registo (antes cada movimento percorria a lista inteira de lotes)
+        let loteIdxRef = null, loteIdxN = -1, loteIdx = null;
+        function loteDoMovimento(m) {
+            if (loteIdxRef !== lotes || loteIdxN !== lotes.length) { loteIdxRef = lotes; loteIdxN = lotes.length; loteIdx = new Map(lotes.map(l => [l.id, l])); }
+            return loteIdx.get(m.malha_id);
+        }
         function artigoDoMov(m) {
-            const l = lotes.find(x => x.id === m.malha_id);
+            const l = loteDoMovimento(m);
             return (l && l.tipo_malha) || '-';
         }
         // Artigo e lote nos movimentos: ligação ao Stock Atual, só quando há stock para mostrar
         const artigoTemStock = l => { const k = malhaKey(l); return lotes.some(x => malhaKey(x) === k && x.rolos > 0 && !x.archived); };
         function movLink(m, tipo, texto) {
-            const l = lotes.find(x => x.id === m.malha_id);
+            const l = loteDoMovimento(m);
             if (!l || texto === '-') return esc(texto);
-            const tit = tipo === 'lote' ? 'Ver este lote no Stock Atual' : 'Ver este artigo no Stock Atual';
-            return `<button type="button" onclick="${tipo === 'lote' ? 'irParaLoteMov' : 'irParaArtigoMov'}('${esc(l.id)}')" title="${tit}" class="text-left text-blue-700 hover:underline">${esc(texto)}</button>`;
+            const tit = tipo === 'lote' ? 'Abrir este lote numa janela' : 'Abrir este artigo numa janela';
+            return `<button type="button" onclick="${tipo === 'lote' ? "consAbrir('lote'," : 'consAbrirArtigo('}'${esc(l.id)}')" title="${tit}" class="text-left text-blue-700 hover:underline">${esc(texto)}</button>`;
         }
         function irParaArtigoMov(id) {
             const l = lotes.find(x => String(x.id) === String(id)); if (!l) return;
@@ -5299,7 +5394,7 @@
             mostrarLoteNoStock(l);
         }
         function loteDoMov(m) {
-            const l = lotes.find(x => x.id === m.malha_id);
+            const l = loteDoMovimento(m);
             return (l && l.lote_fio) || '-';
         }
         function filteredMovimentos() {
@@ -5333,6 +5428,7 @@
         }
 
         function renderMovimentos() {
+            consAtualizar();
             const todos = filteredMovimentos();
             const mKey = ['search-mov', 'filter-mov-type', 'filter-mov-start', 'filter-mov-end'].map(id => document.getElementById(id)?.value || '').join('|');
             if (mKey !== lastMovKey) { lastMovKey = mKey; movLimit = 100; }
@@ -5347,7 +5443,7 @@
                     <td class="py-3 px-4 font-semibold text-slate-900" data-label="Lote">${movLink(m, 'lote', loteDoMov(m))}</td>
                     <td class="py-3 px-4 text-xs" data-label="OF">${esc(m.of_num || '-')}</td>
                     <td class="py-3 px-4 font-medium" data-label="Tear">${esc(m.tear || '-')}</td>
-                    <td class="py-3 px-4 text-xs text-slate-600" data-label="Entidade"><div>${esc(m.entity_name || '-')}${obsHtml(m)}</div></td>
+                    <td class="py-3 px-4 text-xs text-slate-600" data-label="Entidade"><div>${movEntLink(m)}${obsHtml(m)}</div></td>
                     <td class="py-3 px-4 text-center font-bold" data-label="Rolos">${m.rolos}</td>
                     <td class="py-3 px-4 text-center font-bold mv-peso ${movPositivo(m) ? 'text-emerald-600' : 'text-rose-600'}" data-label="Peso líq.">${movPositivo(m) ? '+' : '-'}${esc(formatKg(m.peso))}</td>
                     <td class="py-3 px-4 text-xs mv-user" data-label="Utilizador">${userCell(m)}</td>
@@ -5385,6 +5481,7 @@
             return !!es.length && es[0].id === m.id;
         }
         function openEditMovModal(id) {
+            gravPendente = null;
             const m = movimentos.find(x => x.id === id);
             if (!m) return;
             const extra = ehEntradaExtra(m);
@@ -5615,10 +5712,9 @@
             const btn = document.getElementById('bulk-apply-btn');
             btn.disabled = true;
             // sem updated_by/updated_at: não passa a constar como "último utilizador" de todos os lotes
-            let { error } = await db.from('malha').update({ fornecedor: to }).eq('fornecedor', from);
-            if (!error) ({ error } = await db.from('malha_movimentos').update({ entity_name: to }).eq('type', 'entrada').eq('entity_name', from));
+            const { error } = await gravarMalha({ acao: 'trocar_fornecedor', de: from, para: to });
             btn.disabled = false;
-            if (error) { console.error(error); showToast('Erro ao trocar o fornecedor: ' + (error.message || ''), 'error'); await loadData(); refreshAll(); return; }
+            if (error) { console.error(error); showToast(friendlyDbError(error), 'error'); await loadData(); refreshAll(); return; }
             showToast('Fornecedor trocado em ' + c.nLotes + ' lote(s) e ' + c.nEntradas + ' entrada(s).');
             await loadData();
             refreshAll();
@@ -5662,11 +5758,10 @@
             if (!confirm(`${p.junta ? 'Juntar' : 'Renomear'} "${p.from}" ${p.junta ? 'a' : 'para'} "${p.to}" em ${p.ids.length} lote(s)?`)) return;
             const btn = document.getElementById('bulk-art-btn');
             btn.disabled = true;
-            let error = null;
             // sem updated_by/updated_at: não passa a constar como "último utilizador" de todos os lotes
-            for (let i = 0; i < p.ids.length && !error; i += 150) ({ error } = await db.from('malha').update({ tipo_malha: p.to }).in('id', p.ids.slice(i, i + 150)));
+            const { error } = await gravarMalha({ acao: 'mudar_artigo', lotes: p.ids, para: p.to });
             btn.disabled = false;
-            if (error) { console.error(error); showToast('Erro ao mudar o artigo: ' + (error.message || '') + ' Parte dos lotes pode já ter mudado.', 'error'); await loadData(); refreshAll(); return; }
+            if (error) { console.error(error); showToast(friendlyDbError(error), 'error'); await loadData(); refreshAll(); return; }
             showToast(`Artigo ${p.junta ? 'junto' : 'renomeado'} em ${p.ids.length} lote(s).`);
             await loadData();
             refreshAll();
@@ -5746,19 +5841,16 @@
             }
             const btn = document.getElementById('edit-mov-btn');
             btn.disabled = true;
-            let error = null;
-            if (l) ({ error } = await updateLote(l.id, patch, { rolos: l.rolos, peso: l.peso }));
             const nomeEnt = ehEntradaExtra(m) ? (entidade ? `Entrada (+) · ${entidade}` : 'Entrada (+)') : (entidade || null);
             const movPatch = { rolos, peso, entity_name: nomeEnt, ...(novaData ? { date: novaData } : {}) };
             const obsNova = document.getElementById('edit-mov-obs').value.trim();
-            const mudaObs = obsNova !== String(m.observacoes || '').trim();
-            if (!error) {
-                ({ error } = await db.from('malha_movimentos').update(mudaObs ? { ...movPatch, observacoes: obsNova || null } : movPatch).eq('id', m.id));
-                if (error && mudaObs && /observacoes/.test(error.message || '')) { avisoObsFalta(); ({ error } = await db.from('malha_movimentos').update(movPatch).eq('id', m.id)); }
-            }
-            if (!error && l) ({ error } = await db.from('malha_movimentos').update({ tear }).eq('malha_id', l.id));
+            if (obsNova !== String(m.observacoes || '').trim()) movPatch.observacoes = obsNova || null;
+            const { error } = await gravarMalha({
+                acao: 'alterar_mov', mov_id: m.id, mov_guarda: guardaDe(m), mov: movPatch,
+                ...(l ? { lote_id: l.id, guarda: guardaDe(l), lote: patchLote(l, patch) } : {})
+            }, ['editar-mov', m.id, JSON.stringify(movPatch), tear, tipoMalha, loteFio].join('|'));
             btn.disabled = false;
-            if (error) { showToast(friendlyDbError(error), 'error'); await loadData(); refreshAll(); return; }
+            if (error) { showToast(friendlyDbError(error), 'error'); if (error.code !== 'REDE') { await loadData(); refreshAll(); } return; }
             showToast('Movimento atualizado!');
             await loadData();
             refreshAll();
@@ -5895,6 +5987,12 @@
             });
         }
 
+        const MSG_REDE_APAGAR = 'Sem ligação: não foi possível confirmar se foi apagado. Quando a internet voltar, recarregue a página para ver como ficou.';
+        // Apaga o movimento e acerta o stock do lote numa só operação (patch = stock com que o lote fica; sem lote, só apaga o registo)
+        const apagarMovMalha = (m, l, patch) => gravarMalha({
+            acao: 'apagar_mov', mov_id: m.id, mov_guarda: guardaDe(m),
+            ...(l && patch ? { lote_id: l.id, guarda: guardaDe(l), lote: patchLote(l, patch) } : {})
+        }, 'apagar-mov|' + m.id);
         async function deleteMovimento(id) {
             const m = movimentos.find(x => x.id === id);
             if (!m) return;
@@ -5906,28 +6004,21 @@
                 if (!(await cgApagarMalha(m, l, `Saem do stock do lote ${m.rolos} rolo(s) e ${formatKg(m.peso)}.`, [Math.max(0, l.rolos - m.rolos), Math.max(0, round2(l.peso - m.peso))]))) return;
                 let novosRolos = l.rolos - m.rolos, novoPeso = Math.max(0, round2(l.peso - m.peso));
                 if (novoPeso <= 0.004) { novoPeso = 0; novosRolos = 0; } else if (novosRolos === 0) novosRolos = 1;   // a mesma regra das saídas
-                ({ error } = await updateLote(l.id, { rolos: novosRolos, peso: novoPeso }, { rolos: l.rolos, peso: l.peso }));
-                if (!error) {
-                    ({ error } = await db.from('malha_movimentos').delete().eq('id', m.id));
-                    if (error) await updateLote(l.id, { rolos: l.rolos, peso: l.peso });   // desfaz
-                }
+                ({ error } = await apagarMovMalha(m, l, { rolos: novosRolos, peso: novoPeso }));
             } else if (m.type === 'ajuste') {
                 if (!(await cgApagarMalha(m, null, 'É um registo de ajuste: o stock do lote NÃO é alterado, só desaparece o registo.'))) return;
-                ({ error } = await db.from('malha_movimentos').delete().eq('id', m.id));
+                ({ error } = await apagarMovMalha(m));
             } else if (m.type === 'saida') {
                 if (!(await cgApagarMalha(m, l, 'A quantidade desta saída volta ao stock do lote.', l ? [l.rolos_inicial > 0 ? Math.min(l.rolos + m.rolos, l.rolos_inicial) : l.rolos + m.rolos, round2(l.peso + m.peso)] : null))) return;
-                if (l) {
-                    const rolosVoltam = l.rolos + m.rolos;   // numa saída parcial o rolo cortado nunca saiu do stock
-                    ({ error } = await updateLote(l.id, { rolos: l.rolos_inicial > 0 ? Math.min(rolosVoltam, l.rolos_inicial) : rolosVoltam, peso: round2(l.peso + m.peso) }, { rolos: l.rolos, peso: l.peso }));
-                }
-                if (!error) ({ error } = await db.from('malha_movimentos').delete().eq('id', m.id));
+                const rolosVoltam = l ? l.rolos + m.rolos : 0;   // numa saída parcial o rolo cortado nunca saiu do stock
+                ({ error } = await apagarMovMalha(m, l, l && { rolos: l.rolos_inicial > 0 ? Math.min(rolosVoltam, l.rolos_inicial) : rolosVoltam, peso: round2(l.peso + m.peso) }));
             } else {
                 const outros = movimentos.filter(x => x.malha_id === m.malha_id && x.id !== m.id).length;
                 const aviso = outros ? `ATENÇÃO: este lote já tem ${outros} outro(s) movimento(s) (saídas/ajustes) que também serão apagados, assim como o lote.\n\nTem a certeza?` : 'Eliminar esta entrada elimina também o lote. Continuar?';
                 if (!(await cgApagarMalha(m, null, aviso.replace(/\n+/g, ' ')))) return;
-                ({ error } = await db.from('malha').delete().eq('id', m.malha_id));
+                ({ error } = await gravarMalha({ acao: 'apagar_lotes', lotes: [m.malha_id] }, 'apagar-lotes|' + m.malha_id));
             }
-            if (error) { showToast(friendlyDbError(error), 'error'); return; }
+            if (error) { showToast(error.code === 'REDE' ? MSG_REDE_APAGAR : friendlyDbError(error), 'error'); if (error.code !== 'REDE') { await loadData(); refreshAll(); } return; }
             // v29: documentos anexados (apagar a entrada inicial apaga o lote e todos os movimentos dele)
             anxMovsApagados(!(ehEntradaExtra(m) && l) && m.type !== 'ajuste' && m.type !== 'saida' ? movimentos.filter(x => x.malha_id === m.malha_id).map(x => x.id) : [m.id]);
             showToast('Movimento eliminado e stock recalculado!');
@@ -5937,6 +6028,7 @@
 
         // ===== ENTIDADES (tabela partilhada com o index) =====
         function renderEntities() {
+            consAtualizar();
             const q = (document.getElementById('search-entity')?.value || '').toLowerCase();
             const filtered = sortedEntities().filter(e => (e.name && e.name.toLowerCase().includes(q)) || (e.nif && e.nif.toLowerCase().includes(q)));
             if (q !== lastEntKey) { lastEntKey = q; entLimit = 100; }
@@ -6493,6 +6585,214 @@
             if (!l) return;
             calcAbrir({ titulo: 'Calculadora', sub: `Lote ${l.sku}`, chips: calcChipsLote(l), disponivel: l.peso, usarTexto: 'Usar no peso retirado', usar: v => calcPorEm('saida-peso', v) });
         }
+
+        // ===== v33: JANELAS DE CONSULTA (código comum aos Fios e às Malhas) =====
+        // Abrem por cima do ecrã onde se está; ao fechar, tudo por baixo está como ficou (pesquisa, posição, históricos abertos).
+        // consAbrir(tipo, id): o desenho de cada tipo está em CONS_TIPOS (próprio de cada página) e devolve { rot, tit, sub, html }.
+        // Abrir algo que já está aberto mais abaixo volta a essa janela, em vez de empilhar outra igual.
+        var consPilha = [], consVoltar = false, consTimer = 0, consRaf = 0, consDesde = 0, consOp = {};
+        const CONS_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        const consNivel = () => (history.state && history.state.cons) || 0;
+        function consAbrir(tipo, id) {
+            id = String(id);
+            const ja = consPilha.findIndex(j => j.tipo === tipo && j.id === id);
+            if (ja >= 0) { consFecharAte(ja + 1); return; }
+            const n = consPilha.length, el = document.createElement('div');
+            el.className = 'cons-bg no-print';
+            el.innerHTML = `<div class="cons-cx" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cons-t${n}">
+                <div class="cons-topo"><div class="cons-tit"><div class="cons-rot"></div><h3 id="cons-t${n}"></h3><div class="cons-sub"></div></div>
+                ${n ? `<button type="button" class="cons-todas" onclick="consFecharAte(0)">Fechar todas (${n + 1})</button>` : ''}
+                <button type="button" class="win-x" onclick="consFechar()" title="Fechar (Esc)" aria-label="Fechar">${CONS_X}</button></div>
+                <div class="cons-corpo"></div></div>`;
+            const cx = el.firstElementChild, d = Math.min(n, 4) * 16;
+            if (d) cx.style.transform = `translate(${d}px, ${d}px)`;
+            // duplo clique: o 2.º clique já apanharia um botão da janela que acabou de aparecer (ou o fundo, e fechava-a)
+            el.addEventListener('click', e => { if (e.detail && performance.now() - consDesde < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+            // clique fora fecha, mas só se começou fora (selecionar texto e largar fora não fecha)
+            let fora = false;
+            el.addEventListener('pointerdown', e => { fora = e.target === el; });
+            el.addEventListener('click', e => { if (e.target === el && fora) consFechar(); });
+            // a roda do rato não mexe na lista que está por baixo
+            el.addEventListener('wheel', e => { const c = el.querySelector('.cons-corpo'); if (!c.contains(e.target) || c.scrollHeight <= c.clientHeight) { if (!e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.preventDefault(); } }, { passive: false });
+            // menu "…" de uma palete: dá-lhe espaço, para não ficar cortado pela tabela
+            el.addEventListener('toggle', e => {
+                const x = e.target, t = x.classList.contains('relative') && x.closest('.overflow-x-auto'); if (!t) return;
+                t.style.paddingBottom = '';
+                const m = x.open && x.querySelector('div'); if (!m) return;
+                const f = m.getBoundingClientRect().bottom - t.getBoundingClientRect().bottom;
+                if (f > 0) t.style.paddingBottom = Math.ceil(f + 8) + 'px';
+            }, true);
+            const j = { tipo, id, el, op: {}, html: null, foco: document.activeElement };
+            consPilha.push(j);
+            document.body.appendChild(el);
+            consDesde = performance.now();
+            consDesenhar(j);
+            cx.focus({ preventScroll: true });
+            if (!consVoltar) { try { history.pushState({ cons: consPilha.length }, ''); } catch (e) { } }
+        }
+        function consDesenhar(j) {
+            let r = null;
+            consOp = j.op;
+            try { r = CONS_TIPOS[j.tipo](j.id, j.op); }
+            catch (e) { console.error('Erro na janela de consulta:', e); r = { rot: '', tit: 'Não foi possível mostrar', sub: '', html: `<p class="cons-vazio">${esc((e && e.message) || String(e))}</p>` }; }
+            if (!r) r = { rot: '', tit: 'Já não existe', sub: '', html: '<p class="cons-vazio">Este registo foi apagado ou unido a outro.</p>' };
+            const tudo = r.rot + '\u0000' + r.tit + '\u0000' + r.sub + '\u0000' + r.html;
+            if (tudo === j.html) return;   // nada mudou: não mexe (mantém menus abertos e a posição)
+            j.html = tudo;
+            const q = s => j.el.querySelector(s), c = q('.cons-corpo'), top = c.scrollTop;
+            const abertos = [...c.querySelectorAll('details')].map(x => x.open && !x.classList.contains('relative'));
+            q('.cons-rot').textContent = r.rot; q('.cons-tit h3').textContent = r.tit; q('.cons-sub').innerHTML = r.sub;
+            c.innerHTML = r.html;
+            c.querySelectorAll('details').forEach((x, i) => { if (abertos[i] && !x.classList.contains('relative')) x.open = true; });
+            c.scrollTop = top;
+            scheduleIcons();
+        }
+        // Depois de gravar ou de chegarem dados novos: atualiza as janelas abertas
+        function consAtualizar() {
+            if (!consPilha || !consPilha.length || consRaf) return;
+            consRaf = requestAnimationFrame(() => { consRaf = 0; consPilha.forEach(consDesenhar); });
+        }
+        // Históricos nas janelas: mais recentes primeiro; só 200 linhas de cada vez (com milhares, os computadores antigos ficavam presos).
+        // Os totais e o saldo são sempre calculados com todos os movimentos.
+        const CONS_MAX = 200;
+        function consLinhas(linhas) {
+            const l = linhas.slice().reverse(), n = l.length;
+            if (consOp.tudo || n <= CONS_MAX) return l.join('');
+            return l.slice(0, CONS_MAX).join('') + `<tr><td colspan="20" class="cons-mais"><button type="button" class="cons-bt" onclick="consOpcao('tudo')">Mostrar todos (${CONS_MAX} de ${n})</button></td></tr>`;
+        }
+        function consOpcao(nome) { const j = consPilha[consPilha.length - 1]; if (j) { j.op[nome] = !j.op[nome]; consDesenhar(j); } }
+        function consTirar(n) {
+            let j = null;
+            while (consPilha.length > n) { j = consPilha.pop(); j.el.remove(); }
+            if (!j) return;
+            consDesde = performance.now();
+            if (j.foco && j.foco.isConnected) j.foco.focus({ preventScroll: true });
+            else if (consPilha.length) consPilha[consPilha.length - 1].el.firstElementChild.focus({ preventScroll: true });
+        }
+        function consFechar() { consFecharAte(consPilha.length - 1); }
+        function consFecharAte(n) {
+            if (!consPilha || n < 0 || consPilha.length <= n) return;
+            consTirar(n);
+            if (!consVoltar) consAcertar();
+        }
+        // Acerta o histórico do browser com as janelas abertas, para o botão "voltar" do telemóvel fechar uma de cada vez
+        function consAcertar() {
+            const d = consNivel(), n = consPilha.length;
+            try {
+                if (d > n) {
+                    consVoltar = true;
+                    clearTimeout(consTimer); consTimer = setTimeout(() => { consVoltar = false; }, 600);
+                    history.go(n - d);
+                } else for (let i = d + 1; i <= n; i++) history.pushState({ cons: i }, '');
+            } catch (e) { consVoltar = false; }
+        }
+        // O formulário / leitor que está aberto por cima das janelas de consulta (null = nenhum)
+        function consFrente() {
+            const z = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
+            return [...document.querySelectorAll('.fixed.inset-0, .adr-bg, .anx-fundo, .anx-visor, #cg-modal')]
+                .filter(m => getComputedStyle(m).display !== 'none').reduce((a, b) => (!a || z(b) >= z(a) ? b : a), null);
+        }
+        window.addEventListener('popstate', () => {
+            if (consVoltar) { consVoltar = false; clearTimeout(consTimer); consAcertar(); return; }
+            const f = consPilha.length > consNivel() && consFrente();
+            if (f) {   // há um formulário por cima: o "voltar" fecha o formulário e a janela fica
+                consAcertar();
+                const x = f.querySelector('#cg-nao, .win-x'); if (x) x.click(); else f.classList.add('hidden');
+                return;
+            }
+            consTirar(consNivel());
+        });
+        if (consNivel()) { try { history.replaceState(null, ''); } catch (e) { } }   // página recarregada com janelas abertas
+        // Esc fecha só a janela da frente; se houver um formulário aberto por cima, o Esc é dele
+        window.addEventListener('keydown', e => {
+            if (!consPilha.length) return;
+            if (consFrente()) return;
+            if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); consFechar(); }
+            else if (e.key === 'Tab') {   // o Tab não sai para a lista de trás
+                const cx = consPilha[consPilha.length - 1].el.firstElementChild;
+                const f = [...cx.querySelectorAll('button, input, select, summary, a[href]')].filter(x => x.offsetParent !== null && !x.disabled);
+                if (!f.length) return;
+                const a = document.activeElement, p = f[0], u = f[f.length - 1];
+                if (!cx.contains(a)) { e.preventDefault(); p.focus(); }
+                else if (e.shiftKey && (a === p || a === cx)) { e.preventDefault(); u.focus(); }
+                else if (!e.shiftKey && a === u) { e.preventDefault(); p.focus(); }
+            }
+        }, true);
+        // Nome de uma entidade: abre a janela dela (só se existir na lista de entidades)
+        let consEntRef = null, consEntN = -1, consEntMapa = null;
+        function consEntidade(nome) {
+            if (consEntRef !== entities || consEntN !== entities.length) {
+                consEntRef = entities; consEntN = entities.length;
+                consEntMapa = new Map(entities.map(e => [String(e.name || '').trim().toLowerCase(), e]));
+            }
+            return consEntMapa.get(String(nome || '').trim().toLowerCase());
+        }
+        function entLink(nome, texto) {
+            const e = String(nome || '').trim() && consEntidade(nome), t = esc(texto || nome || '-');
+            return e ? `<button type="button" class="ent-lig" onclick="consAbrirEntidade('${esc(e.id)}')" title="Abrir a janela desta entidade">${t}</button>` : t;
+        }
+        // O período escolhido na janela é só dela (não mexe no do separador Entidades)
+        function consAbrirEntidade(id) { if (!consPilha.some(j => j.tipo === 'entidade' && j.id === String(id))) entHistPeriodo.set('jan:' + id, periodoRapido('doze')); consAbrir('entidade', id); }
+        function consEntidadeHtml(e, historico) {
+            return `<div class="cons-ac">${consBt(`openEntityModal('${esc(e.id)}')`, 'edit-3', 'Editar entidade')}</div>`
+                + consDados([['Tipo', esc(e.type || '-')], ['NIF', esc(e.nif || '-')], ['Telefone', esc(e.phone || '-')], ['Email', e.email ? `<a class="cons-lig" href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : '-'], e.address && ['Morada', esc(e.address)]])
+                + `<table class="w-full cons-hist"><tbody>${historico}</tbody></table>`;
+        }
+        const consBt = (fn, icone, txt, cls) => `<button type="button" class="cons-bt ${cls || ''}" onclick="${fn}"><i data-lucide="${icone}"></i>${txt}</button>`;
+        const consDados = l => '<dl class="cons-dados">' + l.filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>';
+        const consNota = t => String(t || '').trim() ? `<div class="cons-nota"><strong>Observações:</strong> ${esc(String(t).trim())}</div>` : '';
+        // --- Malhas: o que cada janela mostra ---
+        const movEntLink = m => entLink(ehEntradaExtra(m) ? origemExtra(m) : m.entity_name, m.entity_name);
+        const consLigArtigo = l => `<button type="button" class="cons-lig" onclick="consAbrirArtigo('${esc(l.id)}')" title="Abrir a janela do artigo">${esc(malhaNome(l))}</button>`;
+        function consAbrirArtigo(id) { const l = lotes.find(x => String(x.id) === String(id)); if (l) consAbrir('artigo', malhaKey(l)); }
+        const CONS_TIPOS = {
+            entidade(id) {
+                const e = entities.find(x => String(x.id) === id);
+                if (!e) return null;
+                return { rot: 'Entidade', tit: e.name || '-', sub: '', html: consEntidadeHtml(e, entHistHtml({ ...e, id: 'jan:' + e.id })) };
+            },
+            lote(id) {
+                const l = lotes.find(x => String(x.id) === id);
+                if (!l) return null;
+                const i = `'${esc(l.id)}'`;
+                return { rot: l.archived ? 'Lote (arquivado)' : 'Lote', tit: l.sku || '-', sub: consLigArtigo(l),
+                    html: '<div class="cons-ac">'
+                        + consBt(`openEntradaLoteModal(${i})`, 'arrow-down-left', 'Entrada', 'ent')
+                        + (l.rolos > 0 ? consBt(`openSaidaModal(${i})`, 'arrow-up-right', 'Saída', 'sai') : '')
+                        + consBt(`openEditLoteModal(${i})`, 'edit-3', 'Editar lote')
+                        + consBt(`openLabelModal(${i})`, 'printer', 'Etiqueta')
+                        + consBt(`abrirCalcLote(${i})`, 'calculator', 'Calculadora')
+                        + consBt(`irParaLoteMov(${i})`, 'external-link', 'Ver no Stock Atual') + '</div>'
+                        + consDados([['Rolos', `${esc(l.rolos)} de ${esc(l.rolos_inicial)}`], ['Peso líquido', esc(formatKg(l.peso))], ['Localização', esc(locDisplay(l))], ['Lote do fio', esc(l.lote_fio || '-')],
+                            ['Fio (NE)', esc(l.ne_fio || '-')], ['Tear', esc(l.tear || '-')], ['Jogo', esc(l.jogo || '-')], ['OF', esc(l.of_num || '-')], ['Fornecedor', entLink(fornecedorLote(l))], ['Criado em', esc(formatDateTime(l.created_at))]])
+                        + consNota(l.observacoes) + loteHistHtml(l, true) };
+            },
+            artigo(k, op) {
+                const todos = lotes.filter(l => malhaKey(l) === k);
+                if (!todos.length) return null;
+                const com = todos.filter(l => l.rolos > 0 && !l.archived), resto = todos.length - com.length;
+                const rec = a => a.slice().sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+                const lista = op.todos ? rec(com).concat(rec(todos.filter(l => !com.includes(l)))) : rec(com);
+                const lig = (l, t) => `<button type="button" class="cons-lig" onclick="consAbrir('lote','${esc(l.id)}')" title="Abrir a janela do lote">${esc(t)}</button>`;
+                const linhas = lista.map(l => `<tr class="${l.rolos > 0 ? '' : 'esg'}"><td>${lig(l, l.sku || '-')}${l.archived ? ' (arquivado)' : ''}</td><td>${esc(l.lote_fio || '-')}</td><td>${esc(l.tear || '-')}</td><td>${esc(fornecedorLote(l) || '-')}</td><td class="n">${esc(l.rolos)}</td><td class="n">${esc(formatKg(l.peso))}</td><td>${esc(locDisplay(l))}</td></tr>`).join('');
+                const porId = new Map(todos.map(l => [String(l.id), l]));
+                let saldo = 0;
+                const movs = movimentos.filter(m => porId.has(String(m.malha_id))).sort(movAsc);
+                const linMov = consLinhas(movs.map(m => {   // saldo do mais antigo para o mais recente; mostra-se ao contrário
+                    const pos = movPositivo(m), kg = Number(m.peso) || 0;
+                    saldo = round2(saldo + (pos ? kg : -kg));
+                    return `<tr><td class="whitespace-nowrap">${esc(formatDateTime(m.date))}</td><td>${tipoBadge(tipoMov(m))}</td><td>${lig(porId.get(String(m.malha_id)), m.sku || '-')}</td><td>${movEntLink(m)}${obsHtml(m)}</td><td class="n">${pos ? '+' : '-'}${esc(m.rolos)}</td><td class="n ${pos ? 'text-emerald-600' : 'text-rose-600'}">${pos ? '+' : '-'}${esc(formatKg(kg))}</td><td class="n">${esc(formatKg(saldo))}</td></tr>`;
+                }));
+                const vazio = t => `<p class="cons-vazio">${t}</p>`;
+                return { rot: 'Artigo', tit: malhaNome(todos[0]), sub: '',
+                    html: `<div class="cons-ac">${consBt(`irParaArtigoMov('${esc(todos[0].id)}')`, 'external-link', 'Ver no Stock Atual')}</div>`
+                        + consDados([['Lotes com stock', com.length], ['Rolos', com.reduce((t, l) => t + l.rolos, 0)], ['Peso líquido', esc(formatKg(round2(com.reduce((t, l) => t + l.peso, 0))))]])
+                        + `<div class="cons-sec"><h4>Lotes com stock (${com.length})</h4>${resto ? `<button type="button" class="cons-lig" onclick="consOpcao('todos')">${op.todos ? 'Só com stock' : `Mostrar esgotados e arquivados (${resto})`}</button>` : ''}</div>`
+                        + (linhas ? `<div class="cons-rol"><table class="cons-tb"><thead><tr><th>Lote</th><th>Lote do fio</th><th>Tear</th><th>Fornecedor</th><th class="text-right">Rolos</th><th class="text-right">Peso líq.</th><th>Localização</th></tr></thead><tbody>${linhas}</tbody></table></div>` : vazio('Nenhum lote com stock.'))
+                        + `<div class="cons-sec"><h4>Histórico de movimentos (${movs.length})</h4></div>`
+                        + (linMov ? `<div class="cons-rol"><table class="cons-tb"><thead><tr><th>Data ↓</th><th>Tipo</th><th>Lote</th><th>Entidade</th><th class="text-right">Rolos</th><th class="text-right">Peso</th><th class="text-right">Saldo</th></tr></thead><tbody>${linMov}</tbody></table></div>` : vazio('Sem movimentos registados.')) };
+            }
+        };
     </script>
 </body>
 </html>
