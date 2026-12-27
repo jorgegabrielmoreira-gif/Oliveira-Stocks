@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v34)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v35)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -1026,6 +1026,40 @@
         @media (max-width:640px){.anx-v-desc span{display:none}.anx-v-zoom span{min-width:2.2rem}}
         @media (max-width:640px){.anx-item{flex-wrap:wrap}.anx-acoes{width:100%;justify-content:flex-end}}
     </style>
+    <style id="filtros-estilos">
+        /* v35: filtros bem visíveis (igual nos Fios e nas Malhas). Branco com contorno roxo = sem filtro; roxo cheio = filtro ligado.
+           A classe f-on é posta por marcarFiltros(). Só ecrã, sem efeitos. */
+        @media screen {
+            body .filter-row select, body .filter-row input[type="date"],
+            body #content-relatorios .rep-filtros select, body #content-relatorios .rep-filtros input {
+                border: 2px solid #8b5cf6 !important; background-color: #fff; color: #1e1b4b; font-weight: 700; }
+            body .filter-row select, body #content-relatorios .rep-filtros select {
+                -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 30px !important; text-overflow: ellipsis;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%236d28d9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+                background-repeat: no-repeat; background-position: right 9px center; background-size: 13px 13px; }
+            body .filter-row select:hover, body #content-relatorios .rep-filtros select:hover { background-color: #f5f3ff; border-color: #6d28d9 !important; }
+            body .filter-row select:focus-visible, body .filter-row input:focus-visible,
+            body #content-relatorios .rep-filtros select:focus-visible, body #content-relatorios .rep-filtros input:focus-visible { outline: 3px solid #fbbf24; outline-offset: 1px; }
+            body .filter-row select option, body #content-relatorios .rep-filtros select option { background: #fff; color: #1e1b4b; font-weight: 500; }
+            /* filtro ligado */
+            body .filter-row select.f-on, body #content-relatorios .rep-filtros select.f-on {
+                background-color: #6d28d9; border-color: #4c1d95 !important; color: #fff;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E"); }
+            body .filter-row input[type="date"].f-on, body #content-relatorios .rep-filtros input.f-on { background-color: #ede9fe; border-color: #4c1d95 !important; }
+            /* opções de ligar / desligar */
+            body .filter-row > label.f-chk { padding: 3px 11px; min-height: 1.9rem; border: 2px solid #8b5cf6 !important; border-radius: 10px; background: #fff; color: #1e1b4b; font-weight: 700; }
+            body .filter-row > label.f-chk:hover { background: #f5f3ff; border-color: #6d28d9 !important; }
+            body .filter-row > label.f-chk > input { accent-color: #6d28d9; flex: none; }
+            body .filter-row > label.f-chk.f-on { background: #ede9fe !important; border-color: #4c1d95 !important; color: #4c1d95; }
+            body #content-relatorios .rep-filtros label { color: #4c1d95; font-weight: 700; }
+            body .filter-row > #btn-limpar-stock { padding: 3px 11px; min-height: 1.9rem; border: 2px solid #e11d48; border-radius: 10px; background: #fff; color: #be123c; font-weight: 700; }
+            body .filter-row > #btn-limpar-stock:hover { background: #fff1f4; }
+        }
+        /* telemóvel: letra um pouco menor para o nome do filtro caber melhor nas duas colunas */
+        @media screen and (max-width: 767px) {
+            body .filter-row > select { font-size: 12px; padding-left: 8px !important; padding-right: 22px !important; background-position: right 6px center; }
+        }
+    </style>
     <style id="cons-estilos">
         /* v33: janelas de consulta (lote / produto / artigo) por cima do ecrã onde se está */
         .cons-bg { position: fixed; inset: 0; z-index: 45; background: rgba(15,18,40,.55); display: flex; align-items: center; justify-content: center; padding: 20px; touch-action: none; }
@@ -1177,7 +1211,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v34</span>
+                <span class="app-ver" title="Versão da app">v35</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1479,9 +1513,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="relative w-full">
+                    <div class="relative w-full flex items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
                         <input type="text" id="search-stock" oninput="debouncedRenderStock()" placeholder="Pesquisar designação, SKU, OF, tear, NE, jogo, lote, fornecedor, local (fila)..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                    </div>
+                    <button type="button" onclick="limparPesquisa('search-stock', renderStock)" title="Apagar o texto da pesquisa" aria-label="Limpar pesquisa" class="h-9 shrink-0 px-2.5 text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-400 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap no-print"><i data-lucide="x-circle" class="w-4 h-4"></i><span>Limpar</span></button>
                     </div>
                     <div class="filter-row flex flex-wrap items-center gap-2 min-w-0">
                     <span class="filter-cap no-print"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filtrar</span>
@@ -1490,8 +1527,8 @@
                     <select id="filter-stock-arm" onchange="renderStock()" title="Filtrar por armazém" class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none sm:w-44"></select>
                     <select id="filter-stock-fila" onchange="renderStock()" title="Filtrar pela fila" class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none sm:w-36"></select>
                     <button id="btn-limpar-stock" type="button" onclick="limparFiltrosStock()" class="hidden no-print text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-2">Limpar filtros</button>
-                    <label class="chk-opt no-print inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer" title="Mostra também os artigos e lotes sem stock"><input type="checkbox" id="show-zero-stock" onchange="renderStock()" class="w-4 h-4 rounded"> Mostrar esgotados</label>
-                    <label id="lbl-arquivados" class="chk-opt hidden no-print inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="show-archived" onchange="renderStock()" class="w-4 h-4 rounded"> Mostrar arquivados</label>
+                    <label class="chk-opt f-chk no-print inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer" title="Mostra também os artigos e lotes sem stock"><input type="checkbox" id="show-zero-stock" onchange="renderStock()" class="w-4 h-4 rounded"> Mostrar esgotados</label>
+                    <label id="lbl-arquivados" class="chk-opt f-chk hidden no-print inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="show-archived" onchange="renderStock()" class="w-4 h-4 rounded"> Mostrar arquivados</label>
                     <span id="stock-arq-aviso" class="hidden no-print text-xs text-amber-700 whitespace-nowrap" title="Execute arquivar_malha.sql no Supabase para poder arquivar lotes esgotados">Arquivar indisponível (falta arquivar_malha.sql)</span>
                     <span id="stock-fila-summary" class="no-print text-xs font-medium text-slate-500 whitespace-nowrap"></span>
                     </div>
@@ -1533,9 +1570,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="relative flex-1 min-w-[220px]">
+                        <div class="relative flex-1 min-w-[220px] flex items-center gap-2">
+                        <div class="relative flex-1 min-w-0">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
                             <input type="text" id="search-mov" oninput="debouncedRenderMov()" placeholder="Pesquisar artigo, lote, OF, tear, entidade ou utilizador..." class="w-full h-9 pl-9 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                        </div>
+                        <button type="button" onclick="limparPesquisa('search-mov', renderMovimentos)" title="Apagar o texto da pesquisa" aria-label="Limpar pesquisa" class="h-9 shrink-0 px-2.5 text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-400 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap no-print"><i data-lucide="x-circle" class="w-4 h-4"></i><span>Limpar</span></button>
                         </div>
                     </div>
 
@@ -1584,9 +1624,12 @@
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div class="stick-bar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
-                        <div class="relative flex-1 max-w-md">
+                        <div class="relative flex-1 flex items-center gap-2">
+                        <div class="relative flex-1 min-w-0">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
                             <input type="text" id="search-entity" oninput="debouncedRenderEntities()" placeholder="Pesquisar..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                        </div>
+                        <button type="button" onclick="limparPesquisa('search-entity', renderEntities)" title="Apagar o texto da pesquisa" aria-label="Limpar pesquisa" class="h-9 shrink-0 px-2.5 text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-400 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap no-print"><i data-lucide="x-circle" class="w-4 h-4"></i><span>Limpar</span></button>
                         </div>
                     </div>
                     <div class="opt-row flex flex-wrap items-stretch gap-2">
@@ -1650,7 +1693,7 @@
             </div>
 
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
-                <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 no-print">
+                <div class="rep-filtros grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 no-print">
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">Tipo de Malha</label>
                         <select id="rep-malha" onchange="repFiltroMudou()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="">Todos</option></select></div>
                     <div><label class="block text-xs font-medium text-slate-500 uppercase mb-1">N.º do Tear</label>
@@ -2229,7 +2272,7 @@
     </script>
 
     <script>
-        const APP_VERSION = 'v34';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v35';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
@@ -4409,6 +4452,21 @@
             if (fl.fila) parts.push(t('filter-stock-fila'));
             return parts.join(LOC_SEP);
         }
+        // v35: marca os filtros que estão ligados (classe f-on), para se verem bem. Igual nos Fios e nas Malhas.
+        function marcarFiltros() {
+            document.querySelectorAll('.filter-row select, .filter-row input, .rep-filtros select, .rep-filtros input').forEach(el => {
+                if (el.type === 'checkbox') { const lb = el.closest('label'); if (lb) lb.classList.toggle('f-on', el.checked); }
+                else el.classList.toggle('f-on', !!el.value.trim());
+            });
+        }
+        // v35: botão "Limpar" ao lado das pesquisas (Stock atual, Movimentos e Entidades): só apaga o texto
+        function limparPesquisa(id, desenhar) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.value = '';
+            desenhar();
+            el.focus();
+        }
         function limparFiltrosStock() {
             STOCK_DIMS.forEach(d => { const el = document.getElementById(d.id); if (el) el.value = ''; });
             const q = document.getElementById('search-stock'); if (q) q.value = '';
@@ -4419,6 +4477,7 @@
             consAtualizar();
             const q = (document.getElementById('search-stock')?.value || '').toLowerCase();
             const fl = fillStockFilters();
+            marcarFiltros();
             const arqOk = archiveSupported();
             const verArq = arqOk && !!document.getElementById('show-archived')?.checked;
             const verEsg = !!document.getElementById('show-zero-stock')?.checked;
@@ -5429,6 +5488,7 @@
 
         function renderMovimentos() {
             consAtualizar();
+            marcarFiltros();
             const todos = filteredMovimentos();
             const mKey = ['search-mov', 'filter-mov-type', 'filter-mov-start', 'filter-mov-end'].map(id => document.getElementById(id)?.value || '').join('|');
             if (mKey !== lastMovKey) { lastMovKey = mKey; movLimit = 100; }
@@ -6128,6 +6188,7 @@
                 if (el.dataset.sig !== html) { el.innerHTML = html; el.dataset.sig = html; }
                 el.value = m.has(cur[d.id]) ? cur[d.id] : '';
             }
+            marcarFiltros();
         }
         function repFiltroMudou() { renderReportFilters(); renderReport(); }
         const debouncedRepFiltro = debounce(repFiltroMudou);
