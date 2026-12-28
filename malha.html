@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oliveira & Gonçalves - Gestão de Malha (v35)</title>
+    <title>Oliveira & Gonçalves - Gestão de Malha (v36)</title>
     <!-- App instalável (Chrome, Edge, Brave): manifest.json + sw.js -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
@@ -1060,6 +1060,25 @@
             body .filter-row > select { font-size: 12px; padding-left: 8px !important; padding-right: 22px !important; background-position: right 6px center; }
         }
     </style>
+    <style id="procura-estilos">
+        /* v36: caixa de procura em amarelo (igual nos Fios e nas Malhas), para se encontrar logo.
+           Amarelo = procurar; os filtros continuam a roxo. Só ecrã, sem efeitos. */
+        @media screen {
+            body .stick-bar .proc-campo > input { height: 2.2rem !important; padding-left: 48px !important; border: 2.5px solid #d97706 !important; border-radius: 10px !important;
+                background: #fef3c7 !important; color: #1e1b4b !important; font-size: 14px !important; font-weight: 600; }
+            body .stick-bar .proc-campo > input::placeholder { color: #78350f; opacity: 1; font-weight: 500; }
+            body .stick-bar .proc-campo > input:hover { background: #fde68a !important; }
+            body .stick-bar .proc-campo > input:focus { background: #fff !important; border-color: #b45309 !important; box-shadow: 0 0 0 3px #fcd34d !important; }
+            /* com texto escrito: amarelo mais forte (a lista está a mostrar só o que foi procurado) */
+            body .stick-bar .proc-campo > input:not(:placeholder-shown):not(:focus) { background: #fde047 !important; }
+            body .stick-bar .proc-campo > span:first-child { width: 38px; padding: 0 !important; justify-content: center; z-index: 1; background: #d97706; color: #fff !important; border-radius: 10px 0 0 10px; }
+            body .stick-bar .proc-campo > span:first-child svg { width: 20px; height: 20px; stroke-width: 3; }
+            body .opt-group.og-search { border: 2px solid #f59e0b; background: #fffbeb; }
+            body .opt-group.og-search > .opt-cap { font-size: 11px; color: #78350f; }
+        }
+        /* telemóvel: 16 px para o iPhone não ampliar a página ao tocar na caixa */
+        @media screen and (max-width: 767px) { body .stick-bar .proc-campo > input { height: 2.6rem !important; font-size: 16px !important; } }
+    </style>
     <style id="cons-estilos">
         /* v33: janelas de consulta (lote / produto / artigo) por cima do ecrã onde se está */
         .cons-bg { position: fixed; inset: 0; z-index: 45; background: rgba(15,18,40,.55); display: flex; align-items: center; justify-content: center; padding: 20px; touch-action: none; }
@@ -1211,7 +1230,7 @@
                 <div id="header-icon-fallback" class="hidden bg-white/15 p-2 rounded-xl text-white">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
                 </div>
-                <span class="app-ver" title="Versão da app">v35</span>
+                <span class="app-ver" title="Versão da app">v36</span>
                 <div>
                     <h1 class="text-xl font-extrabold text-white tracking-tight">Oliveira & Gonçalves <span class="text-indigo-100 text-xs font-semibold px-2 py-0.5 bg-white/10 rounded-full border border-white/20 uppercase">Gestão de Malha</span></h1>
                     <p class="text-xs text-indigo-200 hidden sm:block">Controlo de stock de malha em cru (Cloud)</p>
@@ -1514,7 +1533,7 @@
                         </div>
                     </div>
                     <div class="relative w-full flex items-center gap-2">
-                    <div class="relative flex-1 min-w-0">
+                    <div class="proc-campo relative flex-1 min-w-0">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
                         <input type="text" id="search-stock" oninput="debouncedRenderStock()" placeholder="Pesquisar designação, SKU, OF, tear, NE, jogo, lote, fornecedor, local (fila)..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
                     </div>
@@ -1571,7 +1590,7 @@
                             </div>
                         </div>
                         <div class="relative flex-1 min-w-[220px] flex items-center gap-2">
-                        <div class="relative flex-1 min-w-0">
+                        <div class="proc-campo relative flex-1 min-w-0">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
                             <input type="text" id="search-mov" oninput="debouncedRenderMov()" placeholder="Pesquisar artigo, lote, OF, tear, entidade ou utilizador..." class="w-full h-9 pl-9 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
                         </div>
@@ -1625,7 +1644,7 @@
                 <div class="stick-bar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
                         <div class="relative flex-1 flex items-center gap-2">
-                        <div class="relative flex-1 min-w-0">
+                        <div class="proc-campo relative flex-1 min-w-0">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
                             <input type="text" id="search-entity" oninput="debouncedRenderEntities()" placeholder="Pesquisar..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
                         </div>
@@ -2272,7 +2291,7 @@
     </script>
 
     <script>
-        const APP_VERSION = 'v35';   // número da versão: aumentar a cada versão nova
+        const APP_VERSION = 'v36';   // número da versão: aumentar a cada versão nova
         console.info('Oliveira & Gonçalves — versão', APP_VERSION);
 
         // ===== v27: ENDEREÇAMENTO DAS PALETES / LOTES =====
